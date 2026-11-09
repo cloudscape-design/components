@@ -4,13 +4,24 @@ import React, { createContext, useContext } from 'react';
 
 interface ContainerHeaderContextProps {
   isInContainer: boolean;
+  isAccentuated: boolean;
 }
 
-const ContainerHeaderContext = createContext<ContainerHeaderContextProps>({ isInContainer: false });
-export const ContainerHeaderContextProvider = ({ children }: { children?: React.ReactNode }) => {
-  return <ContainerHeaderContext.Provider value={{ isInContainer: true }}>{children}</ContainerHeaderContext.Provider>;
+const ContainerHeaderContext = createContext<ContainerHeaderContextProps>({
+  isInContainer: false,
+  isAccentuated: false,
+});
+export const ContainerHeaderContextProvider = ({
+  isAccentuated,
+  children,
+}: {
+  isAccentuated: boolean;
+  children?: React.ReactNode;
+}) => {
+  return (
+    <ContainerHeaderContext.Provider value={{ isInContainer: true, isAccentuated }}>
+      {children}
+    </ContainerHeaderContext.Provider>
+  );
 };
-export const useContainerHeader = () => {
-  const { isInContainer } = useContext(ContainerHeaderContext);
-  return isInContainer;
-};
+export const useContainerHeader = () => useContext(ContainerHeaderContext);
