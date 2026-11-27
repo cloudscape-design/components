@@ -9,7 +9,7 @@ test(
   useBrowser(async browser => {
     const page = new A11yPageObject(browser);
     await browser.url('#/undefined-texts?mode=dark');
-    await page.waitForVisible('main');
+    await page.waitForPageContent();
     await expect(page.getUndefinedTexts()).resolves.toEqual([
       'This page contains undefined strings',
       'aria-label: undefined button',
