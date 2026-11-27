@@ -10,7 +10,7 @@ import { DrawerProps } from './interfaces';
 
 import styles from './styles.css.js';
 
-type PositionProps = Pick<DrawerProps, 'position' | 'placement' | 'offset' | 'stickyOffset' | 'zIndex'>;
+type PositionProps = Pick<DrawerProps, 'position' | 'placement' | 'offset' | 'stickyOffset' | 'zIndex' | 'size'>;
 
 export function getPositionStyles({ position, zIndex, ...props }: PositionProps): {
   className: string;
@@ -25,11 +25,19 @@ export function getPositionStyles({ position, zIndex, ...props }: PositionProps)
   }
   switch (position) {
     case 'absolute':
-      return getStyles(position, { position: 'absolute', zIndex, ...computeAbsoluteOffsets(props) }, props.placement);
+      return getStyles(
+        position,
+        { position: 'absolute', zIndex, ...computeAbsoluteOffsets(props), ...computeSize(props) },
+        props.placement
+      );
     case 'sticky':
       return getStyles(position, { position: 'sticky', zIndex, ...computeStickyOffsets(props) }, props.placement);
     case 'fixed':
-      return getStyles(position, { position: 'fixed', zIndex, ...computeAbsoluteOffsets(props) }, props.placement);
+      return getStyles(
+        position,
+        { position: 'fixed', zIndex, ...computeAbsoluteOffsets(props), ...computeSize(props) },
+        props.placement
+      );
     case 'static':
     default:
       return getStyles(position);
@@ -75,6 +83,13 @@ function computeAbsoluteOffsets({
       break;
   }
   return style;
+}
+
+function computeSize({ placement, size }: Pick<DrawerProps, 'placement' | 'size'>): React.CSSProperties {
+  if (size === undefined) {
+    return {};
+  }
+  return placement === 'top' || placement === 'bottom' ? { blockSize: size } : { inlineSize: size };
 }
 
 function computeStickyOffsets({

@@ -116,6 +116,16 @@ export interface DrawerProps extends BaseComponentProps {
   offset?: DrawerProps.Offset;
 
   /**
+   * Sets the drawer size in pixels: the width when `placement` is `"start"` or `"end"`, and the height
+   * when `placement` is `"top"` or `"bottom"`. The drawer scrolls when its content doesn't fit.
+   * If not set, the drawer is sized by its content.
+   * Applicable when using `position="absolute"` or `position="fixed"`.
+   *
+   * Do not use this property when using drawers inside app layout.
+   */
+  size?: number;
+
+  /**
    * Specifies the distance in pixels from the top or bottom edge of the scrolling container
    * at which the drawer sticks. Applicable only when using `position="sticky"` with `placement="top"` or `placement="bottom"`.
    * * Supported properties:

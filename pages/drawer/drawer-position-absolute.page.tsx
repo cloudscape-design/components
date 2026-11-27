@@ -11,9 +11,7 @@ import AppContext, { AppContextType } from '../app/app-context';
 import { SimplePage } from '../app/templates';
 
 const accentColor = '#6237a7';
-const bottomDrawerContentHeight = 200;
-const drawerHeaderHeight = 64;
-const sideDrawerBottomOffset = bottomDrawerContentHeight + drawerHeaderHeight;
+const bottomDrawerSize = 260;
 
 type PageContext = React.Context<
   AppContextType<{
@@ -66,25 +64,25 @@ export default function () {
           placement="top"
           offset={{ start: 200, end: 200 }}
           zIndex={1}
-          contentHeight={200}
+          size={260}
           backdrop={hasBackdrop('top')}
           tallContent={tallContent}
         />
         <AbsoluteDrawer
           header="Start"
           placement="start"
-          offset={{ bottom: sideDrawerBottomOffset }}
+          offset={{ bottom: bottomDrawerSize }}
           zIndex={2}
-          contentWidth={200}
+          size={200}
           backdrop={hasBackdrop('start')}
           tallContent={tallContent}
         />
         <AbsoluteDrawer
           header="End"
           placement="end"
-          offset={{ bottom: sideDrawerBottomOffset }}
+          offset={{ bottom: bottomDrawerSize }}
           zIndex={3}
-          contentWidth={200}
+          size={200}
           backdrop={hasBackdrop('end')}
           tallContent={tallContent}
         />
@@ -93,7 +91,7 @@ export default function () {
           placement="bottom"
           offset={{}}
           zIndex={4}
-          contentHeight={bottomDrawerContentHeight}
+          size={bottomDrawerSize}
           backdrop={hasBackdrop('bottom-1')}
           tallContent={tallContent}
         />
@@ -102,7 +100,7 @@ export default function () {
           placement="bottom"
           offset={{}}
           zIndex={5}
-          contentHeight={140}
+          size={200}
           backdrop={hasBackdrop('bottom-2')}
           tallContent={tallContent}
         />
@@ -116,12 +114,10 @@ function AbsoluteDrawer({
   placement,
   offset,
   zIndex,
-  contentWidth,
-  contentHeight,
+  size,
   backdrop,
   tallContent,
-}: DrawerProps & { contentWidth?: number; contentHeight?: number; tallContent: boolean }) {
-  const sizeStr = contentHeight ? `height=${contentHeight}px` : `width=${contentWidth}px`;
+}: DrawerProps & { tallContent: boolean }) {
   const formatOffset = (offset?: DrawerProps.Offset) => JSON.stringify(offset, null, 2).replace(/"/g, '');
   return (
     <Drawer
@@ -132,17 +128,10 @@ function AbsoluteDrawer({
       offset={offset}
       zIndex={zIndex}
       backdrop={backdrop}
+      size={size}
     >
-      <div
-        style={{
-          boxSizing: 'border-box',
-          padding: 16,
-          width: contentWidth,
-          height: contentHeight,
-        }}
-      >
-        {capitalize(placement)} drawer with content {tallContent ? 'tall' : sizeStr}, {`offset=${formatOffset(offset)}`}
-        , and zIndex={zIndex}
+      <div style={{ padding: 16 }}>
+        {capitalize(placement)} drawer with size={size}px, {`offset=${formatOffset(offset)}`}, and zIndex={zIndex}
         {tallContent && range(0, 60).map(i => <Box key={i}>Content line {i + 1}</Box>)}
       </div>
     </Drawer>
