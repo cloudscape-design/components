@@ -1,11 +1,12 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React from 'react';
+import React, { useRef } from 'react';
 import clsx from 'clsx';
 
 import { useMergeRefs, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
 
 import ButtonTrigger from '../../internal/components/button-trigger';
+import { useComplexContentElement } from '../../internal/components/interactive-grid-content/complex-content-scope';
 import Option from '../../internal/components/option';
 import { GroupedControlContextProps } from '../../internal/context/control-group-context';
 import { useVisualRefresh } from '../../internal/hooks/use-visual-mode';
@@ -141,12 +142,15 @@ const Trigger = React.forwardRef(
       );
     }
 
-    const mergedRef = useMergeRefs(triggerProps.ref, ref);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const { tabIndex } = useComplexContentElement(triggerRef);
+    const mergedRef = useMergeRefs(triggerProps.ref, ref, triggerRef);
     const triggerButton = (
       <ButtonTrigger
         {...triggerProps}
         id={id}
         ref={mergedRef}
+        tabIndex={tabIndex ?? triggerProps.tabIndex}
         className={clsx(styleClassNames?.trigger, styles['trigger-button'])}
         pressed={!!isOpen}
         disabled={disabled}

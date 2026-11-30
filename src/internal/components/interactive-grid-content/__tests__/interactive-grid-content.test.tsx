@@ -1,0 +1,99 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+import React, { useRef } from 'react';
+import { fireEvent, render } from '@testing-library/react';
+
+import {
+  SingleTabStopNavigationProvider,
+  useSingleTabStopNavigation,
+} from '@cloudscape-design/component-toolkit/internal';
+
+import InteractiveGridContent from '../../../../../lib/components/internal/components/interactive-grid-content';
+import { useComplexContentElement } from '../../../../../lib/components/internal/components/interactive-grid-content/complex-content-scope';
+
+function Button({ label }: { label: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const { tabIndex } = useSingleTabStopNavigation(ref);
+  return (
+    <button ref={ref} tabIndex={tabIndex}>
+      {label}
+    </button>
+  );
+}
+
+function Input({ label }: { label: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const { tabIndex } = useComplexContentElement(ref);
+  return <input ref={ref} tabIndex={tabIndex} aria-label={label} />;
+}
+
+function renderInContainer(navigationActive = true) {
+  return render(
+    <SingleTabStopNavigationProvider navigationActive={navigationActive} getNextFocusTarget={() => null}>
+      <InteractiveGridContent ariaLabel="Filter" hint="Press Enter to interact">
+        <Input label="Name" />
+        <Button label="Apply" />
+      </InteractiveGridContent>
+    </SingleTabStopNavigationProvider>
+  );
+}
+
+describe('InteractiveGridContent', () => {
+  test('is one labelled and described stop, and mutes the elements inside', () => {
+    const { getByRole, getByLabelText } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    expect(group).toHaveAccessibleDescription('Press Enter to interact');
+    expect(getByLabelText('Name')).toHaveAttribute('tabindex', '-1');
+    expect(getByRole('button', { name: 'Apply' })).toHaveAttribute('tabindex', '-1');
+  });
+
+  test.each(['Enter', 'F2'])('%s on the group moves focus inside and restores the tab indices', key => {
+    const { getByRole, getByLabelText } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    group.focus();
+    fireEvent.keyDown(group, { key });
+    expect(getByLabelText('Name')).toHaveFocus();
+    expect(getByLabelText('Name')).not.toHaveAttribute('tabindex', '-1');
+    expect(getByRole('button', { name: 'Apply' })).not.toHaveAttribute('tabindex', '-1');
+  });
+
+  test.each(['Escape', 'F2'])('%s inside returns focus to the group', key => {
+    const { getByRole, getByLabelText } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    fireEvent.keyDown(group, { key: 'Enter' });
+    fireEvent.keyDown(getByLabelText('Name'), { key });
+    expect(group).toHaveFocus();
+    expect(getByLabelText('Name')).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('ignores Escape that an element inside already handled', () => {
+    const { getByRole, getByLabelText } = renderInContainer();
+    fireEvent.keyDown(getByRole('group', { name: 'Filter' }), { key: 'Enter' });
+    getByLabelText('Name').addEventListener('keydown', event => event.preventDefault());
+    fireEvent.keyDown(getByLabelText('Name'), { key: 'Escape' });
+    expect(getByLabelText('Name')).toHaveFocus();
+  });
+
+  test('focus that reaches an element inside counts as entering the group', () => {
+    const { getByRole, getByLabelText } = renderInContainer();
+    fireEvent.focus(getByLabelText('Name'));
+    expect(getByRole('button', { name: 'Apply' })).not.toHaveAttribute('tabindex', '-1');
+  });
+
+  test('renders only its content when the container navigation is not active', () => {
+    const { queryByRole, getByLabelText } = renderInContainer(false);
+    expect(queryByRole('group')).toBeNull();
+    expect(getByLabelText('Name')).not.toHaveAttribute('tabindex');
+  });
+});
+
+describe('useComplexContentElement', () => {
+  test('does nothing outside of the group', () => {
+    const { getByLabelText } = render(
+      <SingleTabStopNavigationProvider navigationActive={true} getNextFocusTarget={() => null}>
+        <Input label="Name" />
+      </SingleTabStopNavigationProvider>
+    );
+    expect(getByLabelText('Name')).not.toHaveAttribute('tabindex');
+  });
+});
