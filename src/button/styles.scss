@@ -354,6 +354,13 @@ $header-margin-end: calc(#{awsui.$space-xs} + #{$header-ring-room});
     padding-inline-start: 0;
   }
 
+  // Next to another control, for example a menu button, the button only needs room for its own focus ring.
+  &:is(.variant-table-header-cell, .variant-table-header-cell-first):not(:last-child) {
+    flex: 1 1 0%;
+    inline-size: auto;
+    margin-inline-end: $header-ring-room;
+  }
+
   &.button-no-text > .icon {
     margin-inline-start: auto;
     margin-inline-end: auto;
