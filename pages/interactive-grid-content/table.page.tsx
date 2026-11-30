@@ -2,69 +2,90 @@
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
 
-import { Button, Input, Select, SpaceBetween, Table } from '~components';
+import { Button, DatePicker, Input, Select, SelectProps, SpaceBetween, Table } from '~components';
 import InteractiveGridContent from '~components/internal/components/interactive-grid-content';
 
-import { GridButton, GridInput } from './grid-elements';
+interface Row {
+  id: string;
+  name: string;
+}
 
-const rows = [
-  { id: 'a', name: 'Row A' },
-  { id: 'b', name: 'Row B' },
-  { id: 'c', name: 'Row C' },
+const rows: Row[] = [
+  { id: 'a', name: 'Instance A' },
+  { id: 'b', name: 'Instance B' },
+  { id: 'c', name: 'Instance C' },
 ];
+
+const hint = 'Press Enter to edit, Escape to leave';
 
 const sizes = [
   { label: 'Small', value: 's' },
+  { label: 'Medium', value: 'm' },
   { label: 'Large', value: 'l' },
 ];
 
 export default function TableInteractiveGridContentPage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [size, setSize] = useState(sizes[0]);
+  const [selectedSizes, setSizes] = useState<Record<string, SelectProps.Option>>({});
+  const [dates, setDates] = useState<Record<string, string>>({});
 
   return (
     <SpaceBetween size="m">
       <h1>Table with interactive grid content</h1>
       <Button>Focus here</Button>
-      <Table
+      <Table<Row>
         enableKeyboardNavigation={true}
-        ariaLabels={{ tableLabel: 'Rows' }}
+        ariaLabels={{ tableLabel: 'Instances' }}
         items={rows}
         trackBy="id"
         columnDefinitions={[
           { id: 'name', header: 'Name', cell: item => item.name },
           {
-            id: 'button',
-            header: 'Native button, connected',
-            cell: item => <GridButton>{`Open ${item.name}`}</GridButton>,
+            id: 'actions',
+            header: 'Actions',
+            cell: item => (
+              <SpaceBetween size="xs" direction="horizontal">
+                <Button variant="inline-link">{`Open ${item.name}`}</Button>
+                <Button variant="inline-icon" iconName="copy" ariaLabel={`Copy ${item.name}`} />
+              </SpaceBetween>
+            ),
           },
           {
-            id: 'group',
-            header: 'Group',
+            id: 'configuration',
+            header: 'Configuration',
             cell: item => (
-              <InteractiveGridContent ariaLabel={`Edit ${item.name}`} hint="Press Enter to edit, Escape to leave">
+              <InteractiveGridContent ariaLabel={`Configuration of ${item.name}`} hint={hint}>
                 <SpaceBetween size="xs" direction="horizontal">
                   <Input
                     ariaLabel={`Note for ${item.name}`}
+                    placeholder="Note"
                     value={notes[item.id] ?? ''}
                     onChange={event => setNotes(prev => ({ ...prev, [item.id]: event.detail.value }))}
                   />
                   <Select
-                    ariaLabel={`Size for ${item.name}`}
-                    selectedOption={size}
+                    ariaLabel={`Size of ${item.name}`}
+                    selectedOption={selectedSizes[item.id] ?? sizes[0]}
                     options={sizes}
-                    onChange={event => setSize(event.detail.selectedOption as (typeof sizes)[number])}
+                    onChange={event => setSizes(prev => ({ ...prev, [item.id]: event.detail.selectedOption }))}
                   />
-                  <GridInput aria-label={`Native note for ${item.name}`} />
                   <Button>Save</Button>
                 </SpaceBetween>
               </InteractiveGridContent>
             ),
           },
           {
-            id: 'input',
-            header: 'Input, no group',
-            cell: item => <Input ariaLabel={`Plain input for ${item.name}`} value="" onChange={() => {}} />,
+            id: 'expiry',
+            header: 'Expiry',
+            cell: item => (
+              <InteractiveGridContent ariaLabel={`Expiry of ${item.name}`} hint={hint}>
+                <DatePicker
+                  ariaLabel={`Expiry of ${item.name}`}
+                  placeholder="YYYY/MM/DD"
+                  value={dates[item.id] ?? ''}
+                  onChange={event => setDates(prev => ({ ...prev, [item.id]: event.detail.value }))}
+                />
+              </InteractiveGridContent>
+            ),
           },
         ]}
       />

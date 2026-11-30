@@ -7,7 +7,9 @@
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 
 .root {
-  display: block;
+  display: inline-block;
+  vertical-align: top;
+  max-inline-size: 100%;
 
   &:focus {
     outline: none;
@@ -18,6 +20,6 @@
   }
 }
 
-.hint {
-  @include styles.awsui-util-hide;
+.content {
+  display: contents;
 }

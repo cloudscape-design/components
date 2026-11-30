@@ -2,17 +2,29 @@
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
 
-import { Box, Button, ControlGroup, Input, Select, SpaceBetween, TreeView } from '~components';
+import {
+  Autosuggest,
+  Box,
+  Button,
+  ControlGroup,
+  Input,
+  Multiselect,
+  MultiselectProps,
+  Select,
+  SpaceBetween,
+  TreeView,
+} from '~components';
 import InteractiveGridContent from '~components/internal/components/interactive-grid-content';
-
-import { GridButton, GridInput, GridLink } from './grid-elements';
 
 interface Item {
   id: string;
   content: React.ReactNode;
   announcementLabel: string;
+  actions?: React.ReactNode;
   children?: Item[];
 }
+
+const hint = 'Press Enter to interact, Escape to leave';
 
 const operators = [
   { label: '=', description: 'Equals', value: '=' },
@@ -20,90 +32,111 @@ const operators = [
   { label: ':', description: 'Contains', value: ':' },
 ];
 
+const tagOptions = [
+  { label: 'production', value: 'production' },
+  { label: 'staging', value: 'staging' },
+  { label: 'team-a', value: 'team-a' },
+  { label: 'team-b', value: 'team-b' },
+];
+
+const regions = ['us-east-1', 'us-west-2', 'eu-west-1', 'eu-central-1', 'ap-southeast-2'].map(value => ({ value }));
+
 export default function TreeViewInteractiveGridContentPage() {
   const [label, setLabel] = useState('');
   const [operator, setOperator] = useState<(typeof operators)[number]>(operators[0]);
   const [value, setValue] = useState('');
+  const [tags, setTags] = useState<MultiselectProps.Options>([tagOptions[0]]);
+  const [region, setRegion] = useState('');
   const [removed, setRemoved] = useState(0);
 
   const items: Item[] = [
     {
-      id: 'cloudscape',
-      announcementLabel: 'Cloudscape button',
+      id: 'filters',
+      announcementLabel: 'Filters',
+      content: 'Filters',
+      actions: <Button variant="inline-icon" iconName="add-plus" ariaLabel="Add filter" />,
+      children: [
+        {
+          id: 'label-filter',
+          announcementLabel: 'Label filter',
+          content: (
+            <InteractiveGridContent ariaLabel="Label filter" hint={hint}>
+              <ControlGroup
+                inlineLabelText="Label"
+                actionButton={{
+                  ariaLabel: 'Remove filter',
+                  iconName: 'remove',
+                  onClick: () => setRemoved(count => count + 1),
+                }}
+              >
+                <Input
+                  value={label}
+                  placeholder="Label name"
+                  ariaLabel="Label name"
+                  onChange={event => setLabel(event.detail.value)}
+                />
+                <Select
+                  selectedOption={operator}
+                  ariaLabel="Operator"
+                  options={operators}
+                  onChange={event => setOperator(event.detail.selectedOption as (typeof operators)[number])}
+                />
+                <Input
+                  value={value}
+                  placeholder="Label value"
+                  ariaLabel="Label value"
+                  onChange={event => setValue(event.detail.value)}
+                />
+              </ControlGroup>
+            </InteractiveGridContent>
+          ),
+        },
+        {
+          id: 'tag-filter',
+          announcementLabel: 'Tag filter',
+          content: (
+            <InteractiveGridContent ariaLabel="Tag filter" hint={hint}>
+              <Multiselect
+                selectedOptions={tags}
+                options={tagOptions}
+                placeholder="Choose tags"
+                ariaLabel="Tags"
+                hideTokens={true}
+                onChange={event => setTags(event.detail.selectedOptions)}
+              />
+            </InteractiveGridContent>
+          ),
+        },
+        {
+          id: 'region-filter',
+          announcementLabel: 'Region filter',
+          content: (
+            <InteractiveGridContent ariaLabel="Region filter" hint={hint}>
+              <SpaceBetween size="xs" direction="horizontal">
+                <Autosuggest
+                  value={region}
+                  options={regions}
+                  placeholder="Region"
+                  ariaLabel="Region"
+                  enteredTextLabel={text => `Use "${text}"`}
+                  onChange={event => setRegion(event.detail.value)}
+                />
+                <Button onClick={() => setRegion('')}>Clear</Button>
+              </SpaceBetween>
+            </InteractiveGridContent>
+          ),
+        },
+      ],
+    },
+    {
+      id: 'results',
+      announcementLabel: 'Results',
       content: (
         <>
-          Cloudscape button: <Button variant="inline-link">Details</Button>
+          Results <Button variant="inline-link">View all</Button>
         </>
       ),
     },
-    {
-      id: 'native-connected',
-      announcementLabel: 'Native elements, connected',
-      content: (
-        <>
-          Native elements, connected: <GridButton data-testid="grid-button">Details</GridButton>{' '}
-          <GridLink href="#docs" data-testid="grid-link">
-            Documentation
-          </GridLink>
-        </>
-      ),
-    },
-    {
-      id: 'native-unconnected',
-      announcementLabel: 'Native elements, not connected',
-      content: (
-        <>
-          Native elements, not connected: <button data-testid="plain-button">Details</button>{' '}
-          <input aria-label="Plain input" data-testid="plain-input" />
-        </>
-      ),
-    },
-    {
-      id: 'group',
-      announcementLabel: 'Label filter',
-      content: (
-        <InteractiveGridContent ariaLabel="Label filter" hint="Press Enter to interact, Escape to leave">
-          <ControlGroup
-            inlineLabelText="Label"
-            actionButton={{
-              ariaLabel: 'Remove filter',
-              iconName: 'remove',
-              onClick: () => setRemoved(count => count + 1),
-            }}
-          >
-            <Input
-              value={label}
-              placeholder="Label name"
-              ariaLabel="Label name"
-              onChange={event => setLabel(event.detail.value)}
-            />
-            <Select
-              selectedOption={operator}
-              ariaLabel="Operator"
-              options={operators}
-              onChange={event => setOperator(event.detail.selectedOption as (typeof operators)[number])}
-            />
-            <Input
-              value={value}
-              placeholder="Label value"
-              ariaLabel="Label value"
-              onChange={event => setValue(event.detail.value)}
-            />
-          </ControlGroup>
-        </InteractiveGridContent>
-      ),
-      children: [{ id: 'child', announcementLabel: 'Child item', content: 'Child item' }],
-    },
-    {
-      id: 'group-native',
-      announcementLabel: 'Native controls',
-      content: (
-        <InteractiveGridContent ariaLabel="Native controls" hint="Press Enter to interact, Escape to leave">
-          <GridInput aria-label="Native input" data-testid="grid-input" /> <GridButton>Apply</GridButton>
-        </InteractiveGridContent>
-      ),
-    },
-    { id: 'last', announcementLabel: 'Last item', content: 'Last item' },
   ];
 
   return (
@@ -111,12 +144,12 @@ export default function TreeViewInteractiveGridContentPage() {
       <h1>Tree view with interactive grid content</h1>
       <Button>Focus here</Button>
       <TreeView<Item>
-        ariaLabel="Interactive grid content"
+        ariaLabel="Filters"
         items={items}
         renderItem={item => item}
         getItemId={item => item.id}
         getItemChildren={item => item.children}
-        expandedItems={['group']}
+        expandedItems={['filters']}
         i18nStrings={{
           expandButtonLabel: () => 'Expand item',
           collapseButtonLabel: () => 'Collapse item',

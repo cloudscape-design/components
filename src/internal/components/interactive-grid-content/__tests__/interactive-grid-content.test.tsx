@@ -39,10 +39,9 @@ function renderInContainer(navigationActive = true) {
 }
 
 describe('InteractiveGridContent', () => {
-  test('is one labelled and described stop, and mutes the elements inside', () => {
+  test('is one labelled stop, and mutes the elements inside', () => {
     const { getByRole, getByLabelText } = renderInContainer();
-    const group = getByRole('group', { name: 'Filter' });
-    expect(group).toHaveAccessibleDescription('Press Enter to interact');
+    getByRole('group', { name: 'Filter' });
     expect(getByLabelText('Name')).toHaveAttribute('tabindex', '-1');
     expect(getByRole('button', { name: 'Apply' })).toHaveAttribute('tabindex', '-1');
   });
@@ -78,6 +77,49 @@ describe('InteractiveGridContent', () => {
     const { getByRole, getByLabelText } = renderInContainer();
     fireEvent.focus(getByLabelText('Name'));
     expect(getByRole('button', { name: 'Apply' })).not.toHaveAttribute('tabindex', '-1');
+  });
+
+  test('Tab past the last element inside returns focus to the group', () => {
+    const { getByRole, container } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    fireEvent.keyDown(group, { key: 'Enter' });
+    const trailingTrap = group.lastElementChild as HTMLElement;
+    expect(trailingTrap).toHaveAttribute('tabindex', '0');
+    fireEvent.focus(trailingTrap);
+    expect(group).toHaveFocus();
+    expect(container.querySelector('input')).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('Shift+Tab past the first element inside returns focus to the group', () => {
+    const { getByRole } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    fireEvent.keyDown(group, { key: 'Enter' });
+    fireEvent.focus(group.firstElementChild as HTMLElement);
+    expect(group).toHaveFocus();
+  });
+
+  test('takes the tab traps out of the tab order while the group is inactive', () => {
+    const { getByRole } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    expect(group.firstElementChild).toHaveAttribute('tabindex', '-1');
+    expect(group.lastElementChild).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('shows the hint only when the group gets keyboard focus', () => {
+    const { getByRole } = renderInContainer();
+    const group = getByRole('group', { name: 'Filter' });
+    group.focus();
+    expect(document.body).not.toHaveTextContent('Press Enter to interact');
+    group.blur();
+    document.body.dataset.awsuiFocusVisible = 'true';
+    try {
+      group.focus();
+      expect(document.body).toHaveTextContent('Press Enter to interact');
+      fireEvent.keyDown(group, { key: 'Enter' });
+      expect(document.body).not.toHaveTextContent('Press Enter to interact');
+    } finally {
+      delete document.body.dataset.awsuiFocusVisible;
+    }
   });
 
   test('renders only its content when the container navigation is not active', () => {
