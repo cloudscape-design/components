@@ -14073,6 +14073,8 @@ Using \`sticky\` with \`placement="start"\` or \`placement="end"\` falls back to
 * \`absolute\` - The drawer is positioned relative to its nearest positioned ancestor.
 * \`fixed\` - The drawer is positioned relative to the viewport.
 
+A drawer anchored to the top or bottom grows with its content up to the available height.
+
 Do not use this property when using drawers inside app layout.",
       "inlineType": {
         "name": "DrawerProps.Position",
@@ -36933,6 +36935,23 @@ Don't use \`ariaLabel\` and \`ariaLabelledby\` at the same time.",
 If there's a visible label element that you can reference, use this instead of \`ariaLabel\`.
 Don't use \`ariaLabel\` and \`ariaLabelledby\` at the same time.",
       "name": "ariaLabelledby",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "defaultValue": "'tree'",
+      "description": "Specifies the semantics of the tree view:
+* \`tree\` (default) - Renders a tree widget. Items have the \`treeitem\` role, the tree view is a single tab stop, and users move between items with the arrow keys. Use only when treeitems are all interactive.
+* \`list\` - Renders nested lists (\`ul\` and \`li\` elements with the \`list\` and \`listitem\` roles). Expand toggles and item actions are in the normal tab order, and arrow-key navigation is turned off.",
+      "inlineType": {
+        "name": "TreeViewProps.AriaRole",
+        "type": "union",
+        "values": [
+          "list",
+          "tree",
+        ],
+      },
+      "name": "ariaRole",
       "optional": true,
       "type": "string",
     },
