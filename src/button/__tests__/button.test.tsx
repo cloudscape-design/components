@@ -170,6 +170,19 @@ describe('Button Component', () => {
       expect(wrapper.find('[role=img]')!.getElement()).toHaveAccessibleName('external');
     });
 
+    test('warns when used with a right aligned custom icon', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn');
+      try {
+        clearMessageCache();
+        renderButton({ external: true, children: 'Button', customIcon: <span>1</span>, iconAlign: 'right' });
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          '[AwsUi] [Button] A right-aligned icon should not be combined with an external icon.'
+        );
+      } finally {
+        consoleWarnSpy.mockRestore();
+      }
+    });
+
     test('warns when used with a right aligned icon', () => {
       const consoleWarnSpy = jest.spyOn(console, 'warn');
       try {

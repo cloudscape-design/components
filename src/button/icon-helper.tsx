@@ -31,12 +31,12 @@ function getIconAlign(props: ButtonIconProps) {
 }
 
 // React renders nothing for these, but it does render `0`.
-function hasCustomIcon({ customIcon }: ButtonIconProps) {
+export function hasCustomIcon(customIcon: React.ReactNode) {
   return customIcon !== undefined && customIcon !== null && customIcon !== false && customIcon !== '';
 }
 
 function IconWrapper({ iconName, iconUrl, iconAlt, iconSvg, iconSize, badge, ...props }: ButtonIconProps) {
-  if (hasCustomIcon(props)) {
+  if (hasCustomIcon(props.customIcon)) {
     return (
       <span
         className={clsx(styles.icon, styles[`icon-${getIconAlign(props)}`], styles['custom-icon'], props.iconClass)}

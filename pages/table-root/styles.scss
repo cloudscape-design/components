@@ -2,6 +2,7 @@
  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
  SPDX-License-Identifier: Apache-2.0
 */
+@use '~design-tokens' as awsui;
 // Centres the selection control within a disablePaddings control cell, matching classic Table.
 // The Cloudscape checkbox/radio control carries an intrinsic 2px top margin (it aligns the box with
 // the first line of a label); with no visible label in a centred control column that margin biases
@@ -18,4 +19,12 @@
 .scroll-container {
   block-size: 400px;
   overflow: auto;
+}
+
+// A header with a sort button and a menu button next to it, as in the multi-column sort of the existing Table.
+.sort-with-menu {
+  display: flex;
+  align-items: center;
+  // Room for the menu button's focus ring, which sits outside it, as the existing Table's header cell leaves.
+  padding-inline-end: awsui.$space-scaled-xs;
 }

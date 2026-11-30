@@ -5,6 +5,7 @@ import React from 'react';
 import { useCollection } from '@cloudscape-design/collection-hooks';
 
 import Button from '~components/button';
+import ButtonDropdown, { ButtonDropdownProps } from '~components/button-dropdown';
 import Header from '~components/header';
 import Icon from '~components/icon';
 import SpaceBetween from '~components/space-between';
@@ -17,6 +18,8 @@ import TableRow from '~components/table-row';
 
 import { SimplePage } from '../app/templates';
 import { compareItems, Item, makeItems, SortKey } from './common';
+
+import styles from './styles.scss';
 
 type SortDirection = 'ascending' | 'descending';
 
@@ -110,35 +113,67 @@ function MultiSortTable() {
             const isPrimary = index === 0;
             return (
               <TableHeaderCell key={key} disablePaddings={true} ariaSort={isPrimary ? direction : undefined}>
-                <Button
-                  variant={headerVariant(columnIndex)}
-                  formAction="none"
-                  wrapText={false}
-                  disabled={disabled}
-                  iconAlign="right"
-                  customIcon={
-                    priority ? (
-                      <SpaceBetween direction="horizontal" size="xxs" alignItems="center">
-                        <span>{priority}</span>
-                        {sortIcon(direction, disabled, !isPrimary)}
-                      </SpaceBetween>
-                    ) : (
-                      sortIcon(direction, disabled)
-                    )
-                  }
-                  onClick={({ detail }) => {
-                    const next = { sortingColumn: sortingColumn(key), isDescending: direction === 'ascending' };
-                    actions.setMultiSorting(
-                      !detail.shiftKey
-                        ? [next]
-                        : entry
-                          ? sorting.map(e => (e === entry ? next : e))
-                          : [...sorting, next]
-                    );
-                  }}
-                >
-                  {label}
-                </Button>
+                <div className={styles['sort-with-menu']}>
+                  <Button
+                    variant={headerVariant(columnIndex)}
+                    formAction="none"
+                    wrapText={false}
+                    disabled={disabled}
+                    iconAlign="right"
+                    customIcon={
+                      priority ? (
+                        <SpaceBetween direction="horizontal" size="xxs" alignItems="center">
+                          <span>{priority}</span>
+                          {sortIcon(direction, disabled, !isPrimary)}
+                        </SpaceBetween>
+                      ) : (
+                        sortIcon(direction, disabled)
+                      )
+                    }
+                    onClick={({ detail }) => {
+                      const next = { sortingColumn: sortingColumn(key), isDescending: direction === 'ascending' };
+                      actions.setMultiSorting(
+                        !detail.shiftKey
+                          ? [next]
+                          : entry
+                            ? sorting.map(e => (e === entry ? next : e))
+                            : [...sorting, next]
+                      );
+                    }}
+                  >
+                    {label}
+                  </Button>
+                  <SortMenu
+                    label={label}
+                    entry={entry}
+                    onAction={action => {
+                      const column = sortingColumn(key);
+                      const only = (isDescending: boolean) => [{ sortingColumn: column, isDescending }];
+                      switch (action) {
+                        case 'sort-ascending':
+                        case 'sort-descending': {
+                          const isDescending = action === 'sort-descending';
+                          actions.setMultiSorting(
+                            entry
+                              ? sorting.map(e => (e === entry ? { sortingColumn: column, isDescending } : e))
+                              : only(isDescending)
+                          );
+                          break;
+                        }
+                        case 'add-to-sort-ascending':
+                        case 'add-to-sort-descending':
+                          actions.setMultiSorting([
+                            ...sorting,
+                            { sortingColumn: column, isDescending: action === 'add-to-sort-descending' },
+                          ]);
+                          break;
+                        case 'remove-from-sort':
+                          actions.setMultiSorting(sorting.filter(e => e !== entry));
+                          break;
+                      }
+                    }}
+                  />
+                </div>
               </TableHeaderCell>
             );
           })}
@@ -152,6 +187,47 @@ function MultiSortTable() {
 // The first column lines up with the table's edge.
 function headerVariant(columnIndex: number) {
   return columnIndex === 0 ? 'table-header-cell-first' : 'table-header-cell';
+}
+
+type SortMenuAction =
+  | 'sort-ascending'
+  | 'sort-descending'
+  | 'add-to-sort-ascending'
+  | 'add-to-sort-descending'
+  | 'remove-from-sort';
+
+// As the existing Table's sort menu: sort by this column alone, or add it to or remove it from the sort.
+function SortMenu({
+  label,
+  entry,
+  onAction,
+}: {
+  label: string;
+  entry: { isDescending?: boolean } | undefined;
+  onAction: (action: SortMenuAction) => void;
+}) {
+  const items: ButtonDropdownProps.ItemOrGroup[] = [
+    { id: 'sort-ascending', text: 'Sort ascending', itemType: 'checkbox', checked: !!entry && !entry.isDescending },
+    { id: 'sort-descending', text: 'Sort descending', itemType: 'checkbox', checked: !!entry && !!entry.isDescending },
+    {
+      id: 'multi-column-sort',
+      text: 'Multi-column sort',
+      items: [
+        { id: 'add-to-sort-ascending', text: 'Add to sort ascending', disabled: !!entry },
+        { id: 'add-to-sort-descending', text: 'Add to sort descending', disabled: !!entry },
+        { id: 'remove-from-sort', text: 'Remove from sort', disabled: !entry },
+      ],
+    },
+  ];
+  return (
+    <ButtonDropdown
+      variant="icon"
+      expandToViewport={true}
+      ariaLabel={`Sort options for ${label}`}
+      items={items}
+      onItemClick={({ detail }) => onAction(detail.id as SortMenuAction)}
+    />
+  );
 }
 
 function sortingColumn(key: SortKey) {

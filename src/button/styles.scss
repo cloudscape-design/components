@@ -233,6 +233,14 @@ $header-margin-end: calc(#{awsui.$space-xs} + #{$header-ring-room});
     margin-inline-start: awsui.$space-xxs;
   }
 
+  // Custom icon content is laid out like an `Icon`: aligned to the top of the line and as tall as an icon's line box.
+  > .custom-icon {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: top;
+    min-block-size: awsui.$line-height-body-m;
+  }
+
   &.variant-inline-link {
     text-decoration-line: awsui.$font-decoration-line-button-inline-link;
     text-underline-offset: 3.5px;
@@ -288,24 +296,25 @@ $header-margin-end: calc(#{awsui.$space-xs} + #{$header-ring-room});
     }
 
     // With a 16px icon the text ends where the existing Table's does: the icon sits 4px from the end, after an 8px gap.
-    > .custom-icon {
-      display: flex;
-      align-items: center;
+    // The same for every kind of icon: `iconName`, `iconUrl`, `iconSvg` and `customIcon`.
+    > .icon-left,
+    > .icon-right {
       flex-shrink: 0;
       inset-inline: 0;
     }
 
-    > .custom-icon.icon-right {
+    > .icon-right {
       margin-inline-start: awsui.$space-xs;
       margin-inline-end: calc(#{awsui.$space-xxs} - #{awsui.$space-s});
     }
 
-    > .custom-icon.icon-left {
+    > .icon-left {
       margin-inline-start: calc(#{awsui.$space-xxs} - #{awsui.$space-s});
       margin-inline-end: awsui.$space-xs;
     }
 
-    &.disabled > .custom-icon {
+    &.disabled > .icon-left,
+    &.disabled > .icon-right {
       color: awsui.$color-text-interactive-disabled;
     }
 
