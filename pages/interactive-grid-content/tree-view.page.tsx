@@ -7,11 +7,17 @@ import {
   Box,
   Button,
   ControlGroup,
+  DateRangePicker,
+  DateRangePickerProps,
   Input,
   Multiselect,
   MultiselectProps,
+  SegmentedControl,
   Select,
+  Slider,
   SpaceBetween,
+  Toggle,
+  TokenGroup,
   TreeView,
 } from '~components';
 import InteractiveGridContent from '~components/internal/components/interactive-grid-content';
@@ -48,6 +54,10 @@ export default function TreeViewInteractiveGridContentPage() {
   const [tags, setTags] = useState<MultiselectProps.Options>([tagOptions[0]]);
   const [region, setRegion] = useState('');
   const [removed, setRemoved] = useState(0);
+  const [live, setLive] = useState(true);
+  const [range, setRange] = useState<DateRangePickerProps.Value | null>(null);
+  const [sampleRate, setSampleRate] = useState(50);
+  const [view, setView] = useState('table');
 
   const items: Item[] = [
     {
@@ -129,6 +139,87 @@ export default function TreeViewInteractiveGridContentPage() {
       ],
     },
     {
+      id: 'settings',
+      announcementLabel: 'Settings',
+      content: 'Settings',
+      children: [
+        {
+          id: 'live',
+          announcementLabel: 'Live updates',
+          content: (
+            <Toggle checked={live} onChange={event => setLive(event.detail.checked)}>
+              Live updates
+            </Toggle>
+          ),
+        },
+        {
+          id: 'window',
+          announcementLabel: 'Time window',
+          content: (
+            <DateRangePicker
+              value={range}
+              onChange={event => setRange(event.detail.value)}
+              relativeOptions={[
+                { key: 'previous-1-hour', amount: 1, unit: 'hour', type: 'relative' },
+                { key: 'previous-1-day', amount: 1, unit: 'day', type: 'relative' },
+              ]}
+              isValidRange={() => ({ valid: true })}
+              placeholder="Time window"
+              ariaLabel="Time window"
+            />
+          ),
+        },
+        {
+          id: 'sample-rate',
+          announcementLabel: 'Sample rate',
+          content: (
+            <InteractiveGridContent ariaLabel="Sample rate" hint={hint}>
+              <div style={{ inlineSize: 240 }}>
+                <Slider
+                  value={sampleRate}
+                  min={0}
+                  max={100}
+                  step={10}
+                  ariaLabel="Sample rate"
+                  onChange={event => setSampleRate(event.detail.value)}
+                />
+              </div>
+            </InteractiveGridContent>
+          ),
+        },
+        {
+          id: 'view',
+          announcementLabel: 'View',
+          content: (
+            <InteractiveGridContent ariaLabel="View" hint={hint}>
+              <SegmentedControl
+                selectedId={view}
+                label="View"
+                options={[
+                  { id: 'table', text: 'Table' },
+                  { id: 'cards', text: 'Cards' },
+                  { id: 'chart', text: 'Chart' },
+                ]}
+                onChange={event => setView(event.detail.selectedId)}
+              />
+            </InteractiveGridContent>
+          ),
+        },
+        {
+          id: 'owners',
+          announcementLabel: 'Owners',
+          content: (
+            <TokenGroup
+              items={['alice', 'bob', 'carol', 'dave'].map(label => ({ label }))}
+              limit={2}
+              readOnly={true}
+              i18nStrings={{ limitShowMore: 'Show more', limitShowFewer: 'Show fewer' }}
+            />
+          ),
+        },
+      ],
+    },
+    {
       id: 'results',
       announcementLabel: 'Results',
       content: (
@@ -149,7 +240,7 @@ export default function TreeViewInteractiveGridContentPage() {
         renderItem={item => item}
         getItemId={item => item.id}
         getItemChildren={item => item.children}
-        expandedItems={['filters']}
+        expandedItems={['filters', 'settings']}
         i18nStrings={{
           expandButtonLabel: () => 'Expand item',
           collapseButtonLabel: () => 'Collapse item',

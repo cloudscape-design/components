@@ -12,8 +12,8 @@ export const ComplexContentScope = createContext(false);
  * Inside one the element is muted while the content is inactive. Anywhere else the hook does nothing: the element
  * is not registered with any container and its tab index is left alone.
  */
-export function useComplexContentElement(focusable: RefObject<HTMLElement>) {
+export function useComplexContentElement(focusable: RefObject<HTMLElement>, options?: { tabIndex?: number }) {
   const insideComplexContent = useContext(ComplexContentScope);
-  const { tabIndex } = useSingleTabStopNavigation(insideComplexContent ? focusable : null);
-  return { tabIndex: insideComplexContent ? tabIndex : undefined };
+  const { tabIndex } = useSingleTabStopNavigation(insideComplexContent ? focusable : null, options);
+  return { tabIndex: insideComplexContent ? tabIndex : options?.tabIndex };
 }

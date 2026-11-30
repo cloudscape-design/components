@@ -1,8 +1,9 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 
+import { useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
 import { getAnalyticsMetadataAttribute } from '@cloudscape-design/component-toolkit/internal/analytics-metadata';
 
 import { useInternalI18n } from '../../../i18n/context';
@@ -45,6 +46,9 @@ export default function TokenLimitToggle({
     : `${i18n('i18nStrings.limitShowMore', i18nStrings.limitShowMore) || ''} (${numberOfHiddenOptionLabel})`;
   const ariaLabel = expanded ? limitShowFewerAriaLabel : limitShowMoreAriaLabel;
 
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const { tabIndex } = useSingleTabStopNavigation(buttonRef);
+
   const handleClick = useCallback(() => {
     fireNonCancelableEvent(onClick, null);
   }, [onClick]);
@@ -58,6 +62,8 @@ export default function TokenLimitToggle({
 
   return (
     <button
+      ref={buttonRef}
+      tabIndex={tabIndex}
       type="button"
       className={styles.toggle}
       onClick={handleClick}

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
 
-import { Button, DatePicker, Input, Select, SelectProps, SpaceBetween, Table } from '~components';
+import { Button, DatePicker, Input, Select, SelectProps, Slider, SpaceBetween, Table, Toggle } from '~components';
 import InteractiveGridContent from '~components/internal/components/interactive-grid-content';
 
 interface Row {
@@ -28,6 +28,8 @@ export default function TableInteractiveGridContentPage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [selectedSizes, setSizes] = useState<Record<string, SelectProps.Option>>({});
   const [dates, setDates] = useState<Record<string, string>>({});
+  const [enabled, setEnabled] = useState<Record<string, boolean>>({});
+  const [capacity, setCapacity] = useState<Record<string, number>>({});
 
   return (
     <SpaceBetween size="m">
@@ -48,6 +50,17 @@ export default function TableInteractiveGridContentPage() {
                 <Button variant="inline-link">{`Open ${item.name}`}</Button>
                 <Button variant="inline-icon" iconName="copy" ariaLabel={`Copy ${item.name}`} />
               </SpaceBetween>
+            ),
+          },
+          {
+            id: 'enabled',
+            header: 'Enabled',
+            cell: item => (
+              <Toggle
+                ariaLabel={`${item.name} enabled`}
+                checked={enabled[item.id] ?? true}
+                onChange={event => setEnabled(prev => ({ ...prev, [item.id]: event.detail.checked }))}
+              />
             ),
           },
           {
@@ -84,6 +97,24 @@ export default function TableInteractiveGridContentPage() {
                   value={dates[item.id] ?? ''}
                   onChange={event => setDates(prev => ({ ...prev, [item.id]: event.detail.value }))}
                 />
+              </InteractiveGridContent>
+            ),
+          },
+          {
+            id: 'capacity',
+            header: 'Capacity',
+            cell: item => (
+              <InteractiveGridContent ariaLabel={`Capacity of ${item.name}`} hint={hint}>
+                <div style={{ inlineSize: 160 }}>
+                  <Slider
+                    ariaLabel={`Capacity of ${item.name}`}
+                    value={capacity[item.id] ?? 2}
+                    min={1}
+                    max={8}
+                    step={1}
+                    onChange={event => setCapacity(prev => ({ ...prev, [item.id]: event.detail.value }))}
+                  />
+                </div>
               </InteractiveGridContent>
             ),
           },

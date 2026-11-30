@@ -10,6 +10,8 @@ import {
 
 import InteractiveGridContent from '../../../../../lib/components/internal/components/interactive-grid-content';
 import { useComplexContentElement } from '../../../../../lib/components/internal/components/interactive-grid-content/complex-content-scope';
+import SegmentedControl from '../../../../../lib/components/segmented-control';
+import Slider from '../../../../../lib/components/slider';
 
 function Button({ label }: { label: string }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -137,5 +139,47 @@ describe('useComplexContentElement', () => {
       </SingleTabStopNavigationProvider>
     );
     expect(getByLabelText('Name')).not.toHaveAttribute('tabindex');
+  });
+});
+
+describe('components that use the arrow keys themselves', () => {
+  function renderSliderAndSegments(insideGroup: boolean) {
+    const content = (
+      <>
+        <Slider value={5} min={0} max={10} ariaLabel="Size" onChange={() => {}} />
+        <SegmentedControl
+          label="View"
+          selectedId="a"
+          options={[
+            { id: 'a', text: 'A' },
+            { id: 'b', text: 'B' },
+          ]}
+          onChange={() => {}}
+        />
+      </>
+    );
+    return render(
+      <SingleTabStopNavigationProvider navigationActive={true} getNextFocusTarget={() => null}>
+        {insideGroup ? <InteractiveGridContent ariaLabel="Settings">{content}</InteractiveGridContent> : content}
+      </SingleTabStopNavigationProvider>
+    );
+  }
+
+  test('keep their own tab indices outside of a group', () => {
+    const { getByRole } = renderSliderAndSegments(false);
+    expect(getByRole('slider', { name: 'Size' })).toHaveAttribute('tabindex', '0');
+    expect(getByRole('button', { name: 'A' })).toHaveAttribute('tabindex', '0');
+    expect(getByRole('button', { name: 'B' })).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('are muted inside an inactive group and get their own tab indices back when it is entered', () => {
+    const { getByRole } = renderSliderAndSegments(true);
+    expect(getByRole('slider', { name: 'Size' })).toHaveAttribute('tabindex', '-1');
+    expect(getByRole('button', { name: 'A' })).toHaveAttribute('tabindex', '-1');
+
+    fireEvent.keyDown(getByRole('group', { name: 'Settings' }), { key: 'Enter' });
+    expect(getByRole('slider', { name: 'Size' })).toHaveAttribute('tabindex', '0');
+    expect(getByRole('button', { name: 'A' })).toHaveAttribute('tabindex', '0');
+    expect(getByRole('button', { name: 'B' })).toHaveAttribute('tabindex', '-1');
   });
 });
