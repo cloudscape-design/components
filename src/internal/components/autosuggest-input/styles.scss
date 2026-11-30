@@ -66,6 +66,13 @@
   column-gap: awsui.$space-xxs;
 }
 
+// Sizes a shrink-to-fit field as if all tokens were visible, so collapsing tokens cannot shrink the field.
+// The percentage max size applies only to the actual layout, so a field with a set width is unaffected.
+.field-width-reserve {
+  block-size: 0;
+  max-inline-size: 100%;
+}
+
 .measurement-token {
   display: inline-flex;
   flex-shrink: 0;
