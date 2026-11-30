@@ -354,10 +354,19 @@ $header-margin-end: calc(#{awsui.$space-xs} + #{$header-ring-room});
     padding-inline-start: 0;
   }
 
-  // Next to another control, for example a menu button, the button only needs room for its own focus ring.
-  &:is(.variant-table-header-cell, .variant-table-header-cell-first):not(:last-child) {
+  // Next to another control, for example a menu button, the button only needs room for its own focus ring on that
+  // side. The text keeps a little room at the start, so the focus ring of a control before it doesn't touch the text.
+  &:is(.variant-table-header-cell, .variant-table-header-cell-first):is(:not(:first-child), :not(:last-child)) {
     flex: 1 1 0%;
     inline-size: auto;
+  }
+
+  &:is(.variant-table-header-cell, .variant-table-header-cell-first):not(:first-child) {
+    margin-inline-start: $header-ring-room;
+    padding-inline-start: awsui.$space-xxs;
+  }
+
+  &:is(.variant-table-header-cell, .variant-table-header-cell-first):not(:last-child) {
     margin-inline-end: $header-ring-room;
   }
 
