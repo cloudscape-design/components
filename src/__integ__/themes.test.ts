@@ -58,6 +58,6 @@ describe('CSS Custom Properties', () => {
   // its own custom property, such as Style API carriers on table rows and cells.
   test(
     'are not declared on the root element',
-    setupPage('#/light/button/permutations', page => expect(page.getCustomPropertyMap()).resolves.toEqual({}))
+    setupPage('#/button/permutations', page => expect(page.getCustomPropertyMap()).resolves.toEqual({}))
   );
 });
