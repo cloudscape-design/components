@@ -139,6 +139,40 @@ const suite: TestSuite = {
         }
       },
     },
+    {
+      description: 'virtual scroll navigate through 100 enum items',
+      path: 'property-filter/virtual-scroll',
+      screenshotType: 'screenshotArea',
+      setup: async ({ page, wrapper }) => {
+        const propertyFilter = wrapper.findPropertyFilter();
+        await page.click(propertyFilter.findNativeInput().toSelector());
+        await page.keys('Enum property = ');
+        for (let i = 0; i < 100; i++) {
+          await page.keys('ArrowDown');
+        }
+      },
+    },
+    {
+      description: 'virtual scroll enum token editor',
+      path: 'property-filter/virtual-scroll',
+      screenshotType: 'screenshotArea',
+      setup: async ({ page, wrapper }) => {
+        const propertyFilter = wrapper.findPropertyFilter();
+        await page.click(propertyFilter.findNativeInput().toSelector());
+        await page.keys('Enum property = ');
+        await page.click(propertyFilter.findDropdown().findOption(1).toSelector());
+        await page.click(propertyFilter.findPropertySubmitButton().toSelector());
+        await page.click(propertyFilter.findTokens().get(1).findLabel().toSelector());
+        const valueMultiselect = propertyFilter
+          .findTokens()
+          .get(1)
+          .findEditorDropdown()!
+          .findValueField()
+          .findControl()!
+          .findMultiselect();
+        await page.click(valueMultiselect.findTrigger().toSelector());
+      },
+    },
   ],
 };
 

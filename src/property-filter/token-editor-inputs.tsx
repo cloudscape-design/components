@@ -232,7 +232,10 @@ function ValueInputEnum({
           inlineTokens={true}
           hideTokens={true}
           keepOpen={true}
-          virtualScroll={shouldUseEnumVirtualScroll(virtualScroll, valueOptions.length)}
+          virtualScroll={shouldUseEnumVirtualScroll(virtualScroll, valueOptions.length, {
+            onLoadItems,
+            statusType: asyncProps.statusType,
+          })}
         />
       </div>
     </div>

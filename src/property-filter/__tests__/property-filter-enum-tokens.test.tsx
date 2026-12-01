@@ -657,3 +657,54 @@ describe('virtual scroll', () => {
     expect(getOptionsContent()).toHaveLength(filteringOptions.length);
   });
 });
+
+describe('virtual scroll with asynchronously loaded enum values', () => {
+  const createOptions = (count: number): readonly FilteringOption[] =>
+    Array.from({ length: count }, (_, index) => ({ propertyKey: 'tags', value: `tag-${index}` }));
+  const asyncProps = (optionsCount: number): PropertyFilterProps => ({
+    ...defaultProps,
+    filteringOptions: createOptions(optionsCount),
+    filteringStatusType: 'pending',
+    onLoadItems: () => {},
+    virtualScroll: true,
+  });
+  const findListbox = (options: { getElement(): HTMLElement }[]) =>
+    options[0].getElement().closest<HTMLElement>('[role="listbox"]')!;
+
+  test('keeps the filtering input enum list mounted and focused when options grow past 500', () => {
+    const { container, rerender } = render(<StatefulPropertyFilter {...asyncProps(500)} />);
+    const wrapper = createWrapper(container).findPropertyFilter()!;
+    wrapper.focus();
+    wrapper.setInputValue('tags = ');
+    const listbox = findListbox(wrapper.findDropdown().findOptions());
+    listbox.focus();
+    expect(document.activeElement).toBe(listbox);
+    expect(wrapper.findDropdown().findOptions().length).toBeLessThan(500);
+
+    rerender(<StatefulPropertyFilter {...asyncProps(501)} />);
+
+    expect(listbox.isConnected).toBe(true);
+    expect(findListbox(wrapper.findDropdown().findOptions())).toBe(listbox);
+    expect(document.activeElement).toBe(listbox);
+  });
+
+  test('keeps the token editor enum list mounted when options grow past 500', () => {
+    const query: PropertyFilterProps.Query = {
+      operation: 'and',
+      tokens: [{ propertyKey: 'tags', operator: '=', value: ['tag-0'] }],
+    };
+    const { container, rerender } = render(<StatefulPropertyFilter {...asyncProps(500)} query={query} />);
+    const wrapper = createWrapper(container).findPropertyFilter()!;
+    wrapper.findTokens()[0].findLabel().click();
+    const findMultiselect = () =>
+      wrapper.findTokens()[0].findEditorDropdown()!.findValueField().findControl()!.findMultiselect()!;
+    findMultiselect().openDropdown();
+    const listbox = findListbox(findMultiselect().findDropdown().findOptions());
+    expect(findMultiselect().findDropdown().findOptions().length).toBeLessThan(500);
+
+    rerender(<StatefulPropertyFilter {...asyncProps(501)} query={query} />);
+
+    expect(listbox.isConnected).toBe(true);
+    expect(findListbox(findMultiselect().findDropdown().findOptions())).toBe(listbox);
+  });
+});

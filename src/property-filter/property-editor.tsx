@@ -102,7 +102,10 @@ export function PropertyEditorContentEnum({
         ariaLabel={property.groupValuesLabel}
         statusType="finished"
         noMatch={asyncProps.empty}
-        virtualScroll={shouldUseEnumVirtualScroll(virtualScroll, valueOptions.length)}
+        virtualScroll={shouldUseEnumVirtualScroll(virtualScroll, valueOptions.length, {
+          onLoadItems,
+          statusType: asyncProps.statusType,
+        })}
         {...valueHandlers}
         {...asyncProps}
       />

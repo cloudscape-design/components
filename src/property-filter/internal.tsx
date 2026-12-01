@@ -419,7 +419,7 @@ const PropertyFilterInternal = React.forwardRef(
                           onChange={setCustomFormValue}
                           asyncProps={asyncProps}
                           filteringOptions={internalOptions}
-                          onLoadItems={inputLoadItemsHandlers.onLoadItems}
+                          onLoadItems={onLoadItems ? inputLoadItemsHandlers.onLoadItems : undefined}
                           virtualScroll={virtualScroll}
                         />
                       ),
