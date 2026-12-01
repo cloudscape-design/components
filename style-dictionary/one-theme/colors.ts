@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import merge from 'lodash/merge.js';
 
+import { paletteTokens } from '../core/palette-values.js';
 import { expandColorDictionary } from '../utils/index.js';
 import { StyleDictionary } from '../utils/interfaces.js';
 import { tokens as parentTokens } from '../visual-refresh/colors.js';
@@ -225,6 +226,26 @@ const tokens: StyleDictionary.ColorsDictionary = {
     light: 'rgba(255, 232, 189, 0.7)',
     dark: 'rgba(250, 111, 0, 0.2)',
   },
+
+  // Foregrounds must be restated here rather than inherited. The visual-refresh base now uses a
+  // badge-style treatment — a solid saturated fill with near-white inverted text — which would be
+  // illegible on One Theme's pale, alpha-blended backgrounds. These are the tonal foregrounds that
+  // pair with the tints above: a dark-enough shade of the same hue in light mode, a light shade in
+  // dark mode. All 14 clear WCAG AA against their backgrounds in both modes.
+  colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
+  colorTextVisualAccentYellow: { light: '{colorWarning900}', dark: '{colorWarning200}' },
+  colorTextVisualAccentIndigo: { light: '{colorInfo800}', dark: '{colorInfo300}' },
+  colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess200}' },
+  colorTextVisualAccentGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
+  colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
+  colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
+  colorTextVisualAccentLime: { light: paletteTokens.colorLime700!, dark: paletteTokens.colorLime300! },
+  colorTextVisualAccentTeal: { light: paletteTokens.colorTeal600!, dark: paletteTokens.colorTeal300! },
+  colorTextVisualAccentBlue: { light: paletteTokens.colorBlue600!, dark: paletteTokens.colorBlue300! },
+  colorTextVisualAccentViolet: { light: paletteTokens.colorViolet600!, dark: paletteTokens.colorViolet300! },
+  colorTextVisualAccentMagenta: { light: paletteTokens.colorMagenta700!, dark: paletteTokens.colorMagenta400! },
+  colorTextVisualAccentPink: { light: paletteTokens.colorPink700!, dark: paletteTokens.colorPink300! },
+  colorTextVisualAccentAmber: { light: paletteTokens.colorAmber700!, dark: paletteTokens.colorAmber300! },
 
   // Flashbar
   colorBackgroundFlashbarError: { light: '#fceded', dark: '#460303' },

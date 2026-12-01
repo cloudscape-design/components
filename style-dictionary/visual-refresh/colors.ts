@@ -406,87 +406,51 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorBorderCodeView: 'transparent',
 
   // ── Visual accent ───────────────────────────────────
-  // Visual-refresh (and Core, which consumes this file directly) fills accents with opaque
-  // palette tints: shade 50 in light mode and shade 1000 in dark mode. This mirrors the
-  // treatment already used by `colorBackgroundStatus*` / `colorBackgroundAlert*` above, so
-  // accents sit in the same tonal band as the rest of the VR surface palette. Opaque fills also
-  // render predictably on any parent background, unlike alpha blends.
+  // Visual-refresh (and Core, which consumes this file directly) gives accents the same treatment
+  // as the Badge component: a solid, saturated fill with near-white inverted content, held at one
+  // value across light and dark mode. Compare `colorBackgroundBadge*` /
+  // `colorBackgroundNotification*` above, which resolve to a flat saturated hue with
+  // `colorTextNotificationDefault` on top.
   //
-  // One Theme overrides these with alpha-blended tints (shade 100 light, 20% hue in dark) to
-  // match its own `colorBackgroundBadge*` treatment — see `one-theme/colors.ts`.
+  // Shade 700 rather than the badges' 600: at 600 the mid-tone sits between the two available
+  // foregrounds, and orange, lime, magenta, pink and amber clear neither near-white (4.3-4.5:1)
+  // nor near-black (4.0:1). Shade 700 takes every hue to 5.96-8.07:1 against
+  // `colorTextNotificationDefault` and keeps saturation even across the whole set.
   //
-  // Each light pair is checked against its `colorTextVisualAccent*` counterpart below and clears
-  // WCAG AA (4.5:1); the lowest pair is teal at 4.65:1 in light mode and magenta at 7.13:1 in dark.
-  colorBackgroundVisualAccentRed: {
-    light: '{colorError50}',
-    dark: '{colorError1000}',
-  },
-  colorBackgroundVisualAccentYellow: {
-    light: '{colorWarning50}',
-    dark: '{colorWarning1000}',
-  },
-  colorBackgroundVisualAccentIndigo: {
-    light: paletteTokens.colorIndigo50!,
-    dark: paletteTokens.colorIndigo1000!,
-  },
-  colorBackgroundVisualAccentGreen: {
-    light: '{colorSuccess50}',
-    dark: '{colorSuccess1000}',
-  },
-  colorBackgroundVisualAccentOrange: {
-    light: paletteTokens.colorOrange50!,
-    dark: paletteTokens.colorOrange1000!,
-  },
-  colorBackgroundVisualAccentPurple: {
-    light: paletteTokens.colorPurple50!,
-    dark: paletteTokens.colorPurple1000!,
-  },
-  colorBackgroundVisualAccentLime: {
-    light: paletteTokens.colorLime50!,
-    dark: paletteTokens.colorLime1000!,
-  },
-  colorBackgroundVisualAccentGrey: {
-    light: '{colorNeutral150}',
-    dark: '{colorNeutral900}',
-  },
-  colorBackgroundVisualAccentTeal: {
-    light: paletteTokens.colorTeal50!,
-    dark: paletteTokens.colorTeal1000!,
-  },
-  colorBackgroundVisualAccentBlue: {
-    light: paletteTokens.colorBlue50!,
-    dark: paletteTokens.colorBlue1000!,
-  },
-  colorBackgroundVisualAccentViolet: {
-    light: paletteTokens.colorViolet50!,
-    dark: paletteTokens.colorViolet1000!,
-  },
-  colorBackgroundVisualAccentMagenta: {
-    light: paletteTokens.colorMagenta50!,
-    dark: paletteTokens.colorMagenta1000!,
-  },
-  colorBackgroundVisualAccentPink: {
-    light: paletteTokens.colorPink50!,
-    dark: paletteTokens.colorPink1000!,
-  },
-  colorBackgroundVisualAccentAmber: {
-    light: paletteTokens.colorAmber50!,
-    dark: paletteTokens.colorAmber1000!,
-  },
-  colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
-  colorTextVisualAccentYellow: { light: '{colorWarning900}', dark: '{colorWarning200}' },
-  colorTextVisualAccentIndigo: { light: '{colorInfo800}', dark: '{colorInfo300}' },
-  colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess200}' },
-  colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
-  colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
-  colorTextVisualAccentLime: { light: paletteTokens.colorLime700!, dark: paletteTokens.colorLime300! },
-  colorTextVisualAccentGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
-  colorTextVisualAccentTeal: { light: paletteTokens.colorTeal600!, dark: paletteTokens.colorTeal300! },
-  colorTextVisualAccentBlue: { light: paletteTokens.colorBlue600!, dark: paletteTokens.colorBlue300! },
-  colorTextVisualAccentViolet: { light: paletteTokens.colorViolet600!, dark: paletteTokens.colorViolet300! },
-  colorTextVisualAccentMagenta: { light: paletteTokens.colorMagenta700!, dark: paletteTokens.colorMagenta400! },
-  colorTextVisualAccentPink: { light: paletteTokens.colorPink700!, dark: paletteTokens.colorPink300! },
-  colorTextVisualAccentAmber: { light: paletteTokens.colorAmber700!, dark: paletteTokens.colorAmber300! },
+  // Yellow and grey follow the badge exceptions verbatim: yellow is too bright to carry inverted
+  // content at any usable saturation, so it uses the badge's shade 400 with dark
+  // `colorTextNotificationYellow` (14.38:1); grey reuses the badge neutrals (8.98:1 / 5.29:1).
+  //
+  // One Theme keeps the pale, alpha-blended tints with tonal foregrounds, and so overrides both
+  // the backgrounds and all 14 `colorTextVisualAccent*` tokens — see `one-theme/colors.ts`.
+  colorBackgroundVisualAccentRed: paletteTokens.colorRed700!,
+  colorBackgroundVisualAccentYellow: '{colorBackgroundNotificationYellow}',
+  colorBackgroundVisualAccentIndigo: paletteTokens.colorIndigo700!,
+  colorBackgroundVisualAccentGreen: paletteTokens.colorGreen700!,
+  colorBackgroundVisualAccentOrange: paletteTokens.colorOrange700!,
+  colorBackgroundVisualAccentPurple: paletteTokens.colorPurple700!,
+  colorBackgroundVisualAccentLime: paletteTokens.colorLime700!,
+  colorBackgroundVisualAccentGrey: '{colorBackgroundNotificationGrey}',
+  colorBackgroundVisualAccentTeal: paletteTokens.colorTeal700!,
+  colorBackgroundVisualAccentBlue: paletteTokens.colorBlue700!,
+  colorBackgroundVisualAccentViolet: paletteTokens.colorViolet700!,
+  colorBackgroundVisualAccentMagenta: paletteTokens.colorMagenta700!,
+  colorBackgroundVisualAccentPink: paletteTokens.colorPink700!,
+  colorBackgroundVisualAccentAmber: paletteTokens.colorAmber700!,
+  colorTextVisualAccentRed: '{colorTextNotificationDefault}',
+  colorTextVisualAccentYellow: '{colorTextNotificationYellow}',
+  colorTextVisualAccentIndigo: '{colorTextNotificationDefault}',
+  colorTextVisualAccentGreen: '{colorTextNotificationDefault}',
+  colorTextVisualAccentOrange: '{colorTextNotificationDefault}',
+  colorTextVisualAccentPurple: '{colorTextNotificationDefault}',
+  colorTextVisualAccentLime: '{colorTextNotificationDefault}',
+  colorTextVisualAccentGrey: '{colorTextNotificationDefault}',
+  colorTextVisualAccentTeal: '{colorTextNotificationDefault}',
+  colorTextVisualAccentBlue: '{colorTextNotificationDefault}',
+  colorTextVisualAccentViolet: '{colorTextNotificationDefault}',
+  colorTextVisualAccentMagenta: '{colorTextNotificationDefault}',
+  colorTextVisualAccentPink: '{colorTextNotificationDefault}',
+  colorTextVisualAccentAmber: '{colorTextNotificationDefault}',
 };
 
 const expandedTokens: StyleDictionary.ExpandedColorScopeDictionary = expandColorDictionary(tokens);
