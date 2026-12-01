@@ -30,7 +30,7 @@ export default function PropertyFilterLongValuesPage() {
   const expandToViewport = String(urlParams.expandToViewport) === 'true';
   const [query, setQuery] = useState<PropertyFilterProps.Query>({ tokens: [], operation: 'and' });
   return (
-    <SimplePage title="Property filter with long values">
+    <SimplePage title="Property filter with long values" screenshotArea={{}}>
       <div style={{ maxInlineSize: 600 }}>
         <PropertyFilter
           query={query}
