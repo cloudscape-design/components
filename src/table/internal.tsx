@@ -35,6 +35,7 @@ import { useTableInteractionMetrics } from '../internal/hooks/use-table-interact
 import { useVisualRefresh } from '../internal/hooks/use-visual-mode';
 import { isDevelopment } from '../internal/is-development';
 import { SomeRequired } from '../internal/types';
+import { getStyleClassName } from '../internal/utils/style-slot';
 import InternalLiveRegion from '../live-region/internal';
 import { defaultTableContext, TableContextProvider } from '../table-root/context';
 import { GeneratedAnalyticsMetadataTableComponent } from './analytics-metadata/interfaces';
@@ -69,6 +70,7 @@ import ToolsHeader from './tools-header';
 import { useAutoSkeletonRows } from './use-auto-skeleton-rows';
 import { useCellEditing } from './use-cell-editing';
 import { ColumnWidthDefinition, ColumnWidthsProvider, DEFAULT_COLUMN_WIDTH } from './use-column-widths';
+import { useIsTableScrollable } from './use-is-table-scrollable';
 import { usePreventStickyClickScroll } from './use-prevent-sticky-click-scroll';
 import { useRowEvents } from './use-row-events';
 import useTableFocusNavigation from './use-table-focus-navigation';
@@ -159,6 +161,7 @@ const InternalTable = React.forwardRef(
       renderLoaderCounter,
       cellVerticalAlign,
       __funnelSubStepProps,
+      styleClassNames,
       ...rest
     }: InternalTableProps<T>,
     ref: React.Ref<TableProps.Ref>
@@ -190,12 +193,9 @@ const InternalTable = React.forwardRef(
     const { allRows } = useProgressiveLoadingProps({ getLoadingStatus, expandableRows });
     const selectionType = expandableRows.hasGroupSelection ? ('group' as const) : externalSelectionType;
 
-    const [containerWidth, wrapperMeasureRef] = useContainerQuery<number>(rect => rect.borderBoxWidth);
-    const wrapperMeasureRefObject = useRef(null);
-    const wrapperMeasureMergedRef = useMergeRefs(wrapperMeasureRef, wrapperMeasureRefObject);
-
-    const [tableWidth, tableMeasureRef] = useContainerQuery<number>(rect => rect.borderBoxWidth);
+    const wrapperMeasureRefObject = useRef<HTMLDivElement>(null);
     const tableRefObject = useRef<HTMLTableElement>(null);
+    const isScrollable = useIsTableScrollable(wrapperMeasureRefObject, tableRefObject);
 
     const secondaryWrapperRef = React.useRef<HTMLDivElement>(null);
     const theadRef = useRef<HTMLTableRowElement>(null);
@@ -423,6 +423,7 @@ const InternalTable = React.forwardRef(
 
     const theadProps: TheadProps = {
       selectionType,
+      styleClassNames,
       getSelectAllProps: selection.getSelectAllProps,
       columnDefinitions: visibleColumnDefinitions,
       groupDefinitions,
@@ -466,7 +467,7 @@ const InternalTable = React.forwardRef(
 
     const tableRootRef = useMergeRefs(__internalRootRef, tableRootRefObject);
     const wrapperRef = useMergeRefs(wrapperRefObject, stickyState.refs.wrapper);
-    const tableRef = useMergeRefs(tableMeasureRef, tableRefObject, stickyState.refs.table);
+    const tableRef = useMergeRefs(tableRefObject, stickyState.refs.table);
     const autoSkeletonRows = useAutoSkeletonRows({
       enabled: !!loading && skeleton?.totalRows === 'auto',
       maxRows: skeleton?.maxAutoRows,
@@ -488,7 +489,7 @@ const InternalTable = React.forwardRef(
 
     const wrapperProps = getTableWrapperRoleProps({
       tableRole,
-      isScrollable: !!(tableWidth && containerWidth && tableWidth > containerWidth),
+      isScrollable,
       ariaLabel: ariaLabels?.tableLabel,
       ariaLabelledby,
     });
@@ -525,6 +526,7 @@ const InternalTable = React.forwardRef(
               {...tableInteractionAttributes}
               __internalRootRef={tableRootRef}
               className={clsx(baseProps.className, styles.root)}
+              styleClassNames={{ root: styleClassNames?.root }}
               __funnelSubStepProps={__funnelSubStepProps}
               __fullPage={variant === 'full-page'}
               header={
@@ -545,6 +547,7 @@ const InternalTable = React.forwardRef(
                                   multiColumnSort={multiColumnSort}
                                   i18nStrings={i18nStrings}
                                   onClearSort={focusFirstSortableColumn}
+                                  styleClassName={styleClassNames?.clearSortButton}
                                 />
                               ) : undefined
                             }
@@ -607,7 +610,7 @@ const InternalTable = React.forwardRef(
                 onScroll={handleScroll}
                 {...wrapperProps}
               >
-                <div className={styles['wrapper-content-measure']} ref={wrapperMeasureMergedRef}></div>
+                <div className={styles['wrapper-content-measure']} ref={wrapperMeasureRefObject}></div>
                 {!!renderAriaLive && !!firstIndex && !loading && (
                   <InternalLiveRegion hidden={true} tagName="span">
                     <span>
@@ -728,7 +731,15 @@ const InternalTable = React.forwardRef(
                             return (
                               <tr
                                 key={rowId}
-                                className={clsx(styles.row, sharedCellProps.isSelected && styles['row-selected'])}
+                                className={clsx(
+                                  getStyleClassName(styleClassNames?.row, {
+                                    item: row.item,
+                                    index: rowIndex,
+                                    selected: sharedCellProps.isSelected,
+                                  }),
+                                  styles.row,
+                                  sharedCellProps.isSelected && styles['row-selected']
+                                )}
                                 {...focusMarkers.item}
                                 {...rowRoleProps}
                                 onFocus={({ currentTarget }) => {
@@ -747,7 +758,12 @@ const InternalTable = React.forwardRef(
                                 {selection.getItemSelectionProps && (
                                   <TableBodySelectionCell
                                     {...sharedCellProps}
+                                    styleClassName={getStyleClassName(styleClassNames?.cell, {
+                                      type: 'selection',
+                                      item: row.item,
+                                    })}
                                     columnId={selectionColumnId}
+                                    styleClassNames={styleClassNames}
                                     selectionControlProps={{
                                       ...selection.getItemSelectionProps(row.item),
                                       onFocusDown: moveFocusDown,
@@ -800,6 +816,11 @@ const InternalTable = React.forwardRef(
                                       ariaLabels={ariaLabels}
                                       column={column}
                                       item={row.item}
+                                      styleClassName={getStyleClassName(styleClassNames?.cell, {
+                                        type: 'data',
+                                        item: row.item,
+                                        column,
+                                      })}
                                       wrapLines={wrapLines}
                                       isEditable={isEditable}
                                       isEditing={isEditing}
@@ -852,6 +873,7 @@ const InternalTable = React.forwardRef(
                                     verticalAlign={cellVerticalAlign}
                                     tableVariant={computedVariant}
                                     selectionControlProps={selectionType === 'group' ? loaderSelectionProps : undefined}
+                                    styleClassNames={styleClassNames}
                                     isSelected={selectionType === 'group' && !!loaderSelectionProps?.checked}
                                   />
                                 ) : null}

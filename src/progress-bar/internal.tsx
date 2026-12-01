@@ -26,13 +26,7 @@ interface ProgressProps {
   ariaLabelledby?: string;
   ariaDescribedby?: string;
   style?: ProgressBarProps.Style;
-  styleClassNames?: StyleClassNames;
-}
-
-// Style API v2
-export interface StyleClassNames {
-  root?: string;
-  percentage?: string;
+  styleClassNames?: ProgressBarProps.StyleClassNames;
 }
 
 export const Progress = ({
@@ -72,7 +66,7 @@ export const Progress = ({
       />
       <span aria-hidden="true" className={styles['percentage-container']}>
         <small
-          className={clsx(styleClassNames?.percentage, styles.percentage, isInFlash && styles['percentage-flash'])}
+          className={clsx(styleClassNames?.valueLabel, styles.percentage, isInFlash && styles['percentage-flash'])}
           style={progressPercentageStyles}
         >
           {`${progressValue}%`}

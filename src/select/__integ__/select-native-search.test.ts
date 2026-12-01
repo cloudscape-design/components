@@ -9,7 +9,7 @@ describe(`Select (Native Search)`, () => {
   const setupTest = (selectorType: string, testFn: (page: SelectPageObject) => Promise<void>) => {
     return useBrowser(async browser => {
       const wrapper = createWrapper().findSelect(`#select_native_search_${selectorType}`);
-      await browser.url('/#/light/select/select.test');
+      await browser.url('/#/select/select.test');
       const page = new SelectPageObject(browser, wrapper);
       await page.waitForVisible(wrapper.findTrigger().toSelector());
       await testFn(page);
@@ -87,18 +87,20 @@ describe(`Select (Native Search)`, () => {
     const optionsType = 'extended';
 
     test(
-      'highlights the match with dropdown open -- extended option, searches entire option',
+      'highlights the match with dropdown open -- extended option, searches entire option, includes disabled options',
       setupTest(optionsType, async page => {
         await page.clickSelect();
-        await page.keys(['s', 's']);
+        // With the dropdown open, the disabled "Another thing" is a match too, so the third keypress reaches "Third thing".
+        await page.keys(['s', 's', 's']);
         await expect(page.getHighlightedOptionLabel()).resolves.toBe('Third thing');
       })
     );
 
     test(
-      'selects the match with dropdown closed -- extended option, searches entire option',
+      'selects the match with dropdown closed -- extended option, searches entire option, skips disabled options',
       setupTest(optionsType, async page => {
         await page.focusSelect();
+        // With the dropdown closed, the disabled "Another thing" is skipped, so the second keypress selects "Third thing".
         await page.keys(['s', 's']);
         await expect(page.getTriggerLabel()).resolves.toMatch('Third thing');
       })

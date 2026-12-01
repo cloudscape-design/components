@@ -1,5 +1,50 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Style API docs definition for action-card matches the snapshot: action-card 1`] = `
+{
+  "slots": [
+    {
+      "description": "The card. Its semantic button is an overlay inside the card, so use \`:has(:active)\` for the pressed state.",
+      "name": "root",
+      "properties": [
+        "background",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "border-width": "Drawn over the card edges; takes no space.",
+      },
+      "tokens": [
+        "border-color",
+        "border-width",
+        "border-radius",
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "description": "Rendered when \`header\` or \`description\` is set.",
+      "name": "header",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+  ],
+}
+`;
+
 exports[`Style API docs definition for alert matches the snapshot: alert 1`] = `
 {
   "slots": [
@@ -22,7 +67,6 @@ exports[`Style API docs definition for alert matches the snapshot: alert 1`] = `
         "border-start-end-radius",
         "border-end-start-radius",
         "border-end-end-radius",
-        "padding",
         "padding-block",
         "padding-inline",
       ],
@@ -54,6 +98,26 @@ exports[`Style API docs definition for alert matches the snapshot: alert 1`] = `
 }
 `;
 
+exports[`Style API docs definition for autosuggest matches the snapshot: autosuggest 1`] = `
+{
+  "slots": [
+    {
+      "forwardsTo": {
+        "component": "input",
+      },
+      "name": "input",
+    },
+    {
+      "forwardsTo": {
+        "component": "dropdown",
+        "slot": "root",
+      },
+      "name": "dropdown",
+    },
+  ],
+}
+`;
+
 exports[`Style API docs definition for badge matches the snapshot: badge 1`] = `
 {
   "slots": [
@@ -76,7 +140,6 @@ exports[`Style API docs definition for badge matches the snapshot: badge 1`] = `
         "border-start-end-radius",
         "border-end-start-radius",
         "border-end-end-radius",
-        "padding",
         "padding-block",
         "padding-inline",
         "font-family",
@@ -95,6 +158,7 @@ exports[`Style API docs definition for button matches the snapshot: button 1`] =
 {
   "slots": [
     {
+      "description": "A semantic button, or a semantic anchor when \`href\` is set.",
       "name": "root",
       "properties": [
         "color",
@@ -113,10 +177,12 @@ exports[`Style API docs definition for button matches the snapshot: button 1`] =
         "border-start-end-radius",
         "border-end-start-radius",
         "border-end-end-radius",
-        "padding",
         "padding-block",
         "padding-inline",
         "box-shadow",
+        "font-family",
+        "font-size",
+        "font-weight",
       ],
       "propertyDescriptions": {},
       "tokenDescriptions": {},
@@ -150,7 +216,7 @@ exports[`Style API docs definition for button-dropdown matches the snapshot: but
     {
       "forwardsTo": {
         "component": "dropdown",
-        "slot": "container",
+        "slot": "root",
       },
       "name": "dropdown",
     },
@@ -181,7 +247,7 @@ exports[`Style API docs definition for button-group matches the snapshot: button
     {
       "forwardsTo": {
         "component": "dropdown",
-        "slot": "container",
+        "slot": "root",
       },
       "name": "dropdown",
     },
@@ -193,6 +259,7 @@ exports[`Style API docs definition for checkbox matches the snapshot: checkbox 1
 {
   "slots": [
     {
+      "description": "The box drawn around the semantic checkbox input.",
       "name": "control",
       "properties": [],
       "propertyDescriptions": {},
@@ -229,15 +296,13 @@ exports[`Style API docs definition for container matches the snapshot: container
         "box-shadow",
       ],
       "propertyDescriptions": {},
-      "tokenDescriptions": {
-        "border-radius": "Also rounds the header, footer and media corners. Adjoining corners of stacked containers stay square.",
-      },
+      "tokenDescriptions": {},
       "tokens": [
         "border-radius",
       ],
     },
     {
-      "description": "Rendered when \`header\` is set. The block-end border is the divider between the header and the content.",
+      "description": "Rendered when \`header\` is set.",
       "name": "header",
       "properties": [
         "background",
@@ -256,7 +321,7 @@ exports[`Style API docs definition for container matches the snapshot: container
       "tokens": [],
     },
     {
-      "description": "Rendered when \`footer\` is set. The block-start border is the divider between the content and the footer.",
+      "description": "Rendered when \`footer\` is set.",
       "name": "footer",
       "properties": [
         "background",
@@ -273,6 +338,26 @@ exports[`Style API docs definition for container matches the snapshot: container
       "propertyDescriptions": {},
       "tokenDescriptions": {},
       "tokens": [],
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for copy-to-clipboard matches the snapshot: copy-to-clipboard 1`] = `
+{
+  "slots": [
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "copyButton",
+    },
+    {
+      "forwardsTo": {
+        "component": "popover",
+      },
+      "name": "statusPopover",
     },
   ],
 }
@@ -312,7 +397,7 @@ exports[`Style API docs definition for dropdown matches the snapshot: dropdown 1
 {
   "slots": [
     {
-      "name": "container",
+      "name": "root",
       "properties": [
         "background",
         "border-radius",
@@ -323,10 +408,7 @@ exports[`Style API docs definition for dropdown matches the snapshot: dropdown 1
         "box-shadow",
       ],
       "propertyDescriptions": {},
-      "tokenDescriptions": {
-        "outline-color": "Color of the line drawn over the dropdown edges. Unlike a border, it takes no space.",
-        "outline-width": "Width of the line drawn over the dropdown edges. Unlike a border, it takes no space.",
-      },
+      "tokenDescriptions": {},
       "tokens": [
         "outline-color",
         "outline-width",
@@ -336,10 +418,97 @@ exports[`Style API docs definition for dropdown matches the snapshot: dropdown 1
 }
 `;
 
+exports[`Style API docs definition for flashbar matches the snapshot: flashbar 1`] = `
+{
+  "slots": [
+    {
+      "description": "The bar around the semantic button that expands and collapses the stack.",
+      "name": "notificationBar",
+      "properties": [
+        "color",
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+        "padding-block",
+        "padding-inline",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "name": "item",
+      "properties": [
+        "color",
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+        "padding-block",
+        "padding-inline",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "name": "icon",
+      "properties": [
+        "color",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "dismissButton",
+    },
+  ],
+}
+`;
+
 exports[`Style API docs definition for input matches the snapshot: input 1`] = `
 {
   "slots": [
     {
+      "description": "The field box around the \`input\` slot.",
       "name": "root",
       "properties": [
         "background",
@@ -360,16 +529,16 @@ exports[`Style API docs definition for input matches the snapshot: input 1`] = `
         "box-shadow",
       ],
       "propertyDescriptions": {
-        "box-shadow": "Also draws the focus ring under \`:focus-within\`.",
+        "box-shadow": "Also draws the focus ring.",
       },
       "tokenDescriptions": {},
       "tokens": [],
     },
     {
+      "description": "The semantic text input.",
       "name": "input",
       "properties": [
         "color",
-        "padding",
         "padding-block",
         "padding-inline",
         "font-family",
@@ -377,7 +546,7 @@ exports[`Style API docs definition for input matches the snapshot: input 1`] = `
         "font-weight",
       ],
       "propertyDescriptions": {
-        "padding": "Replaces the inline padding reserved for the search icon and the clear button; include that room when styling search inputs.",
+        "padding-inline": "Replaces the padding reserved for the search icon and the clear button.",
       },
       "tokenDescriptions": {},
       "tokens": [
@@ -388,6 +557,7 @@ exports[`Style API docs definition for input matches the snapshot: input 1`] = `
       ],
     },
     {
+      "description": "Rendered when \`inlineLabelText\` is set.",
       "name": "inlineLabel",
       "properties": [
         "color",
@@ -401,6 +571,7 @@ exports[`Style API docs definition for input matches the snapshot: input 1`] = `
       "tokens": [],
     },
     {
+      "description": "Rendered when \`type\` is \`search\`.",
       "name": "searchIcon",
       "properties": [
         "color",
@@ -420,10 +591,72 @@ exports[`Style API docs definition for input matches the snapshot: input 1`] = `
 }
 `;
 
+exports[`Style API docs definition for item-card matches the snapshot: item-card 1`] = `
+{
+  "slots": [
+    {
+      "name": "root",
+      "properties": [
+        "background",
+        "box-shadow",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "border-width": "Drawn over the card edges; takes no space.",
+      },
+      "tokens": [
+        "border-color",
+        "border-width",
+        "border-radius",
+      ],
+    },
+    {
+      "description": "Rendered when \`header\`, \`description\`, \`icon\` or \`actions\` is set.",
+      "name": "header",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "description": "Rendered when \`footer\` is set.",
+      "name": "footer",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+  ],
+}
+`;
+
 exports[`Style API docs definition for link matches the snapshot: link 1`] = `
 {
   "slots": [
     {
+      "description": "A semantic anchor.",
       "name": "root",
       "properties": [
         "color",
@@ -444,14 +677,247 @@ exports[`Style API docs definition for link matches the snapshot: link 1`] = `
 }
 `;
 
+exports[`Style API docs definition for multiselect matches the snapshot: multiselect 1`] = `
+{
+  "slots": [
+    {
+      "description": "The semantic button that opens the dropdown.",
+      "name": "trigger",
+      "properties": [
+        "color",
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+        "padding-block",
+        "padding-inline",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {
+        "box-shadow": "Also draws the focus ring.",
+      },
+      "tokenDescriptions": {},
+      "tokens": [
+        "placeholder-color",
+      ],
+    },
+    {
+      "description": "Rendered when \`inlineLabelText\` is set.",
+      "name": "inlineLabel",
+      "properties": [
+        "color",
+        "background",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "forwardsTo": {
+        "component": "input",
+      },
+      "name": "filter",
+    },
+    {
+      "forwardsTo": {
+        "component": "dropdown",
+        "slot": "root",
+      },
+      "name": "dropdown",
+    },
+    {
+      "forwardsTo": {
+        "component": "token",
+      },
+      "name": "token",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for popover matches the snapshot: popover 1`] = `
+{
+  "slots": [
+    {
+      "name": "container",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "name": "arrow",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "fill-color",
+        "border-color",
+        "border-width",
+      ],
+    },
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "dismissButton",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for progress-bar matches the snapshot: progress-bar 1`] = `
+{
+  "slots": [
+    {
+      "name": "root",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "track-color",
+        "value-color",
+        "bar-block-size",
+        "bar-border-radius",
+      ],
+    },
+    {
+      "name": "valueLabel",
+      "properties": [
+        "color",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for prompt-input matches the snapshot: prompt-input 1`] = `
+{
+  "slots": [
+    {
+      "description": "The field box around the \`textarea\` slot.",
+      "name": "root",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+      ],
+      "propertyDescriptions": {
+        "box-shadow": "Also draws the focus ring.",
+      },
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "description": "The semantic text area, or a content-editable element when \`tokens\` is set.",
+      "name": "textarea",
+      "properties": [
+        "color",
+        "padding-block",
+        "padding-inline",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "placeholder-color",
+        "placeholder-font-size",
+        "placeholder-font-style",
+        "placeholder-font-weight",
+      ],
+    },
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "actionButton",
+    },
+    {
+      "forwardsTo": {
+        "component": "token",
+        "slot": "root",
+      },
+      "name": "token",
+    },
+    {
+      "forwardsTo": {
+        "component": "dropdown",
+        "slot": "root",
+      },
+      "name": "menu",
+    },
+  ],
+}
+`;
+
 exports[`Style API docs definition for radio-button matches the snapshot: radio-button 1`] = `
 {
   "slots": [
     {
+      "description": "The circle drawn around the semantic radio input.",
       "name": "control",
       "properties": [],
       "propertyDescriptions": {},
-      "tokenDescriptions": {},
+      "tokenDescriptions": {
+        "fill-color": "The inside of the circle; the ring when checked.",
+      },
       "tokens": [
         "fill-color",
         "border-color",
@@ -460,6 +926,403 @@ exports[`Style API docs definition for radio-button matches the snapshot: radio-
         "focus-ring-width",
         "focus-ring-radius",
       ],
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for radio-group matches the snapshot: radio-group 1`] = `
+{
+  "slots": [
+    {
+      "forwardsTo": {
+        "component": "radio-button",
+      },
+      "name": "item",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for segmented-control matches the snapshot: segmented-control 1`] = `
+{
+  "slots": [
+    {
+      "name": "root",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "border-radius": "Also applies to the segments.",
+      },
+      "tokens": [
+        "border-radius",
+      ],
+    },
+    {
+      "description": "The semantic button of each option.",
+      "name": "segment",
+      "properties": [
+        "color",
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+        "padding-block",
+        "padding-inline",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "description": "The line between two segments.",
+      "name": "divider",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "line-color",
+        "line-width",
+      ],
+    },
+    {
+      "forwardsTo": {
+        "component": "select",
+      },
+      "name": "select",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for select matches the snapshot: select 1`] = `
+{
+  "slots": [
+    {
+      "description": "The semantic button that opens the dropdown.",
+      "name": "trigger",
+      "properties": [
+        "color",
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+        "padding-block",
+        "padding-inline",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {
+        "box-shadow": "Also draws the focus ring.",
+      },
+      "tokenDescriptions": {},
+      "tokens": [
+        "placeholder-color",
+      ],
+    },
+    {
+      "description": "Rendered when \`inlineLabelText\` is set.",
+      "name": "inlineLabel",
+      "properties": [
+        "color",
+        "background",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "forwardsTo": {
+        "component": "input",
+      },
+      "name": "filter",
+    },
+    {
+      "forwardsTo": {
+        "component": "dropdown",
+        "slot": "root",
+      },
+      "name": "dropdown",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for slider matches the snapshot: slider 1`] = `
+{
+  "slots": [
+    {
+      "description": "The container of the \`handle\` slot.",
+      "name": "root",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "track-color",
+        "value-color",
+      ],
+    },
+    {
+      "description": "The semantic range input.",
+      "name": "handle",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "halo-color": "Defaults to the fill color.",
+      },
+      "tokens": [
+        "fill-color",
+        "halo-color",
+        "border-radius",
+      ],
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for table matches the snapshot: table 1`] = `
+{
+  "slots": [
+    {
+      "name": "root",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "sticky-header-shadow": "Its first layer draws the line below the header.",
+      },
+      "tokens": [
+        "selected-row-outline-color",
+        "selected-row-outline-radius",
+        "sticky-header-shadow",
+      ],
+    },
+    {
+      "name": "headerCell",
+      "properties": [
+        "background",
+        "color",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "border-color": "Line below the cell.",
+        "divider-color": "Line at the inline end of the cell.",
+      },
+      "tokens": [
+        "border-color",
+        "divider-color",
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "description": "The semantic button that sorts the column, in sortable header cells.",
+      "name": "sortingButton",
+      "properties": [
+        "color",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "name": "sortingIndicator",
+      "properties": [
+        "color",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "forwardsTo": {
+        "component": "button-dropdown",
+      },
+      "name": "sortingMenu",
+    },
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "clearSortButton",
+    },
+    {
+      "name": "row",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "background-color",
+        "divider-color",
+      ],
+    },
+    {
+      "name": "cell",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "background-color",
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "forwardsTo": {
+        "component": "checkbox",
+      },
+      "name": "selectionCheckbox",
+    },
+    {
+      "forwardsTo": {
+        "component": "radio-button",
+      },
+      "name": "selectionRadio",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for tabs matches the snapshot: tabs 1`] = `
+{
+  "slots": [
+    {
+      "name": "tabsHeader",
+      "properties": [
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {
+        "divider-color": "The line between two tabs.",
+      },
+      "tokens": [
+        "divider-color",
+        "divider-width",
+      ],
+    },
+    {
+      "description": "The container of the \`tabLink\` slot.",
+      "name": "tab",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "active-indicator-color",
+        "active-indicator-width",
+        "active-indicator-border-radius",
+      ],
+    },
+    {
+      "description": "The semantic button of a tab, or a semantic anchor when the tab has \`href\`.",
+      "name": "tabLink",
+      "properties": [
+        "color",
+        "padding-block",
+        "padding-inline",
+        "font-family",
+        "font-size",
+        "font-weight",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "name": "content",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "focus-ring-color",
+        "focus-ring-width",
+        "focus-ring-radius",
+      ],
+    },
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "dismissButton",
     },
   ],
 }
@@ -475,7 +1338,7 @@ exports[`Style API docs definition for text-filter matches the snapshot: text-fi
       "name": "input",
     },
     {
-      "description": "The results count rendered after the input. It is shown while \`filteringText\` and \`countText\` are set and the filter is not disabled.",
+      "description": "Rendered while \`filteringText\` and \`countText\` are set.",
       "name": "countText",
       "properties": [
         "color",
@@ -495,6 +1358,7 @@ exports[`Style API docs definition for textarea matches the snapshot: textarea 1
 {
   "slots": [
     {
+      "description": "The semantic text area. It also draws the field.",
       "name": "textarea",
       "properties": [
         "color",
@@ -514,7 +1378,6 @@ exports[`Style API docs definition for textarea matches the snapshot: textarea 1
         "border-end-start-radius",
         "border-end-end-radius",
         "box-shadow",
-        "padding",
         "padding-block",
         "padding-inline",
         "font-family",
@@ -522,7 +1385,7 @@ exports[`Style API docs definition for textarea matches the snapshot: textarea 1
         "font-weight",
       ],
       "propertyDescriptions": {
-        "box-shadow": "Also draws the focus ring under \`:focus\`.",
+        "box-shadow": "Also draws the focus ring.",
       },
       "tokenDescriptions": {},
       "tokens": [
@@ -553,13 +1416,14 @@ exports[`Style API docs definition for toggle matches the snapshot: toggle 1`] =
 {
   "slots": [
     {
+      "description": "The track drawn around the semantic checkbox input.",
       "name": "control",
       "properties": [],
       "propertyDescriptions": {},
       "tokenDescriptions": {},
       "tokens": [
         "fill-color",
-        "indicator-color",
+        "handle-color",
         "focus-ring-color",
         "focus-ring-width",
         "focus-ring-radius",
@@ -569,24 +1433,138 @@ exports[`Style API docs definition for toggle matches the snapshot: toggle 1`] =
 }
 `;
 
+exports[`Style API docs definition for toggle-button matches the snapshot: toggle-button 1`] = `
+{
+  "slots": [
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "root",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for token matches the snapshot: token 1`] = `
+{
+  "slots": [
+    {
+      "name": "root",
+      "properties": [
+        "background",
+        "color",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "padding-block",
+        "padding-inline",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "forwardsTo": {
+        "component": "button",
+        "slot": "root",
+      },
+      "name": "dismissButton",
+    },
+  ],
+}
+`;
+
+exports[`Style API docs definition for tooltip matches the snapshot: tooltip 1`] = `
+{
+  "slots": [
+    {
+      "name": "container",
+      "properties": [
+        "background",
+        "border-color",
+        "border-width",
+        "border-style",
+        "border-block-color",
+        "border-block-width",
+        "border-block-style",
+        "border-inline-color",
+        "border-inline-width",
+        "border-inline-style",
+        "border-radius",
+        "border-start-start-radius",
+        "border-start-end-radius",
+        "border-end-start-radius",
+        "border-end-end-radius",
+        "box-shadow",
+      ],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [],
+    },
+    {
+      "name": "arrow",
+      "properties": [],
+      "propertyDescriptions": {},
+      "tokenDescriptions": {},
+      "tokens": [
+        "fill-color",
+        "border-color",
+        "border-width",
+      ],
+    },
+  ],
+}
+`;
+
 exports[`Style API docs list of components with a Style API doc matches the snapshot 1`] = `
 [
+  "action-card",
   "alert",
+  "autosuggest",
   "badge",
   "button",
   "button-dropdown",
   "button-group",
   "checkbox",
   "container",
+  "copy-to-clipboard",
   "date-input",
   "divider",
   "dropdown",
+  "flashbar",
   "input",
+  "item-card",
   "link",
+  "multiselect",
+  "popover",
+  "progress-bar",
+  "prompt-input",
   "radio-button",
+  "radio-group",
+  "segmented-control",
+  "select",
+  "slider",
+  "table",
+  "tabs",
   "text-filter",
   "textarea",
   "time-input",
   "toggle",
+  "toggle-button",
+  "token",
+  "tooltip",
 ]
 `;

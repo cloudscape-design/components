@@ -58,6 +58,7 @@ export default function Tabs({
   style,
   ...rest
 }: TabsProps) {
+  const styleClassNames = rest.styleClassNames;
   for (const tab of tabs) {
     checkSafeUrl('Tabs', tab.href);
   }
@@ -105,7 +106,7 @@ export default function Tabs({
     const renderContent = (tab: TabsProps.Tab) => {
       const isTabSelected = tab === selectedTab;
 
-      const classes = clsx({
+      const classes = clsx(styleClassNames?.content, {
         [styles['tabs-content']]: true,
         [styles['tabs-content-active']]: isTabSelected,
       });
@@ -156,6 +157,7 @@ export default function Tabs({
       i18nStrings={i18nStrings}
       keyboardActivationMode={keyboardActivationMode}
       style={style}
+      styleClassNames={styleClassNames}
     />
   );
 

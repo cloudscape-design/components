@@ -9,13 +9,13 @@ import { ButtonDropdownProps } from '../button-dropdown/interfaces.js';
 import { FileInputProps } from '../file-input/interfaces';
 import { fireCancelableEvent } from '../internal/events';
 import { nodeBelongs } from '../internal/utils/node-belongs';
+import { getStyleClassName } from '../internal/utils/style-slot';
 import { NonCancelableEventHandler } from '../types/events';
 import CopyToClipboardItem from './copy-to-clipboard-item.js';
 import FileInputItem from './file-input-item';
 import IconButtonItem from './icon-button-item';
 import IconToggleButtonItem from './icon-toggle-button-item.js';
 import { ButtonGroupProps } from './interfaces';
-import { StyleClassNames } from './internal-interfaces';
 import MenuDropdownItem from './menu-dropdown-item';
 import { getButtonGroupItemStyles } from './style';
 
@@ -32,7 +32,7 @@ interface ItemElementProps {
   onCopyFailure?: NonCancelableEventHandler<ButtonGroupProps.CopyFailureDetail> | undefined;
   position: string;
   style?: ButtonGroupProps.Style;
-  styleClassNames?: StyleClassNames;
+  styleClassNames?: ButtonGroupProps.StyleClassNames;
 }
 
 const ItemElement = forwardRef(
@@ -139,8 +139,7 @@ const ItemElement = forwardRef(
     };
 
     const itemStylePropertiesAndVariables = getButtonGroupItemStyles(style);
-    const itemClassName =
-      typeof styleClassNames?.item === 'function' ? styleClassNames.item({ item }) : styleClassNames?.item;
+    const itemClassName = getStyleClassName(styleClassNames?.item, { item });
 
     return (
       <div

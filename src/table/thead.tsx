@@ -57,6 +57,7 @@ export interface TheadProps {
   tableRole: TableRole;
   isExpandable?: boolean;
   setLastUserAction: (name: string) => void;
+  styleClassNames?: TableProps.StyleClassNames;
 }
 
 const Thead = React.forwardRef(
@@ -95,6 +96,7 @@ const Thead = React.forwardRef(
       resizerTooltipText,
       isExpandable,
       setLastUserAction,
+      styleClassNames,
     }: TheadProps,
     outerRef: React.Ref<HTMLTableRowElement>
   ) => {
@@ -128,6 +130,7 @@ const Thead = React.forwardRef(
       tableVariant,
       stickyState,
       wrapLines,
+      styleClassNames,
     };
 
     const sharedTrProps = {

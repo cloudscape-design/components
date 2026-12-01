@@ -18,10 +18,7 @@ $_bar-tokens: style-api.resolve(style-api.$focus-ring, carrier);
   'notificationBar',
   $_bar-tokens,
   $properties: (color, background, border, border-radius, box-shadow, padding),
-  $descriptions: (
-    slot:
-      'The bar under the stacked messages that expands and collapses the stack. Rendered for `stackItems` with more than one message; use `:hover` and `:active` for interaction states.'
-  )
+  $descriptions: (slot: 'The bar around the semantic button that expands and collapses the stack.')
 );
 
 $notification-bar-top-overlap: (

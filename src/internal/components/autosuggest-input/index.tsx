@@ -17,7 +17,7 @@ import {
   InputKeyEvents,
   InputProps,
 } from '../../../input/interfaces';
-import InternalInput, { StyleClassNames as InputStyleClassNames } from '../../../input/internal';
+import InternalInput from '../../../input/internal';
 import InternalLiveRegion from '../../../live-region/internal';
 import InternalToken from '../../../token/internal';
 import { BaseComponentProps } from '../../../types/base-component';
@@ -69,7 +69,7 @@ interface AutosuggestInputProps
   tokenOverflowAriaLabel?: (hiddenCount: number) => string;
   tokenInsertedAnnouncement?: (value: string) => string;
   tokenDismissLabel?: (value: string) => string;
-  styleClassNames?: { input?: InputStyleClassNames; dropdown?: string };
+  styleClassNames?: { input?: InputProps.StyleClassNames; dropdown?: string };
 }
 
 interface AutosuggestInputFocusOptions {
@@ -439,7 +439,7 @@ const AutosuggestInput = React.forwardRef(
 
     const dropdown = (
       <InternalDropdown
-        styleClassNames={{ container: styleClassNames?.dropdown }}
+        styleClassNames={{ root: styleClassNames?.dropdown }}
         minWidth={getDropdownMinWidth({ expandToViewport, triggerWidth, dropdownWidth })}
         maxWidth={getBreakpointValue('xxs')} // AWSUI-19898
         contentKey={dropdownContentKey}

@@ -24,4 +24,5 @@ export interface BaseHeaderCellProps {
   variant: TableProps.Variant;
   tableVariant?: TableProps.Variant;
   wrapLines?: boolean;
+  styleClassNames?: TableProps.StyleClassNames;
 }

@@ -23,6 +23,7 @@ export interface SortMenuProps<T> {
   ariaLabel?: string;
   ariaDescribedby?: string;
   onAction: (action: SortMenuAction) => void;
+  styleClassNames?: ButtonDropdownProps.StyleClassNames;
 }
 
 export function SortMenu<T>({
@@ -33,6 +34,7 @@ export function SortMenu<T>({
   ariaLabel,
   ariaDescribedby,
   onAction,
+  styleClassNames,
 }: SortMenuProps<T>) {
   const i18n = useInternalI18n('table');
 
@@ -94,6 +96,7 @@ export function SortMenu<T>({
       ariaLabel={i18n('ariaLabels.sortMenuTriggerLabel', ariaLabel) ?? ''}
       ariaDescribedby={ariaDescribedby}
       onItemClick={({ detail }) => onAction(detail.id as SortMenuAction)}
+      styleClassNames={styleClassNames}
     />
   );
 }

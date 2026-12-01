@@ -15,17 +15,6 @@ import { getContentStyles, getFooterStyles, getHeaderStyles, getRootStyles } fro
 import styles from './styles.css.js';
 import testStyles from './test-classes/styles.css.js';
 
-// Style API v2
-export interface StyleClassNames {
-  root?: string;
-  header?: string;
-  footer?: string;
-}
-
-interface InternalItemCardWithStyleProps extends InternalItemCardProps {
-  styleClassNames?: StyleClassNames;
-}
-
 export default function InternalItemCard({
   actions,
   highlighted,
@@ -42,12 +31,12 @@ export default function InternalItemCard({
   disableHeaderPaddings,
   disableContentPaddings,
   disableFooterPaddings,
-  fullHeight,
+  fitHeight,
   variant = 'default',
   __internalRootRef,
   styleClassNames,
   ...restProps
-}: InternalItemCardWithStyleProps) {
+}: InternalItemCardProps) {
   const baseProps = getBaseProps(restProps);
   const isRefresh = useVisualRefresh();
   const rootRef = useMergeRefs(__internalRootRef, nativeAttributes?.ref);
@@ -61,7 +50,7 @@ export default function InternalItemCard({
         styleClassNames?.root,
         styles.root,
         highlighted && styles.highlighted,
-        fullHeight && styles['full-height'],
+        fitHeight && styles['fit-height'],
         isRefresh && styles.refresh,
         styles[`variant-${variant}`]
       ),

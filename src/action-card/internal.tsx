@@ -17,16 +17,7 @@ import { ActionCardProps } from './interfaces';
 import styles from './styles.css.js';
 import testStyles from './test-classes/styles.css.js';
 
-export type InternalActionCardProps = ActionCardProps &
-  InternalBaseComponentProps & {
-    styleClassNames?: StyleClassNames;
-  };
-
-// Style API v2
-export interface StyleClassNames {
-  root?: string;
-  header?: string;
-}
+export type InternalActionCardProps = ActionCardProps & InternalBaseComponentProps;
 
 const InternalActionCard = React.forwardRef(
   (
@@ -45,6 +36,7 @@ const InternalActionCard = React.forwardRef(
       disabled,
       disableHeaderPaddings,
       disableContentPaddings,
+      fitHeight,
       icon,
       iconVerticalAlignment,
       variant,
@@ -246,6 +238,7 @@ const InternalActionCard = React.forwardRef(
           styleClassNames?.root,
           styles.root,
           styles[`variant-${variant}`],
+          fitHeight && styles['fit-height'],
           disabled && styles.disabled,
           disabled && testStyles.disabled,
           !!icon && styles['has-icon'],

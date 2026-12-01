@@ -85,6 +85,15 @@ export interface ActionCardProps extends BaseComponentProps {
   disableContentPaddings?: boolean;
 
   /**
+   * Stretches the action card to fill the available height.
+   *
+   * Use this property to align heights of multiple action cards displayed in a single row.
+   *
+   * Unlike in the [container](/components/container/) component, setting this property to `true` does not make the body scrollable if the action card overflows its parent.
+   */
+  fitHeight?: boolean;
+
+  /**
    * Displays an icon next to the content. You can use the `iconVerticalAlignment` property to control vertical alignment.
    */
   icon?: React.ReactNode;
@@ -133,9 +142,22 @@ export interface ActionCardProps extends BaseComponentProps {
    * @awsuiSystem core
    */
   nativeAnchorAttributes?: NativeAttributes<React.AnchorHTMLAttributes<HTMLAnchorElement>>;
+
+  /**
+   * CSS class names for the slots of the component that can be styled with the Style API.
+   * Available slots: root, header.
+   * Refer to the [style docs](/components/action-card/?tabId=style) for more details.
+   * @awsuiSystem core
+   */
+  styleClassNames?: ActionCardProps.StyleClassNames;
 }
 
 export namespace ActionCardProps {
+  export interface StyleClassNames {
+    root?: string;
+    header?: string;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   export interface ClickDetail {}
 

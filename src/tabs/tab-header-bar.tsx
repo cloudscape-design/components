@@ -25,6 +25,7 @@ import { KeyCode } from '../internal/keycode';
 import { circleIndex } from '../internal/utils/circle-index';
 import { isHTMLElement } from '../internal/utils/dom';
 import handleKey from '../internal/utils/handle-key';
+import { getStyleClassName } from '../internal/utils/style-slot';
 import Tooltip from '../tooltip/internal.js';
 import {
   GeneratedAnalyticsMetadataTabsComponent,
@@ -54,11 +55,13 @@ function dismissButton({
   dismissDisabled,
   onDismiss,
   tabId,
+  styleClassNames,
 }: {
   dismissLabel?: string;
   dismissDisabled?: boolean;
   onDismiss: ButtonProps['onClick'];
   tabId: string;
+  styleClassNames?: { root?: string };
 }) {
   return (
     <InternalButton
@@ -70,6 +73,7 @@ function dismissButton({
       disabled={dismissDisabled}
       className={clsx(testUtilStyles['tab-dismiss-button'], analyticsSelectors['tab-dismiss-button'])}
       data-testid={`awsui-tab-dismiss-button-${tabId}`}
+      styleClassNames={styleClassNames}
     />
   );
 }
@@ -86,6 +90,7 @@ interface TabHeaderBarProps {
   keyboardActivationMode: Required<TabsProps['keyboardActivationMode']>;
   actions?: TabsProps['actions'];
   style?: TabsProps['style'];
+  styleClassNames?: TabsProps.StyleClassNames;
 }
 
 export function TabHeaderBar({
@@ -100,6 +105,7 @@ export function TabHeaderBar({
   keyboardActivationMode,
   actions,
   style,
+  styleClassNames,
 }: TabHeaderBarProps) {
   const headerBarRef = useRef<HTMLUListElement>(null);
   const activeTabHeaderRef = useRef<null | HTMLElement>(null);
@@ -203,7 +209,7 @@ export function TabHeaderBar({
     }
   };
 
-  const classes = clsx({
+  const classes = clsx(styleClassNames?.tabsHeader, {
     [styles['tabs-header']]: true,
     [styles['tabs-header-with-divider']]: variant === 'default' || isVisualRefresh,
   });
@@ -421,7 +427,9 @@ export function TabHeaderBar({
       onChange({ activeTabId: tab.id, activeTabHref: tab.href });
     };
 
-    const classes = clsx({
+    const tabSlotClass = getStyleClassName(styleClassNames?.tab, { tab });
+
+    const classes = clsx(styleClassNames?.tabLink, {
       [styles['tabs-tab-link']]: true,
       [styles.refresh]: isVisualRefresh,
       [styles['tabs-tab-active']]: activeTabId === tab.id && !tab.disabled,
@@ -432,7 +440,7 @@ export function TabHeaderBar({
       [styles['tabs-tab-focusable']]: !tab.disabled || (tab.disabled && !!tab.disabledReason),
     });
 
-    const tabHeaderContainerClasses = clsx({
+    const tabHeaderContainerClasses = clsx(tabSlotClass, {
       [styles['tabs-tab-header-container']]: true,
       [styles.refresh]: isVisualRefresh,
       [styles['tabs-tab-active']]: isActive,
@@ -544,7 +552,13 @@ export function TabHeaderBar({
           {action && <span className={tabActionClasses}>{action}</span>}
           {dismissible && (
             <span className={styles['tabs-tab-dismiss']} {...getAnalyticsMetadataAttribute(analyticsDismissMetadata)}>
-              {dismissButton({ dismissLabel, dismissDisabled, onDismiss: handleDismiss, tabId: tab.id })}
+              {dismissButton({
+                dismissLabel,
+                dismissDisabled,
+                onDismiss: handleDismiss,
+                tabId: tab.id,
+                styleClassNames: { root: styleClassNames?.dismissButton },
+              })}
             </span>
           )}
         </div>

@@ -58,6 +58,15 @@ export interface ItemCardProps extends BaseComponentProps {
   disableFooterPaddings?: boolean;
 
   /**
+   * Stretches the item card to fill the available height.
+   *
+   * Use this property to align heights of multiple item cards displayed in a single row.
+   *
+   * Unlike in the [container](/components/container/) component, setting this property to `true` does not make the body scrollable if the item card overflows its parent.
+   */
+  fitHeight?: boolean;
+
+  /**
    * Specifies the visual variant of the item card, which controls the border radius and padding.
    *
    * - `default` - Uses container-level border radius and padding (larger).
@@ -69,7 +78,9 @@ export interface ItemCardProps extends BaseComponentProps {
 
   /**
    * An object containing CSS properties to customize the item card's visual appearance.
-   * Refer to the [style](/components/item-card/?tabId=style) tab for more details.
+   * Refer to the [style docs](/components/item-card/?tabId=style) for more details.
+   *
+   * **Deprecated** Replaced by `styleClassNames`.
    * @awsuiSystem core
    */
   style?: ItemCardProps.Style;
@@ -87,9 +98,23 @@ export interface ItemCardProps extends BaseComponentProps {
    * @awsuiSystem core
    */
   nativeAttributes?: NativeAttributes<React.HTMLAttributes<HTMLDivElement>>;
+
+  /**
+   * CSS class names for the slots of the component that can be styled with the Style API.
+   * Available slots: root, header, footer.
+   * Refer to the [style docs](/components/item-card/?tabId=style) for more details.
+   * @awsuiSystem core
+   */
+  styleClassNames?: ItemCardProps.StyleClassNames;
 }
 
 export namespace ItemCardProps {
+  export interface StyleClassNames {
+    root?: string;
+    header?: string;
+    footer?: string;
+  }
+
   export type Variant = 'embedded' | 'default';
 
   export interface Style {
