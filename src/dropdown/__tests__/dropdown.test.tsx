@@ -723,7 +723,7 @@ describe('Dropdown Component', () => {
         return <Dropdown trigger={<button />} open={open} contentKey={contentKey} content={<div>{contentKey}</div>} />;
       }
 
-      test('do not shrink the dropdown and keep its attachment sides', () => {
+      test('lay the dropdown out again, so it can shrink or change its attachment sides', () => {
         mockCalculatedInlineSize('465px');
         const { container, rerender } = render(<KeyedDropdown contentKey="loading" />);
 
@@ -732,8 +732,8 @@ describe('Dropdown Component', () => {
         rerender(<KeyedDropdown contentKey="options" />);
         expect(calculatePosition).toHaveBeenCalledTimes(1);
         const args = (calculatePosition as jest.Mock).mock.calls[0];
-        expect(args[args.length - 1]).toEqual({ dropBlockStart: false, dropInlineStart: false });
-        expect(getOpenDropdown(container).style.inlineSize).toBe('465px');
+        expect(args[args.length - 1]).toBeUndefined();
+        expect(getOpenDropdown(container).style.inlineSize).toBe('300px');
       });
 
       test('still size the dropdown freely when it opens', () => {

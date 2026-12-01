@@ -254,7 +254,6 @@ const InternalDropdown = ({
   const fixedPosition = useRef<DropdownPosition | null>(null);
   const attachmentSides = useRef<DropdownAttachmentSides | null>(null);
   const growthLimit = useRef<number | null>(null);
-  const lastOpenState = useRef<{ open: boolean; contentKey: string | undefined }>({ open: false, contentKey });
 
   // Use external trigger ref if provided, otherwise use internal ref
   const triggerRef = externalTriggerRef || internalTriggerRef;
@@ -499,16 +498,6 @@ const InternalDropdown = ({
   }, [open]);
 
   useLayoutEffect(() => {
-    // A new contentKey while the dropdown stays open (for example the first async options arriving) is a content
-    // update, not an opening, so it follows the same growth-only rules as observed content changes.
-    const contentChangedWhileOpen =
-      open && lastOpenState.current.open && lastOpenState.current.contentKey !== contentKey;
-    lastOpenState.current = { open: !!open, contentKey };
-    if (contentChangedWhileOpen) {
-      updateDropdownPosition({ growOnly: true });
-      return;
-    }
-
     const onDropdownOpen = () => updateDropdownPosition({ growOnly: false });
     onDropdownOpen();
 
