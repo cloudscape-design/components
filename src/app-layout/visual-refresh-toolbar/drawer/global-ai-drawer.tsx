@@ -12,6 +12,7 @@ import customCssProps from '../../../internal/generated/custom-css-properties';
 import { usePrevious } from '../../../internal/hooks/use-previous';
 import { getLimitedValue } from '../../../split-panel/utils/size-utils';
 import { AppLayoutProps } from '../../interfaces';
+import { isAppLayoutHideToolbar, isAppLayoutSimplifiedView } from '../../utils/feature-flags';
 import { FocusControlState } from '../../utils/use-focus-control';
 import { AppLayoutInternals, InternalDrawer } from '../interfaces';
 import { OnChangeParams } from '../state/use-ai-drawer';
@@ -154,6 +155,8 @@ export function AppLayoutGlobalAiDrawerImplementation({
                         [styles['drawer-hidden']]: !show && drawerTransitionState === 'exited',
                         [testutilStyles['drawer-closed']]: !activeAiDrawer,
                         [styles['drawer-expanded']]: isExpanded,
+                        [styles['simplified-view']]: isAppLayoutSimplifiedView(),
+                        [styles['with-hidden-toolbar']]: isAppLayoutHideToolbar(),
                       }
                     )}
                     ref={drawerRef}
@@ -226,11 +229,11 @@ export function AppLayoutGlobalAiDrawerImplementation({
                               <div className={styles['drawer-back-to-console-button-wrapper']}>
                                 {activeAiDrawer?.exitExpandedModeTrigger?.customIcon ? (
                                   <button
+                                    type="button"
                                     className={clsx(
                                       testutilStyles['active-ai-drawer-leave-expanded-mode-custom-button'],
                                       styles['drawer-back-to-console-custom-button']
                                     )}
-                                    formAction="none"
                                     onClick={() => setExpandedDrawerId(null)}
                                     aria-label={activeAiDrawer?.ariaLabels?.exitExpandedModeButton}
                                   >
@@ -238,11 +241,11 @@ export function AppLayoutGlobalAiDrawerImplementation({
                                   </button>
                                 ) : (
                                   <button
+                                    type="button"
                                     className={clsx(
                                       testutilStyles['active-ai-drawer-leave-expanded-mode-custom-button'],
                                       styles['drawer-back-to-console-button']
                                     )}
-                                    formAction="none"
                                     onClick={() => setExpandedDrawerId(null)}
                                     aria-label={activeAiDrawer?.ariaLabels?.exitExpandedModeButton}
                                   >

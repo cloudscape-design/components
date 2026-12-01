@@ -153,6 +153,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The border width of a selected card.",
           "$value": "1px",
         },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
+        },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
           "$value": "1px",
@@ -1040,6 +1044,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#d5dbdb",
             "light": "#545b64",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -3219,6 +3230,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "font-weight-tabs-disabled": {
           "$description": "The default font weight for disabled tabs.",
           "$value": "400",
+        },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
         },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
@@ -3860,6 +3875,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The border width of a selected card.",
           "$value": "1px",
         },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
+        },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
           "$value": "1px",
@@ -4747,6 +4766,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#414750",
             "light": "#eaeded",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -6926,6 +6952,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "font-weight-tabs-disabled": {
           "$description": "The default font weight for disabled tabs.",
           "$value": "400",
+        },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
         },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
@@ -7567,6 +7597,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The border width of a selected card.",
           "$value": "1px",
         },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
+        },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
           "$value": "1px",
@@ -8454,6 +8488,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#414750",
             "light": "#eaeded",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -10634,6 +10675,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The default font weight for disabled tabs.",
           "$value": "400",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "normal",
@@ -11273,6 +11318,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "1px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -12163,6 +12212,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#fafafa",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -14341,6 +14397,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The default font weight for disabled tabs.",
           "$value": "400",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "normal",
@@ -14980,6 +15040,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "1px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -15870,6 +15934,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#16191f",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -18048,6 +18119,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The default font weight for disabled tabs.",
           "$value": "400",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "normal",
@@ -18687,6 +18762,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "1px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -19575,6 +19654,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#414750",
             "light": "#414750",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -21755,6 +21841,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$description": "The default font weight for disabled tabs.",
           "$value": "400",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "normal",
@@ -22394,6 +22484,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
     "border-width-card-selected": {
       "$description": "The border width of a selected card.",
       "$value": "1px",
+    },
+    "border-width-code-view": {
+      "$description": "The border width of the code view component.",
+      "$value": "0px",
     },
     "border-width-dropdown": {
       "$description": "The border width of dropdowns.",
@@ -23282,6 +23376,13 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
       "$value": {
         "dark": "#414750",
         "light": "#eaeded",
+      },
+    },
+    "color-border-code-view": {
+      "$description": "The border color of the code view component.",
+      "$value": {
+        "dark": "transparent",
+        "light": "transparent",
       },
     },
     "color-border-container-top": {
@@ -25462,6 +25563,10 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
       "$description": "The default font weight for disabled tabs.",
       "$value": "400",
     },
+    "letter-spacing-body-m": {
+      "$description": "The default letter spacing for regular body text.",
+      "$value": "normal",
+    },
     "letter-spacing-display-l": {
       "$description": "The default letter spacing for large display text.",
       "$value": "normal",
@@ -26106,6 +26211,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -26994,6 +27103,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#dedee3",
             "light": "#424650",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -29174,6 +29290,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -29813,6 +29933,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -30703,6 +30827,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#dedee3",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -32881,6 +33012,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -33520,6 +33655,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -34410,6 +34549,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#c6c6cd",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -36588,6 +36734,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -37227,6 +37377,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -38117,6 +38271,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#c6c6cd",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -40295,6 +40456,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -40934,6 +41099,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -41824,6 +41993,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f9f9fa",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -44002,6 +44178,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -44641,6 +44821,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -45531,6 +45715,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#0f141a",
           },
         },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
+          },
+        },
         "color-border-container-top": {
           "$description": "The top border color for containers and first item in dropdowns. For example: the top border of a card, dropdown, and table.",
           "$value": {
@@ -47709,6 +47900,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -48348,6 +48543,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "border-width-card-selected": {
           "$description": "The border width of a selected card.",
           "$value": "2px",
+        },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
         },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
@@ -49236,6 +49435,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#424650",
             "light": "#424650",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -51415,6 +51621,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "font-weight-tabs-disabled": {
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
+        },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
         },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
@@ -52056,6 +52266,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The border width of a selected card.",
           "$value": "2px",
         },
+        "border-width-code-view": {
+          "$description": "The border width of the code view component.",
+          "$value": "0px",
+        },
         "border-width-dropdown": {
           "$description": "The border width of dropdowns.",
           "$value": "2px",
@@ -52943,6 +53157,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#424650",
             "light": "#424650",
+          },
+        },
+        "color-border-code-view": {
+          "$description": "The border color of the code view component.",
+          "$value": {
+            "dark": "transparent",
+            "light": "transparent",
           },
         },
         "color-border-container-top": {
@@ -55123,6 +55344,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$description": "The default font weight for disabled tabs.",
           "$value": "700",
         },
+        "letter-spacing-body-m": {
+          "$description": "The default letter spacing for regular body text.",
+          "$value": "normal",
+        },
         "letter-spacing-display-l": {
           "$description": "The default letter spacing for large display text.",
           "$value": "-0.03em",
@@ -55762,6 +55987,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
     "border-width-card-selected": {
       "$description": "The border width of a selected card.",
       "$value": "2px",
+    },
+    "border-width-code-view": {
+      "$description": "The border width of the code view component.",
+      "$value": "0px",
     },
     "border-width-dropdown": {
       "$description": "The border width of dropdowns.",
@@ -56650,6 +56879,13 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
       "$value": {
         "dark": "#424650",
         "light": "#c6c6cd",
+      },
+    },
+    "color-border-code-view": {
+      "$description": "The border color of the code view component.",
+      "$value": {
+        "dark": "transparent",
+        "light": "transparent",
       },
     },
     "color-border-container-top": {
@@ -58829,6 +59065,10 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
     "font-weight-tabs-disabled": {
       "$description": "The default font weight for disabled tabs.",
       "$value": "700",
+    },
+    "letter-spacing-body-m": {
+      "$description": "The default letter spacing for regular body text.",
+      "$value": "normal",
     },
     "letter-spacing-display-l": {
       "$description": "The default letter spacing for large display text.",

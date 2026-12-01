@@ -37,20 +37,27 @@ class CustomPropertyPageObject extends BasePageObject {
 
 describe('CSS Custom Properties', () => {
   test.each<[string, string, string?]>([
-    ['light', '#light/?visualRefresh=false'],
-    ['dark', '#dark/?visualRefresh=false'],
-    ['compact', '#light/?visualRefresh=false&density=compact'],
+    ['light', '#/?visualRefresh=false'],
+    ['dark', '#/?mode=dark&visualRefresh=false'],
+    ['compact', '#/?visualRefresh=false&density=compact'],
     // use motionDisabled to force design tokens into expected values
-    ['reduced-motion', '#light/?visualRefresh=false&motionDisabled=true'],
-    ['visual-refresh', '#light/?visualRefresh=true'],
-    ['visual-refresh-dark', '#dark/?visualRefresh=true'],
-    ['visual-refresh-compact', '#light/?visualRefresh=true&density=compact'],
+    ['reduced-motion', '#/?visualRefresh=false&motionDisabled=true'],
+    ['visual-refresh', '#/?visualRefresh=true'],
+    ['visual-refresh-dark', '#/?mode=dark&visualRefresh=true'],
+    ['visual-refresh-compact', '#/?visualRefresh=true&density=compact'],
     [
       'visual-refresh-content-header',
-      '#/light/visual-contexts/content-header/?visualRefresh=true',
+      '#/visual-contexts/content-header/?visualRefresh=true',
       '.awsui-context-content-header',
     ],
   ])('match previous snapshot for mode %p', (_, url, selector = 'body') =>
     setupPage(url, page => expect(page.getCustomPropertyMap(selector)).resolves.toMatchSnapshot())()
+  );
+
+  // With any custom property on <html>, Chromium before 136 copies all design tokens into every element that declares
+  // its own custom property, such as Style API carriers on table rows and cells.
+  test(
+    'are not declared on the root element',
+    setupPage('#/button/permutations', page => expect(page.getCustomPropertyMap()).resolves.toEqual({}))
   );
 });

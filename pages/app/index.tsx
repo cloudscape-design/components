@@ -27,6 +27,8 @@ interface GlobalFlags {
   appLayoutWidget?: boolean;
   appLayoutToolbar?: boolean;
   appLayoutHideToolbarBreadcrumbs?: boolean;
+  appLayoutHideToolbar?: boolean;
+  appLayoutSimplifiedView?: boolean;
   oneTheme?: boolean;
 }
 // used for local dev / testing
@@ -65,9 +67,8 @@ function isAppLayoutPage(pageId?: string) {
 
 function App() {
   const {
-    mode,
     pageId,
-    urlParams: { density, motionDisabled },
+    urlParams: { mode, density, motionDisabled },
   } = useContext(AppContext);
 
   // AppLayout already contains <main>
@@ -107,6 +108,8 @@ const {
   appLayoutWidget,
   appLayoutToolbar,
   appLayoutHideToolbarBreadcrumbs,
+  appLayoutHideToolbar,
+  appLayoutSimplifiedView,
   appLayoutDelayedWidget,
 } = parseQuery(history.location.search);
 const oneTheme = theme === Theme.OneTheme;
@@ -125,6 +128,8 @@ if (!window[awsuiCustomFlagsSymbol]) {
 window[awsuiGlobalFlagsSymbol].appLayoutWidget = appLayoutWidget;
 window[awsuiGlobalFlagsSymbol].appLayoutToolbar = appLayoutToolbar;
 window[awsuiGlobalFlagsSymbol].appLayoutHideToolbarBreadcrumbs = appLayoutHideToolbarBreadcrumbs;
+window[awsuiGlobalFlagsSymbol].appLayoutHideToolbar = appLayoutHideToolbar;
+window[awsuiGlobalFlagsSymbol].appLayoutSimplifiedView = appLayoutSimplifiedView;
 window[awsuiCustomFlagsSymbol].appLayoutDelayedWidget = appLayoutDelayedWidget;
 window[awsuiGlobalFlagsSymbol].oneTheme = oneTheme;
 

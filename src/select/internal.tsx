@@ -7,7 +7,6 @@ import { useMergeRefs, useResizeObserver, useUniqueId, warnOnce } from '@cloudsc
 
 import Dropdown from '../dropdown/internal';
 import { useInternalI18n } from '../i18n/context.js';
-import { StyleClassNames as InputStyleClassNames } from '../input/internal';
 import { getBaseProps } from '../internal/base-component';
 import { getBreakpointValue } from '../internal/breakpoints';
 import DropdownFooter from '../internal/components/dropdown-footer';
@@ -39,15 +38,6 @@ import styles from './styles.css.js';
 
 export interface InternalSelectProps extends SomeRequired<SelectProps, 'options'>, InternalBaseComponentProps {
   __inFilteringToken?: 'root' | 'nested';
-  styleClassNames?: StyleClassNames;
-}
-
-// Style API v2
-export interface StyleClassNames {
-  trigger?: string;
-  inlineLabel?: string;
-  filter?: InputStyleClassNames;
-  dropdown?: string;
 }
 
 const InternalSelect = React.forwardRef(
@@ -168,7 +158,11 @@ const InternalSelect = React.forwardRef(
     } = useSelect({
       selectedOptions,
       selection: singleSelection(selectedOptions),
-      updateSelectedOption: option => fireNonCancelableEvent(onChange, { selectedOption: option }),
+      updateSelectedOption: option => {
+        if (!disabled) {
+          fireNonCancelableEvent(onChange, { selectedOption: option });
+        }
+      },
       options: filteredOptions,
       filteringType,
       onBlur,
@@ -188,6 +182,9 @@ const InternalSelect = React.forwardRef(
       options: filteredOptions,
       highlightOption: !isOpen ? selectOption : highlightOption,
       highlightedOption: !isOpen ? selectedOption : highlightedOption?.option,
+      // When closed, type-ahead selects the match, and selecting ignores a disabled option. Skip disabled options,
+      // so typing selects the next enabled match, as a native select does.
+      skipDisabled: !isOpen,
     });
 
     const selectAriaLabelId = useUniqueId('select-arialabel-');

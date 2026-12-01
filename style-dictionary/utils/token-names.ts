@@ -958,7 +958,8 @@ export type ColorsTokenName =
   | 'colorTextBadgeBlue'
   | 'colorTextBadgeRed'
   | 'colorBorderBadge'
-  | 'colorBackgroundCodeView';
+  | 'colorBackgroundCodeView'
+  | 'colorBorderCodeView';
 export type TypographyTokenName =
   | 'fontBoxValueLargeWeight'
   | 'fontButtonLetterSpacing'
@@ -1017,6 +1018,7 @@ export type TypographyTokenName =
   | 'fontWeightNormal'
   | 'fontWeightTabs'
   | 'fontWeightTabsDisabled'
+  | 'letterSpacingBodyM'
   | 'letterSpacingBodyS'
   | 'letterSpacingDisplayL'
   | 'letterSpacingDisplayXl'
@@ -1118,6 +1120,7 @@ export type BordersTokenName =
   | 'borderWidthActionCardActive'
   | 'borderWidthActionCardDisabled'
   | 'borderWidthBadge'
+  | 'borderWidthCodeView'
   | 'borderRadiusTokenInline';
 export type MotionTokenName =
   | 'motionDurationExtraFast'

@@ -13,7 +13,7 @@ const listbox = (list: typeof singleList) => `${list.toSelector()} [role="listbo
 
 const setupTest = (testFn: (page: BasePageObject) => Promise<void>) =>
   useBrowser(async browser => {
-    await browser.url('#/light/option-list/simple');
+    await browser.url('#/option-list/simple');
     const page = new BasePageObject(browser);
     await page.waitForVisible(singleList.toSelector());
     await testFn(page);
@@ -55,6 +55,34 @@ describe('OptionList', () => {
     setupTest(async page => {
       await page.click(groupsList.findGroupHeaderByValue('storage').toSelector());
       await expect(page.getText('[data-testid="groups-value"]')).resolves.toBe('Selected: s3');
+    })
+  );
+});
+
+describe('OptionList in an iframe', () => {
+  const list = wrapper.findOptionList('[data-testid="option-list"]');
+  const highlighted = list.findHighlightedOption();
+
+  test(
+    'Home and End move the highlight without scrolling the iframe away from it',
+    useBrowser(async browser => {
+      await browser.url('#/option-list/in-iframe');
+      const page = new BasePageObject(browser);
+      await page.runInsideIframe('#option-list-iframe', true, async () => {
+        await page.click('#option-list-heading');
+        await page.keys(['Tab']);
+        await expect(page.isFocused(`${list.toSelector()} [role="listbox"]`)).resolves.toBe(true);
+
+        for (const [key, label] of [
+          ['End', 'Option 30'],
+          ['Home', 'Option 1'],
+        ]) {
+          await page.keys([key]);
+          await expect(page.getText(highlighted.findLabel().toSelector())).resolves.toBe(label);
+          await page.pause(500);
+          await expect(page.isDisplayedInViewport(highlighted.toSelector())).resolves.toBe(true);
+        }
+      });
     })
   );
 });
