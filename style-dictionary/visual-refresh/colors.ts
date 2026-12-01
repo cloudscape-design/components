@@ -406,61 +406,72 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorBorderCodeView: 'transparent',
 
   // ── Visual accent ───────────────────────────────────
+  // Visual-refresh (and Core, which consumes this file directly) fills accents with opaque
+  // palette tints: shade 50 in light mode and shade 1000 in dark mode. This mirrors the
+  // treatment already used by `colorBackgroundStatus*` / `colorBackgroundAlert*` above, so
+  // accents sit in the same tonal band as the rest of the VR surface palette. Opaque fills also
+  // render predictably on any parent background, unlike alpha blends.
+  //
+  // One Theme overrides these with alpha-blended tints (shade 100 light, 20% hue in dark) to
+  // match its own `colorBackgroundBadge*` treatment — see `one-theme/colors.ts`.
+  //
+  // Each light pair is checked against its `colorTextVisualAccent*` counterpart below and clears
+  // WCAG AA (4.5:1); the lowest pair is teal at 4.65:1 in light mode and magenta at 7.13:1 in dark.
   colorBackgroundVisualAccentRed: {
-    light: paletteTokens.colorRed100!,
-    dark: 'rgba(255, 61, 61, 0.2)',
+    light: '{colorError50}',
+    dark: '{colorError1000}',
   },
   colorBackgroundVisualAccentYellow: {
-    light: paletteTokens.colorYellow100!,
-    dark: 'rgba(251, 211, 50, 0.2)',
+    light: '{colorWarning50}',
+    dark: '{colorWarning1000}',
   },
   colorBackgroundVisualAccentIndigo: {
-    light: paletteTokens.colorIndigo100!,
-    dark: 'rgba(92, 127, 255, 0.2)',
+    light: paletteTokens.colorIndigo50!,
+    dark: paletteTokens.colorIndigo1000!,
   },
   colorBackgroundVisualAccentGreen: {
-    light: paletteTokens.colorGreen100!,
-    dark: 'rgba(43, 181, 52, 0.2)',
+    light: '{colorSuccess50}',
+    dark: '{colorSuccess1000}',
   },
   colorBackgroundVisualAccentOrange: {
-    light: 'rgba(255, 224, 214, 0.6)',
-    dark: 'rgba(255, 75, 20, 0.2)',
+    light: paletteTokens.colorOrange50!,
+    dark: paletteTokens.colorOrange1000!,
   },
   colorBackgroundVisualAccentPurple: {
-    light: 'rgba(242, 229, 255, 0.6)',
-    dark: 'rgba(173, 92, 255, 0.2)',
+    light: paletteTokens.colorPurple50!,
+    dark: paletteTokens.colorPurple1000!,
   },
   colorBackgroundVisualAccentLime: {
-    light: '{colorLime100}',
-    dark: 'rgba(49, 184, 0, 0.2)',
+    light: paletteTokens.colorLime50!,
+    dark: paletteTokens.colorLime1000!,
   },
   colorBackgroundVisualAccentGrey: {
-    light: '{colorNeutral250}',
-    dark: '{colorNeutral700}',
+    light: '{colorNeutral150}',
+    dark: '{colorNeutral900}',
   },
   colorBackgroundVisualAccentTeal: {
-    light: 'rgba(204, 255, 252, 0.7)',
-    dark: 'rgba(0, 173, 162, 0.2)',
+    light: paletteTokens.colorTeal50!,
+    dark: paletteTokens.colorTeal1000!,
   },
   colorBackgroundVisualAccentBlue: {
-    light: 'rgba(209, 241, 255, 0.6)',
-    dark: 'rgba(0, 153, 255, 0.2)',
+    light: paletteTokens.colorBlue50!,
+    dark: paletteTokens.colorBlue1000!,
   },
   colorBackgroundVisualAccentViolet: {
-    light: 'rgba(232, 229, 255, 0.6)',
-    dark: 'rgba(133, 117, 255, 0.2)',
+    light: paletteTokens.colorViolet50!,
+    dark: paletteTokens.colorViolet1000!,
   },
   colorBackgroundVisualAccentMagenta: {
-    light: 'rgba(255, 224, 251, 0.6)',
-    dark: 'rgba(255, 26, 224, 0.2)',
+    light: paletteTokens.colorMagenta50!,
+    dark: paletteTokens.colorMagenta1000!,
   },
   colorBackgroundVisualAccentPink: {
-    light: 'rgba(255, 224, 240, 0.7)',
-    dark: 'rgba(255, 51, 153, 0.2)',
+    light: paletteTokens.colorPink50!,
+    dark: paletteTokens.colorPink1000!,
   },
   colorBackgroundVisualAccentAmber: {
-    light: 'rgba(255, 232, 189, 0.7)',
-    dark: 'rgba(250, 111, 0, 0.2)',
+    light: paletteTokens.colorAmber50!,
+    dark: paletteTokens.colorAmber1000!,
   },
   colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
   colorTextVisualAccentYellow: { light: '{colorWarning900}', dark: '{colorWarning200}' },

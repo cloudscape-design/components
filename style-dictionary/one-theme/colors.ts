@@ -159,6 +159,73 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextBadgeRed: { light: '{colorError700}', dark: '{colorError400}' },
   colorTextBadgeGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
 
+  // ── Visual accent ─────────────────────────────────────────────────────────
+  // One Theme fills accents with alpha-blended tints — shade 100 in light mode, the hue at 20%
+  // opacity in dark mode — matching the `colorBackgroundBadge*` treatment directly above. The
+  // visual-refresh base uses opaque shade 50 / 1000 fills instead; see `visual-refresh/colors.ts`.
+  //
+  // `{colorError100}`, `{colorWarning100}`, `{colorInfo100}` and `{colorSuccess100}` resolve to
+  // colorRed100, colorOneThemeYellow100, colorIndigo100 and colorGreen100 respectively under One
+  // Theme's reference token mapping. Only the backgrounds are overridden; the
+  // `colorTextVisualAccent*` foregrounds are inherited from the visual-refresh base and pick up
+  // One Theme's hues through the same reference tokens.
+  colorBackgroundVisualAccentRed: {
+    light: '{colorError100}',
+    dark: 'rgba(255, 61, 61, 0.2)',
+  },
+  colorBackgroundVisualAccentYellow: {
+    light: '{colorWarning100}',
+    dark: 'rgba(251, 211, 50, 0.2)',
+  },
+  colorBackgroundVisualAccentIndigo: {
+    light: '{colorInfo100}',
+    dark: 'rgba(92, 127, 255, 0.2)',
+  },
+  colorBackgroundVisualAccentGreen: {
+    light: '{colorSuccess100}',
+    dark: 'rgba(43, 181, 52, 0.2)',
+  },
+  colorBackgroundVisualAccentOrange: {
+    light: 'rgba(255, 224, 214, 0.6)',
+    dark: 'rgba(255, 75, 20, 0.2)',
+  },
+  colorBackgroundVisualAccentPurple: {
+    light: 'rgba(242, 229, 255, 0.6)',
+    dark: 'rgba(173, 92, 255, 0.2)',
+  },
+  colorBackgroundVisualAccentLime: {
+    light: '{colorLime100}',
+    dark: 'rgba(49, 184, 0, 0.2)',
+  },
+  colorBackgroundVisualAccentGrey: {
+    light: '{colorNeutral250}',
+    dark: '{colorNeutral700}',
+  },
+  colorBackgroundVisualAccentTeal: {
+    light: 'rgba(204, 255, 252, 0.7)',
+    dark: 'rgba(0, 173, 162, 0.2)',
+  },
+  colorBackgroundVisualAccentBlue: {
+    light: 'rgba(209, 241, 255, 0.6)',
+    dark: 'rgba(0, 153, 255, 0.2)',
+  },
+  colorBackgroundVisualAccentViolet: {
+    light: 'rgba(232, 229, 255, 0.6)',
+    dark: 'rgba(133, 117, 255, 0.2)',
+  },
+  colorBackgroundVisualAccentMagenta: {
+    light: 'rgba(255, 224, 251, 0.6)',
+    dark: 'rgba(255, 26, 224, 0.2)',
+  },
+  colorBackgroundVisualAccentPink: {
+    light: 'rgba(255, 224, 240, 0.7)',
+    dark: 'rgba(255, 51, 153, 0.2)',
+  },
+  colorBackgroundVisualAccentAmber: {
+    light: 'rgba(255, 232, 189, 0.7)',
+    dark: 'rgba(250, 111, 0, 0.2)',
+  },
+
   // Flashbar
   colorBackgroundFlashbarError: { light: '#fceded', dark: '#460303' },
   colorBackgroundFlashbarInfo: { light: '#eaeffc', dark: '#08144f' },
