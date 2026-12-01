@@ -93,7 +93,7 @@ export default function () {
           zIndex={4}
           size={bottomDrawerSize}
           backdrop={hasBackdrop('bottom-1')}
-          tallContent={tallContent}
+          tallContent={false}
         />
         <AbsoluteDrawer
           header="Bottom 2"

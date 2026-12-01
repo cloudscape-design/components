@@ -32,12 +32,11 @@ export function useStickyFooter({
         return;
       }
 
-      const parentElement = isPositioned ? null : rootRef?.current?.parentElement;
-      const parentElementHeight = parentElement?.getBoundingClientRect().height;
       const drawerHeight = drawerRef.current.getBoundingClientRect().height;
-      const effectiveHeight = Math.min(parentElementHeight ?? drawerHeight, drawerHeight);
+      const parentHeight = rootRef?.current?.parentElement?.getBoundingClientRect().height;
+      // A positioned drawer is its own scroll container; a static drawer can also be cut off by its parent.
+      const effectiveHeight = isPositioned ? drawerHeight : Math.min(parentHeight ?? drawerHeight, drawerHeight);
 
-      // take minimum of drawer and parent height
       const footerHeight = footerRef.current.getBoundingClientRect().height;
 
       const scrollableHeight = effectiveHeight - footerHeight;

@@ -84,6 +84,14 @@
       &::before {
         display: none;
       }
+
+      > .positioned-body {
+        @include styles.focus-highlight($gutter: -2px, $z-index: 811); // z-index is one above sticky footer's z-index
+
+        &::before {
+          pointer-events: none;
+        }
+      }
     }
   }
 }
@@ -103,16 +111,6 @@
 
     > .content {
       flex: 1;
-    }
-  }
-
-  .drawer:focus > & {
-    @include focus-visible.when-visible-unfocused {
-      @include styles.focus-highlight($gutter: -2px, $z-index: 811); // z-index is one above sticky footer's z-index
-
-      &::before {
-        pointer-events: none;
-      }
     }
   }
 }
