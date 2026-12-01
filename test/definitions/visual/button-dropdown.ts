@@ -145,9 +145,10 @@ const suite: TestSuite = {
         path: 'button-dropdown/disabled-reason',
         screenshotType: 'screenshotArea' as const,
         configuration: { width },
-        setup: async ({ page }) => {
+        setup: async ({ page, wrapper }) => {
           await page.click('[data-testid="buttonDropdown"]');
           await page.keys(['ArrowDown', 'ArrowDown', 'ArrowDown']);
+          await page.waitForVisible(wrapper.findButtonDropdown().findDisabledReason().toSelector());
         },
       },
       {
