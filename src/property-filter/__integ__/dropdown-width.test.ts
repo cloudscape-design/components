@@ -15,7 +15,7 @@ describe.each([false, true])('expandToViewport=%s', expandToViewport => {
   test(
     'widens the open dropdown when long value suggestions appear',
     useBrowser({ width: 1200, height: 800 }, async browser => {
-      await browser.url(`#/light/property-filter/long-values?expandToViewport=${expandToViewport}`);
+      await browser.url(`#/property-filter/long-values?expandToViewport=${expandToViewport}`);
       const page = new BasePageObject(browser);
       await page.waitForVisible(wrapper.findNativeInput().toSelector());
 
