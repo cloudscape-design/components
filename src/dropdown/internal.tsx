@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
@@ -255,6 +255,7 @@ const InternalDropdown = ({
   const attachmentSides = useRef<DropdownAttachmentSides | null>(null);
   const growthLimit = useRef<number | null>(null);
   const observingContent = useRef(false);
+  const anchorInlineSize = useRef<number | null>(null);
 
   // Use external trigger ref if provided, otherwise use internal ref
   const triggerRef = externalTriggerRef || internalTriggerRef;
@@ -286,6 +287,7 @@ const InternalDropdown = ({
   ) => {
     verticalContainer.style.maxBlockSize = position.blockSize;
     attachmentSides.current = { dropBlockStart: position.dropBlockStart, dropInlineStart: position.dropInlineStart };
+    anchorInlineSize.current = triggerBox.inlineSize;
 
     // Only apply occupy-entire-width when matching trigger width exactly and not in portal mode
     if (!interior && matchTriggerWidth && !expandToViewport) {
@@ -402,14 +404,14 @@ const InternalDropdown = ({
 
   useResizeObserver(() => dropdownRef.current, fixStretching);
 
-  const updateDropdownPosition = ({ growOnly }: { growOnly: boolean }) => {
+  const updateDropdownPosition = ({ growOnly, offsetOnly = false }: { growOnly: boolean; offsetOnly?: boolean }) => {
     if (!open || !dropdownRef.current || !triggerRef.current || !verticalContainerRef.current) {
       return;
     }
     const dropdown = dropdownRef.current;
     const verticalContainer = verticalContainerRef.current;
     const previousInlineSize = parseFloat(dropdown.style.inlineSize);
-    if (growOnly && growthLimit.current !== null && previousInlineSize >= growthLimit.current - 0.5) {
+    if (!offsetOnly && growOnly && growthLimit.current !== null && previousInlineSize >= growthLimit.current - 0.5) {
       return;
     }
     // Measuring clears the applied sizes, which resets the scroll position of the content.
@@ -436,6 +438,12 @@ const InternalDropdown = ({
       dropdown.classList.remove(styles.nowrap);
     }
     growthLimit.current = Number.isFinite(inlineSizeLimit) ? inlineSizeLimit : null;
+    if (offsetOnly) {
+      snapshot?.restore({ scrollOnly: false });
+      dropdown.style.insetInlineStart = position.insetInlineStart;
+      anchorInlineSize.current = triggerBox.inlineSize;
+      return;
+    }
     // A content change only ever widens an open dropdown. It stays attached to the sides it opened on, and the new
     // width is clamped to the space available there, so the dropdown never shrinks, flips or jumps while open.
     if (snapshot && !(parseFloat(position.inlineSize) > previousInlineSize)) {
@@ -445,6 +453,26 @@ const InternalDropdown = ({
     setDropdownPosition(position, triggerBox, dropdown, verticalContainer);
     snapshot?.restore({ scrollOnly: true });
   };
+
+  // An interior dropdown (flyout) attached to the inline end of its anchor is placed at a pixel offset equal to the
+  // anchor's width. When the parent dropdown grows while open, the anchor widens and the flyout must follow it.
+  const getInteriorAnchor = useCallback(
+    () => (open && interior ? triggerRef.current : null),
+    [open, interior, triggerRef]
+  );
+  useResizeObserver(getInteriorAnchor, () => {
+    if (!open || !interior || !triggerRef.current || !attachmentSides.current || anchorInlineSize.current === null) {
+      return;
+    }
+    if (attachmentSides.current.dropInlineStart) {
+      return;
+    }
+    const { inlineSize } = getLogicalBoundingClientRect(triggerRef.current);
+    if (Math.abs(inlineSize - anchorInlineSize.current) < 0.5) {
+      return;
+    }
+    updateDropdownPosition({ growOnly: true, offsetOnly: true });
+  });
 
   useEffect(() => {
     const content = verticalContainerRef.current;
