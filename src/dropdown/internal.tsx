@@ -497,6 +497,11 @@ const InternalDropdown = ({
     return () => controller.abort();
   }, [open]);
 
+  // Declared before the opening layout effect, so that a new opening layout establishes a fresh limit afterwards.
+  useLayoutEffect(() => {
+    growthLimit.current = null;
+  }, [interior, matchTriggerWidth, preferCenter, expandToViewport, isMobile, minWidth, maxWidth, stretchHeight]);
+
   useLayoutEffect(() => {
     const onDropdownOpen = () => updateDropdownPosition({ growOnly: false });
     onDropdownOpen();

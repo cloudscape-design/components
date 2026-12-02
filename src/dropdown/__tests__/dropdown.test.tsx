@@ -515,12 +515,12 @@ describe('Dropdown Component', () => {
       );
     }
 
-    function MaxWidthDropdown({ items }: { items: string[] }) {
+    function MaxWidthDropdown({ items, maxWidth = 465 }: { items: string[]; maxWidth?: number }) {
       return (
         <Dropdown
           trigger={<button />}
           open={true}
-          maxWidth={465}
+          maxWidth={maxWidth}
           content={
             <ul>
               {items.map(item => (
@@ -629,6 +629,19 @@ describe('Dropdown Component', () => {
       rerender(<MaxWidthDropdown items={['short', 'another item']} />);
       await flushContentChanges();
       expect(calculatePosition).toHaveBeenCalledTimes(1);
+    });
+
+    test('measures again after maxWidth changes, because the width limit may have grown', async () => {
+      mockCalculatedInlineSize('300px', 300);
+      const { container, rerender } = render(<MaxWidthDropdown items={['short']} maxWidth={300} />);
+      rerender(<MaxWidthDropdown items={['short']} maxWidth={465} />);
+
+      mockCalculatedInlineSize('465px', 465);
+      (calculatePosition as jest.Mock).mockClear();
+      rerender(<MaxWidthDropdown items={['short', 'a much longer item']} maxWidth={465} />);
+      await flushContentChanges();
+      expect(calculatePosition).toHaveBeenCalledTimes(1);
+      expect(getOpenDropdown(container).style.inlineSize).toBe('465px');
     });
 
     test('keeps skipping while the list inside the dropdown scrolls', async () => {
