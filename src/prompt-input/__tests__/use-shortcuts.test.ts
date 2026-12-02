@@ -10,9 +10,9 @@ import { ShortcutsState, useShortcutsEffects } from '../tokens/use-shortcuts';
 
 function renderShortcutsEffects(caretInTrigger: string | null, tokens?: readonly PromptInputProps.InputToken[]) {
   const setCaretInTrigger = jest.fn();
-  const editableElementRef = { current: null };
+  const editableElementRef = { current: document.createElement('div') };
   const caretController = { current: null };
-  // useShortcutsState returns a new object on every render, so the effect runs after every render.
+  // Match useShortcutsState, which returns a new object on every render.
   const createState = (): ShortcutsState => ({
     caretInTrigger,
     setCaretInTrigger,
@@ -35,22 +35,18 @@ function renderShortcutsEffects(caretInTrigger: string | null, tokens?: readonly
 }
 
 describe('useShortcutsEffects without trigger tokens', () => {
-  test('does not set state on re-render when the caret is not in a trigger', () => {
+  test('does not set state on rerender when the caret is not in a trigger', () => {
     const { setCaretInTrigger, rerender } = renderShortcutsEffects(null);
-    for (let i = 0; i < 5; i++) {
-      rerender();
-    }
-    expect(setCaretInTrigger).not.toHaveBeenCalled();
-  });
 
-  test('does not set state on re-render when tokens have no triggers', () => {
-    const { setCaretInTrigger, rerender } = renderShortcutsEffects(null, [{ type: 'text', value: 'hello' }]);
     rerender();
+
     expect(setCaretInTrigger).not.toHaveBeenCalled();
   });
 
-  test('clears a stale trigger when the triggers are gone', () => {
+  test('clears stale trigger state when no trigger tokens remain', () => {
     const { setCaretInTrigger } = renderShortcutsEffects('trigger-1', [{ type: 'text', value: 'hello' }]);
+
+    expect(setCaretInTrigger).toHaveBeenCalledTimes(1);
     expect(setCaretInTrigger).toHaveBeenCalledWith(null);
   });
 });

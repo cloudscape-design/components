@@ -72,9 +72,7 @@ export function useShortcutsEffects(config: EffectsConfig) {
     const hasTriggers = tokens?.some(isTriggerToken);
 
     if (!hasTriggers || !editableElementRef.current) {
-      // The effect runs after every render, because `state` is a new object each time.
-      // Setting state unconditionally here queues an update on every keystroke, which can
-      // reach React's nested update limit when changes arrive without idle time between them.
+      // Avoid repeated no-op updates because this effect runs after every render.
       if (state.caretInTrigger !== null) {
         state.setCaretInTrigger(null);
       }
