@@ -254,6 +254,7 @@ const InternalDropdown = ({
   const fixedPosition = useRef<DropdownPosition | null>(null);
   const attachmentSides = useRef<DropdownAttachmentSides | null>(null);
   const growthLimit = useRef<number | null>(null);
+  const observingContent = useRef(false);
 
   // Use external trigger ref if provided, otherwise use internal ref
   const triggerRef = externalTriggerRef || internalTriggerRef;
@@ -447,6 +448,8 @@ const InternalDropdown = ({
 
   useEffect(() => {
     const content = verticalContainerRef.current;
+    const replacesObserver = observingContent.current;
+    observingContent.current = false;
     if (!open || !content || matchTriggerWidth || preferCenter || typeof MutationObserver === 'undefined') {
       return;
     }
@@ -461,6 +464,11 @@ const InternalDropdown = ({
       frame = requestAnimationFrame(() => updateDropdownPosition({ growOnly: true }));
     });
     observer.observe(content, { childList: true, subtree: true, characterData: true });
+    observingContent.current = true;
+    // Replacing the observer drops mutations from the same render (for example new content and a new maxWidth).
+    if (replacesObserver) {
+      frame = requestAnimationFrame(() => updateDropdownPosition({ growOnly: true }));
+    }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
