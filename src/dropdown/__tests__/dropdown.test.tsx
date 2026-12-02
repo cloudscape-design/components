@@ -644,6 +644,18 @@ describe('Dropdown Component', () => {
       expect(getOpenDropdown(container).style.inlineSize).toBe('465px');
     });
 
+    test('measures content that changes in the same render as maxWidth', async () => {
+      mockCalculatedInlineSize('300px', 300);
+      const { container, rerender } = render(<MaxWidthDropdown items={['short']} maxWidth={300} />);
+
+      mockCalculatedInlineSize('465px', 465);
+      (calculatePosition as jest.Mock).mockClear();
+      rerender(<MaxWidthDropdown items={['short', 'a much longer item']} maxWidth={465} />);
+      await flushContentChanges();
+      expect(calculatePosition).toHaveBeenCalledTimes(1);
+      expect(getOpenDropdown(container).style.inlineSize).toBe('465px');
+    });
+
     test('keeps skipping while the list inside the dropdown scrolls', async () => {
       mockCalculatedInlineSize('350px', 350);
       const { container, rerender } = render(<MaxWidthDropdown items={['short']} />);
