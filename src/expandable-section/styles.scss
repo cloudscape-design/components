@@ -463,7 +463,7 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
   }
 
   &-container {
-    padding-block: awsui.$space-container-content-top awsui.$space-scaled-l;
+    padding-block: awsui.$space-container-content-top awsui.$space-container-content-vertical;
     padding-inline: awsui.$space-container-horizontal;
   }
 }
