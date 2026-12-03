@@ -125,6 +125,8 @@ export function useFlashbar({
   useEffect(() => {
     if (nextFocusId) {
       debouncedFocus(ref.current, nextFocusId);
+      // Reset so that re-adding an item with the same ID moves focus to it again.
+      setNextFocusId(null);
     }
   }, [debouncedFocus, nextFocusId, ref]);
 
