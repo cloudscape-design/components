@@ -10936,6 +10936,14 @@ all containers to the height of the longest one, to avoid extra vertical scroll 
       "type": "boolean",
     },
     {
+      "defaultValue": "false",
+      "description": "Adds a divider between the header and the content.",
+      "name": "headerDivider",
+      "optional": true,
+      "type": "boolean",
+      "visualRefreshTag": "",
+    },
+    {
       "deprecatedTag": "The usage of the \`id\` attribute is reserved for internal use cases. For testing and other use cases,
 use [data attributes](https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes). If you must
 use the \`id\` attribute, consider setting it on a parent element instead.",
@@ -14718,6 +14726,31 @@ Behaves similar to the Header component counter.",
       "name": "headerDescription",
       "optional": true,
       "type": "string",
+    },
+    {
+      "defaultValue": "'auto'",
+      "description": "Determines when a divider is shown between the header and the content:
+* \`auto\` - Uses the variant's default. The \`default\` and \`inline\` variants show the divider when the section is
+  expanded, and also when it is collapsed if the section has header actions. Other variants don't show a divider.
+* \`true\` - Shows the divider when the section is expanded.
+* \`always\` - Shows the divider when the section is expanded or collapsed. On \`container\` and \`stacked\`, the same
+  as \`true\`.
+* \`false\` - Doesn't show the divider.
+
+Use with the \`default\`, \`inline\`, \`container\`, and \`stacked\` variants.",
+      "inlineType": {
+        "name": "ExpandableSectionProps.HeaderDivider",
+        "type": "union",
+        "values": [
+          "false",
+          "true",
+          ""auto"",
+          ""always"",
+        ],
+      },
+      "name": "headerDivider",
+      "optional": true,
+      "type": "ExpandableSectionProps.HeaderDivider",
     },
     {
       "description": "Overrides the default [HTML heading tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements).
