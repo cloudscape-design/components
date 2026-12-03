@@ -406,51 +406,63 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorBorderCodeView: 'transparent',
 
   // ── Visual accent ───────────────────────────────────
-  // Visual-refresh (and Core, which consumes this file directly) gives accents the same treatment
-  // as the Badge component: a solid, saturated fill with near-white inverted content, held at one
-  // value across light and dark mode. Compare `colorBackgroundBadge*` /
-  // `colorBackgroundNotification*` above, which resolve to a flat saturated hue with
-  // `colorTextNotificationDefault` on top.
+  // Visual-refresh (and Core, which consumes this file directly) does not tint the accent surface
+  // per hue: all 14 `colorBackgroundVisualAccent*` tokens share one neutral, `{colorNeutral150}`
+  // (#f6f6f9) in light mode and `{colorNeutral700}` (#333843) in dark. The hue lives entirely in
+  // the foreground, so the 14 names stay distinct and a theme can still diverge per hue.
   //
-  // Shade 700 rather than the badges' 600: at 600 the mid-tone sits between the two available
-  // foregrounds, and orange, lime, magenta, pink and amber clear neither near-white (4.3-4.5:1)
-  // nor near-black (4.0:1). Shade 700 takes every hue to 5.96-8.07:1 against
-  // `colorTextNotificationDefault` and keeps saturation even across the whole set.
+  // Because the surface flips with the mode, foregrounds are mode-aware too and reuse
+  // `{colorTextStatus*}` directly wherever an equivalent exists — red/yellow/indigo/grey map to
+  // error/warning/info/inactive and clear AA in both modes.
   //
-  // Yellow and grey follow the badge exceptions verbatim: yellow is too bright to carry inverted
-  // content at any usable saturation, so it uses the badge's shade 400 with dark
-  // `colorTextNotificationYellow` (14.38:1); grey reuses the badge neutrals (8.98:1 / 5.29:1).
+  // Green is the one status hue that cannot: `{colorTextStatusSuccess}` resolves to
+  // `{colorSuccess500}` (#2bb534) in dark mode, which is 4.34:1 on #333843 — just under AA. It
+  // therefore spells out the scale, keeping the status token's light value and stepping one shade
+  // lighter for dark.
   //
-  // One Theme keeps the pale, alpha-blended tints with tonal foregrounds, and so overrides both
-  // the backgrounds and all 14 `colorTextVisualAccent*` tokens — see `one-theme/colors.ts`.
-  colorBackgroundVisualAccentRed: paletteTokens.colorRed700!,
-  colorBackgroundVisualAccentYellow: '{colorBackgroundNotificationYellow}',
-  colorBackgroundVisualAccentIndigo: paletteTokens.colorIndigo700!,
-  colorBackgroundVisualAccentGreen: paletteTokens.colorGreen700!,
-  colorBackgroundVisualAccentOrange: paletteTokens.colorOrange700!,
-  colorBackgroundVisualAccentPurple: paletteTokens.colorPurple700!,
-  colorBackgroundVisualAccentLime: paletteTokens.colorLime700!,
-  colorBackgroundVisualAccentGrey: '{colorBackgroundNotificationGrey}',
-  colorBackgroundVisualAccentTeal: paletteTokens.colorTeal700!,
-  colorBackgroundVisualAccentBlue: paletteTokens.colorBlue700!,
-  colorBackgroundVisualAccentViolet: paletteTokens.colorViolet700!,
-  colorBackgroundVisualAccentMagenta: paletteTokens.colorMagenta700!,
-  colorBackgroundVisualAccentPink: paletteTokens.colorPink700!,
-  colorBackgroundVisualAccentAmber: paletteTokens.colorAmber700!,
-  colorTextVisualAccentRed: '{colorTextNotificationDefault}',
-  colorTextVisualAccentYellow: '{colorTextNotificationYellow}',
-  colorTextVisualAccentIndigo: '{colorTextNotificationDefault}',
-  colorTextVisualAccentGreen: '{colorTextNotificationDefault}',
-  colorTextVisualAccentOrange: '{colorTextNotificationDefault}',
-  colorTextVisualAccentPurple: '{colorTextNotificationDefault}',
-  colorTextVisualAccentLime: '{colorTextNotificationDefault}',
-  colorTextVisualAccentGrey: '{colorTextNotificationDefault}',
-  colorTextVisualAccentTeal: '{colorTextNotificationDefault}',
-  colorTextVisualAccentBlue: '{colorTextNotificationDefault}',
-  colorTextVisualAccentViolet: '{colorTextNotificationDefault}',
-  colorTextVisualAccentMagenta: '{colorTextNotificationDefault}',
-  colorTextVisualAccentPink: '{colorTextNotificationDefault}',
-  colorTextVisualAccentAmber: '{colorTextNotificationDefault}',
+  // The nine hues with no status equivalent take the lightest palette shade clearing 4.5:1 on
+  // #f6f6f9 for light, and the darkest clearing 4.5:1 on #333843 for dark. Ratios, in token order
+  // below: red 4.85/4.65, yellow 5.68/8.09, indigo 4.61/5.15, grey 5.16/4.75, green 4.72/6.83,
+  // orange 6.59/5.64, purple 4.71/6.07, lime 5.87/7.29, teal 6.35/6.41, blue 7.87/6.78,
+  // violet 5.11/5.56, magenta 5.92/6.02, pink 5.95/5.98, amber 6.49/5.49 — all AA for normal text.
+  //
+  // Blue is pushed one shade away from the info scale in both modes: `colorBlue600`/`colorBlue400`
+  // both clear AA but are the exact values `{colorTextStatusInfo}` gives indigo, so blue and indigo
+  // would render identically. It uses 700/300 instead.
+  //
+  // One Theme overrides all 14 backgrounds with pale, alpha-blended tints and all 14 foregrounds
+  // with tonal equivalents — see `one-theme/colors.ts`.
+  colorBackgroundVisualAccentRed: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentYellow: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentIndigo: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentGreen: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentOrange: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentPurple: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentLime: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentGrey: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentTeal: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentBlue: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentViolet: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentMagenta: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentPink: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentAmber: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  // Status-backed.
+  colorTextVisualAccentRed: '{colorTextStatusError}',
+  colorTextVisualAccentYellow: '{colorTextStatusWarning}',
+  colorTextVisualAccentIndigo: '{colorTextStatusInfo}',
+  colorTextVisualAccentGrey: '{colorTextBodyDefault}',
+  // Status-backed in light mode; dark steps one shade lighter to clear AA on `{colorNeutral700}`.
+  colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess400}' },
+  // No status equivalent: palette shades chosen for AA against the accent surface in each mode.
+  colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
+  colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
+  colorTextVisualAccentLime: { light: paletteTokens.colorLime700!, dark: paletteTokens.colorLime400! },
+  colorTextVisualAccentTeal: { light: paletteTokens.colorTeal700!, dark: paletteTokens.colorTeal400! },
+  colorTextVisualAccentBlue: { light: paletteTokens.colorBlue700!, dark: paletteTokens.colorBlue300! },
+  colorTextVisualAccentViolet: { light: paletteTokens.colorViolet600!, dark: paletteTokens.colorViolet300! },
+  colorTextVisualAccentMagenta: { light: paletteTokens.colorMagenta700!, dark: paletteTokens.colorMagenta300! },
+  colorTextVisualAccentPink: { light: paletteTokens.colorPink700!, dark: paletteTokens.colorPink300! },
+  colorTextVisualAccentAmber: { light: paletteTokens.colorAmber700!, dark: paletteTokens.colorAmber400! },
 };
 
 const expandedTokens: StyleDictionary.ExpandedColorScopeDictionary = expandColorDictionary(tokens);
