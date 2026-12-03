@@ -193,3 +193,82 @@ describeEachAppLayout({ themes: ['classic', 'refresh-toolbar'], sizes: ['desktop
     await expect(container).toValidateA11y();
   });
 });
+
+describeEachAppLayout({ themes: ['refresh', 'refresh-toolbar'], sizes: ['desktop'] }, () => {
+  describe('Global scroll padding with focus inside the header', () => {
+    beforeEach(() => {
+      Object.defineProperty(document, 'scrollingElement', { value: document.body });
+      document.body.style.scrollPaddingTop = '';
+    });
+
+    function renderWithHeaderInput(props: { headerSelector?: string } = {}) {
+      renderComponent(
+        <div id="b">
+          <div style={{ height: 40 }} id="h">
+            <input data-testid="header-input" />
+            <button data-testid="header-button">Header button</button>
+          </div>
+          <AppLayout {...props} content={<button data-testid="content-button">Content button</button>} />
+        </div>
+      );
+      const find = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!;
+      return {
+        headerInput: find('header-input'),
+        headerButton: find('header-button'),
+        contentButton: find('content-button'),
+      };
+    }
+
+    test('removes the scroll padding while an element inside the header is focused', () => {
+      const { headerInput } = renderWithHeaderInput();
+      expect(document.body.style.scrollPaddingTop).toBe('40px');
+
+      headerInput.focus();
+      expect(document.body.style.scrollPaddingTop).toBe('');
+    });
+
+    test('keeps the scroll padding removed when the focus moves between elements inside the header', () => {
+      const { headerInput, headerButton } = renderWithHeaderInput();
+      headerInput.focus();
+      headerButton.focus();
+      expect(document.body.style.scrollPaddingTop).toBe('');
+    });
+
+    test('restores the scroll padding when the focus moves from the header to the content', () => {
+      const { headerInput, contentButton } = renderWithHeaderInput();
+      headerInput.focus();
+      contentButton.focus();
+      expect(document.body.style.scrollPaddingTop).toBe('40px');
+    });
+
+    test('restores the scroll padding when the focus leaves the header element', () => {
+      const { headerInput } = renderWithHeaderInput();
+      headerInput.focus();
+      headerInput.blur();
+      expect(document.body.style.scrollPaddingTop).toBe('40px');
+    });
+
+    test('uses the custom header selector to detect the focus inside the header', () => {
+      renderComponent(
+        <>
+          <div style={{ height: 30 }} id="custom-header">
+            <input data-testid="custom-header-input" />
+          </div>
+          <div id="b">
+            <div id="h">
+              <input data-testid="default-header-input" />
+            </div>
+          </div>
+          <AppLayout headerSelector="#custom-header" />
+        </>
+      );
+      expect(document.body.style.scrollPaddingTop).toBe('30px');
+
+      document.querySelector<HTMLElement>('[data-testid="default-header-input"]')!.focus();
+      expect(document.body.style.scrollPaddingTop).toBe('30px');
+
+      document.querySelector<HTMLElement>('[data-testid="custom-header-input"]')!.focus();
+      expect(document.body.style.scrollPaddingTop).toBe('');
+    });
+  });
+});
