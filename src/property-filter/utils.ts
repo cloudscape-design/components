@@ -1,6 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+import { DropdownStatusProps } from '../types/dropdown-status';
 import { ComparisonOperator, Token } from './interfaces';
 import {
   InternalFilteringOption,
@@ -182,4 +183,24 @@ export function tokenGroupToTokens<T extends AbstractToken>(tokenGroups: readonl
     }
   }
   return tokens;
+}
+
+const ENUM_VIRTUAL_SCROLL_MIN_OPTIONS = 500;
+
+/**
+ * Enum value lists apply virtual scroll only when the property has more than 500 values, because shorter lists
+ * suffer from the virtual scroll lag without any performance benefit. The count must not depend on the filtering
+ * text so that the list mode does not change while typing.
+ *
+ * Asynchronously loaded lists (with `onLoadItems` and a status type) skip the threshold: their options grow while the
+ * list is open, and switching between the plain and the virtual list remounts it, which resets its scroll position
+ * and focus.
+ */
+export function shouldUseEnumVirtualScroll(
+  virtualScroll: boolean | undefined,
+  propertyOptionsCount: number,
+  { onLoadItems, statusType }: { onLoadItems?: unknown; statusType?: DropdownStatusProps.StatusType }
+) {
+  const asyncOptions = !!onLoadItems && statusType !== undefined;
+  return !!virtualScroll && (asyncOptions || propertyOptionsCount > ENUM_VIRTUAL_SCROLL_MIN_OPTIONS);
 }

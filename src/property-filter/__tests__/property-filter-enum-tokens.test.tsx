@@ -591,3 +591,120 @@ describe('async token editing', () => {
     );
   });
 });
+
+describe('virtual scroll', () => {
+  const manyOptionsCount = 501;
+  const thresholdOptionsCount = 500;
+  const createOptions = (count: number): readonly FilteringOption[] =>
+    Array.from({ length: count }, (_, index) => ({ propertyKey: 'tags', value: `tag-${index}` }));
+  const enumTokenQuery: PropertyFilterProps.Query = {
+    operation: 'and',
+    tokens: [{ propertyKey: 'tags', operator: '=', value: ['tag-0'] }],
+  };
+
+  const getFilteringInputOptionsCount = (virtualScroll: boolean, optionsCount = manyOptionsCount) => {
+    const { wrapper, getOptionsContent } = renderComponent({
+      filteringOptions: createOptions(optionsCount),
+      virtualScroll,
+    });
+    wrapper.focus();
+    wrapper.setInputValue('tags = ');
+    return getOptionsContent().length;
+  };
+
+  const getTokenEditorOptionsCount = (virtualScroll: boolean, optionsCount = manyOptionsCount) => {
+    const { openEditor, findEditorMultiselect, getEditorOptionsContent } = renderComponent({
+      filteringOptions: createOptions(optionsCount),
+      query: enumTokenQuery,
+      virtualScroll,
+    });
+    openEditor();
+    findEditorMultiselect().openDropdown();
+    return getEditorOptionsContent().length;
+  };
+
+  test.each([
+    [thresholdOptionsCount, true],
+    [manyOptionsCount, true],
+    [thresholdOptionsCount, false],
+    [manyOptionsCount, false],
+  ])('with %i enum options and virtualScroll=%s', (optionsCount, virtualScroll) => {
+    const expectVirtual = virtualScroll && optionsCount > thresholdOptionsCount;
+    for (const count of [
+      getFilteringInputOptionsCount(virtualScroll, optionsCount),
+      getTokenEditorOptionsCount(virtualScroll, optionsCount),
+    ]) {
+      if (expectVirtual) {
+        expect(count).toBeGreaterThan(0);
+        expect(count).toBeLessThan(optionsCount);
+      } else {
+        expect(count).toBe(optionsCount);
+      }
+    }
+  });
+
+  test('uses virtual scroll in the main list when a short enum property is present', () => {
+    const { wrapper, getOptionsContent } = renderComponent({
+      filteringOptions: [...filteringOptions, ...createOptions(manyOptionsCount)],
+      virtualScroll: true,
+    });
+    wrapper.focus();
+    const mainListCount = getOptionsContent().length;
+    expect(mainListCount).toBeGreaterThan(0);
+    expect(mainListCount).toBeLessThan(manyOptionsCount);
+
+    wrapper.setInputValue('State = ');
+    expect(getOptionsContent()).toHaveLength(filteringOptions.length);
+  });
+});
+
+describe('virtual scroll with asynchronously loaded enum values', () => {
+  const createOptions = (count: number): readonly FilteringOption[] =>
+    Array.from({ length: count }, (_, index) => ({ propertyKey: 'tags', value: `tag-${index}` }));
+  const asyncProps = (optionsCount: number): PropertyFilterProps => ({
+    ...defaultProps,
+    filteringOptions: createOptions(optionsCount),
+    filteringStatusType: 'pending',
+    onLoadItems: () => {},
+    virtualScroll: true,
+  });
+  const findListbox = (options: { getElement(): HTMLElement }[]) =>
+    options[0].getElement().closest<HTMLElement>('[role="listbox"]')!;
+
+  test('keeps the filtering input enum list mounted and focused when options grow past 500', () => {
+    const { container, rerender } = render(<StatefulPropertyFilter {...asyncProps(500)} />);
+    const wrapper = createWrapper(container).findPropertyFilter()!;
+    wrapper.focus();
+    wrapper.setInputValue('tags = ');
+    const listbox = findListbox(wrapper.findDropdown().findOptions());
+    listbox.focus();
+    expect(document.activeElement).toBe(listbox);
+    expect(wrapper.findDropdown().findOptions().length).toBeLessThan(500);
+
+    rerender(<StatefulPropertyFilter {...asyncProps(501)} />);
+
+    expect(listbox.isConnected).toBe(true);
+    expect(findListbox(wrapper.findDropdown().findOptions())).toBe(listbox);
+    expect(document.activeElement).toBe(listbox);
+  });
+
+  test('keeps the token editor enum list mounted when options grow past 500', () => {
+    const query: PropertyFilterProps.Query = {
+      operation: 'and',
+      tokens: [{ propertyKey: 'tags', operator: '=', value: ['tag-0'] }],
+    };
+    const { container, rerender } = render(<StatefulPropertyFilter {...asyncProps(500)} query={query} />);
+    const wrapper = createWrapper(container).findPropertyFilter()!;
+    wrapper.findTokens()[0].findLabel().click();
+    const findMultiselect = () =>
+      wrapper.findTokens()[0].findEditorDropdown()!.findValueField().findControl()!.findMultiselect()!;
+    findMultiselect().openDropdown();
+    const listbox = findListbox(findMultiselect().findDropdown().findOptions());
+    expect(findMultiselect().findDropdown().findOptions().length).toBeLessThan(500);
+
+    rerender(<StatefulPropertyFilter {...asyncProps(501)} query={query} />);
+
+    expect(listbox.isConnected).toBe(true);
+    expect(findListbox(findMultiselect().findDropdown().findOptions())).toBe(listbox);
+  });
+});
