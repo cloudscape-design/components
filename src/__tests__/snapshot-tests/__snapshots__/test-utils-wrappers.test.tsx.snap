@@ -4971,6 +4971,8 @@ export default function wrapper(root: Element = document.body) {
   };
   return new ElementWrapper(root);
 }
+
+export { wrapper as createWrapper };
 "
 `;
 
@@ -8294,5 +8296,7 @@ ElementWrapper.prototype.findAllWizards = function(selector) {
 export default function wrapper(root: string = 'body') {
   return new ElementWrapper(root);
 }
+
+export { wrapper as createWrapper };
 "
 `;
