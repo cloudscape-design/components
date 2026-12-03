@@ -72,6 +72,7 @@ export const useAppLayout = (
     minContentWidth,
     placement,
     navigationTriggerHide,
+    headerSelector,
     ...rest
   }: AppLayoutInternalProps,
   forwardRef: ForwardedRef<AppLayoutProps.Ref>
@@ -471,7 +472,7 @@ export const useAppLayout = (
     breadcrumbsConsumerRef.current?.onBreadcrumbsChange(currentBreadcrumbs || null);
   }, [hasBreadcrumbsConsumer, currentBreadcrumbs, isIntersecting]);
 
-  useGlobalScrollPadding(verticalOffsets.header ?? 0);
+  useGlobalScrollPadding(verticalOffsets.header ?? 0, headerSelector);
 
   const getMaxGlobalBottomDrawerHeight = useCallback(() => {
     const splitPanelSize = splitPanelOpen && splitPanelPosition === 'bottom' ? splitPanelReportedSize : 0;

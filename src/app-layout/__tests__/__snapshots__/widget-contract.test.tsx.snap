@@ -17,6 +17,7 @@ Map {
         "toolsToggle": undefined,
       },
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -70,6 +71,7 @@ Map {
         "toolsToggle": undefined,
       },
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -123,6 +125,7 @@ Map {
         "toolsToggle": undefined,
       },
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -176,6 +179,7 @@ Map {
         "toolsToggle": undefined,
       },
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -229,6 +233,7 @@ Map {
         "toolsToggle": undefined,
       },
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -279,6 +284,7 @@ Map {
         content
       </div>,
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigation": <div>
@@ -351,6 +357,7 @@ Map {
         content
       </div>,
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigation": <div>
@@ -423,6 +430,7 @@ Map {
         content
       </div>,
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigation": <div>
@@ -495,6 +503,7 @@ Map {
         content
       </div>,
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigation": <div>
@@ -567,6 +576,7 @@ Map {
         content
       </div>,
       "contentType": "default",
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigation": <div>
@@ -641,6 +651,7 @@ Map {
           },
         },
       ],
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -713,6 +724,7 @@ Map {
           },
         },
       ],
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -785,6 +797,7 @@ Map {
           },
         },
       ],
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -857,6 +870,7 @@ Map {
           },
         },
       ],
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
@@ -929,6 +943,7 @@ Map {
           },
         },
       ],
+      "headerSelector": "#b #h",
       "maxContentWidth": undefined,
       "minContentWidth": 280,
       "navigationCollapsedWidth": 54,
