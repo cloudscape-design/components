@@ -68,7 +68,7 @@ function isAppLayoutPage(pageId?: string) {
 function App() {
   const {
     pageId,
-    urlParams: { mode, density, motionDisabled },
+    urlParams: { mode, density, motionDisabled, direction },
   } = useContext(AppContext);
 
   // AppLayout already contains <main>
@@ -87,6 +87,10 @@ function App() {
   useEffect(() => {
     disableMotion(motionDisabled);
   }, [motionDisabled]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('dir', direction);
+  }, [direction]);
 
   return (
     <StrictModeWrapper pageId={pageId}>
