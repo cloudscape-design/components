@@ -279,6 +279,11 @@ export default function ControlGroupValidationSettings() {
           render={({ controls }) => (
             <FormField errorText={errorText} warningText={warningText}>
               <ControlGroup
+                id={
+                  controls.length === 2 && controls[0] === 'input' && controls[1] === 'autosuggest-tokens'
+                    ? 'control-group-token-overflow'
+                    : undefined
+                }
                 direction={settings.direction}
                 inlineLabelText={settings.label ? 'Label' : undefined}
                 actionButton={settings.actionButton ? action : undefined}

@@ -10,6 +10,13 @@
   // Used in test-utils.
 }
 
+// Keeps the dropdown at the width assigned by its parent so inline tokens do not
+// increase the autosuggest's intrinsic width before overflow is calculated.
+.token-field-container {
+  position: relative;
+  inline-size: 100%;
+}
+
 .dropdown-footer {
   overflow: hidden;
   flex-shrink: 0;
