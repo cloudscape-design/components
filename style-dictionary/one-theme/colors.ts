@@ -161,15 +161,6 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextBadgeGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
 
   // ── Visual accent ─────────────────────────────────────────────────────────
-  // One Theme fills accents with alpha-blended tints — shade 100 in light mode, the hue at 20%
-  // opacity in dark mode — matching the `colorBackgroundBadge*` treatment directly above. The
-  // visual-refresh base uses opaque shade 50 / 1000 fills instead; see `visual-refresh/colors.ts`.
-  //
-  // `{colorError100}`, `{colorWarning100}`, `{colorInfo100}` and `{colorSuccess100}` resolve to
-  // colorRed100, colorOneThemeYellow100, colorIndigo100 and colorGreen100 respectively under One
-  // Theme's reference token mapping. Only the backgrounds are overridden; the
-  // `colorTextVisualAccent*` foregrounds are inherited from the visual-refresh base and pick up
-  // One Theme's hues through the same reference tokens.
   colorBackgroundVisualAccentRed: {
     light: '{colorError100}',
     dark: 'rgba(255, 61, 61, 0.2)',
@@ -227,11 +218,6 @@ const tokens: StyleDictionary.ColorsDictionary = {
     dark: 'rgba(250, 111, 0, 0.2)',
   },
 
-  // Foregrounds must be restated here rather than inherited. The visual-refresh base now uses a
-  // badge-style treatment — a solid saturated fill with near-white inverted text — which would be
-  // illegible on One Theme's pale, alpha-blended backgrounds. These are the tonal foregrounds that
-  // pair with the tints above: a dark-enough shade of the same hue in light mode, a light shade in
-  // dark mode. All 14 clear WCAG AA against their backgrounds in both modes.
   colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
   colorTextVisualAccentYellow: { light: '{colorWarning900}', dark: '{colorWarning200}' },
   colorTextVisualAccentIndigo: { light: '{colorInfo800}', dark: '{colorInfo300}' },
