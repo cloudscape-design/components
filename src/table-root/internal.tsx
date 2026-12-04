@@ -62,7 +62,8 @@ export default function InternalTableRoot({
   // Observe the scroller and the table it wraps: a viewport resize changes the scroller box, and
   // auto-layout content growth changes the table box — either can start or stop the horizontal overflow.
   useResizeObserver(scrollerRef, measureScrollable);
-  useResizeObserver(() => scrollerRef.current?.firstElementChild ?? null, measureScrollable);
+  const getScrollerContent = useCallback(() => scrollerRef.current?.firstElementChild ?? null, []);
+  useResizeObserver(getScrollerContent, measureScrollable);
   // Grid column templates change the tracks' overflow without resizing either observed box, so no observer
   // fires — re-measure when the template changes.
   useEffect(() => {
