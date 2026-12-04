@@ -40,9 +40,6 @@ export interface ColumnLayoutProps extends BaseComponentProps {
    *
    * The number of columns is determined by the value of this property, the available space,
    * and the maximum number of columns as defined by the `columns` property.
-   *
-   * While reducing the count, odd numbers are skipped, so 5 columns becomes 4 and then 2.
-   * A requested odd count is kept when it fits.
    */
   minColumnWidth?: number;
 
