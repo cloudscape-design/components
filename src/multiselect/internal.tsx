@@ -149,10 +149,7 @@ const InternalMultiselect = React.forwardRef(
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
-    useResizeObserver(
-      () => triggerRef.current,
-      entry => setTriggerWidth(entry.borderBoxWidth)
-    );
+    useResizeObserver(triggerRef, entry => setTriggerWidth(entry.borderBoxWidth));
 
     const trigger = (
       <Trigger

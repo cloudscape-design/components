@@ -89,10 +89,7 @@ function InternalFileToken({
     return false;
   }
 
-  useResizeObserver(
-    () => fileNameContainerRef.current,
-    () => setIsTruncated(isEllipsisActive())
-  );
+  useResizeObserver(fileNameContainerRef, () => setIsTruncated(isEllipsisActive()));
 
   const fileIsSingleRow =
     !showFileLastModified && !showFileSize && (!groupContainsImage || (groupContainsImage && !showFileThumbnail));
