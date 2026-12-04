@@ -145,9 +145,14 @@ const suite: TestSuite = {
         path: 'button-dropdown/disabled-reason',
         screenshotType: 'screenshotArea' as const,
         configuration: { width },
-        setup: async ({ page }) => {
+        setup: async ({ page, wrapper }) => {
           await page.click('[data-testid="buttonDropdown"]');
-          await page.keys(['ArrowDown', 'ArrowDown', 'ArrowDown']);
+          // Target the third item ("Manage instance state"), which has a disabled reason. Opening the dropdown by
+          // click highlights the first item, except at 688px and below (mobile), where nothing is highlighted
+          // so a touch does not open a disabled reason. So the third item is two presses away at 800px and
+          // three at 500px.
+          await page.keys(width > 688 ? ['ArrowDown', 'ArrowDown'] : ['ArrowDown', 'ArrowDown', 'ArrowDown']);
+          await page.waitForVisible(wrapper.findButtonDropdown().findDisabledReason().toSelector());
         },
       },
       {
