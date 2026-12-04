@@ -516,7 +516,7 @@ const AutosuggestInput = React.forwardRef(
                 {`+${tokenList.length}`}
               </ButtonTrigger>
             </div>
-            {dropdown}
+            <div className={styles['token-field-container']}>{dropdown}</div>
           </>
         ) : (
           dropdown

@@ -135,4 +135,20 @@ describe('Control Group responsiveness', () => {
       await expect(page.isFocused('[data-testid="focus-after"]')).resolves.toBe(true);
     })
   );
+
+  test(
+    'Collapses inline autosuggest tokens without increasing the group width',
+    useBrowser(async browser => {
+      const page = new BasePageObject(browser);
+      const tokenAutosuggest = createWrapper('#control-group-token-overflow').findAutosuggest();
+      const overflowTrigger = tokenAutosuggest.findOverflowTrigger();
+
+      await page.setWindowSize({ width: 1040, height: 800 });
+      await browser.url('#/control-group/validation');
+      await page.waitForVisible(tokenAutosuggest.toSelector());
+      await page.waitForAssertion(async () => {
+        await expect(page.getText(overflowTrigger.toSelector())).resolves.toBe('+2');
+      });
+    })
+  );
 });
