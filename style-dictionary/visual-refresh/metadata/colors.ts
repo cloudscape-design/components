@@ -333,11 +333,6 @@ const metadata: StyleDictionary.MetadataIndex = {
     public: true,
     themeable: true,
   },
-  colorBackgroundVisualAccentLime: {
-    description: 'The background color of the lime accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
   colorBackgroundVisualAccentGrey: {
     description: 'The background color of the grey accent in the Box `visualAccent` property.',
     public: true,
@@ -345,31 +340,6 @@ const metadata: StyleDictionary.MetadataIndex = {
   },
   colorBackgroundVisualAccentTeal: {
     description: 'The background color of the teal accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorBackgroundVisualAccentBlue: {
-    description: 'The background color of the blue accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorBackgroundVisualAccentViolet: {
-    description: 'The background color of the violet accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorBackgroundVisualAccentMagenta: {
-    description: 'The background color of the magenta accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorBackgroundVisualAccentPink: {
-    description: 'The background color of the pink accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorBackgroundVisualAccentAmber: {
-    description: 'The background color of the amber accent in the Box `visualAccent` property.',
     public: true,
     themeable: true,
   },
@@ -403,11 +373,6 @@ const metadata: StyleDictionary.MetadataIndex = {
     public: true,
     themeable: true,
   },
-  colorTextVisualAccentLime: {
-    description: 'The content color of the lime accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
   colorTextVisualAccentGrey: {
     description: 'The content color of the grey accent in the Box `visualAccent` property.',
     public: true,
@@ -415,31 +380,6 @@ const metadata: StyleDictionary.MetadataIndex = {
   },
   colorTextVisualAccentTeal: {
     description: 'The content color of the teal accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorTextVisualAccentBlue: {
-    description: 'The content color of the blue accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorTextVisualAccentViolet: {
-    description: 'The content color of the violet accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorTextVisualAccentMagenta: {
-    description: 'The content color of the magenta accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorTextVisualAccentPink: {
-    description: 'The content color of the pink accent in the Box `visualAccent` property.',
-    public: true,
-    themeable: true,
-  },
-  colorTextVisualAccentAmber: {
-    description: 'The content color of the amber accent in the Box `visualAccent` property.',
     public: true,
     themeable: true,
   },

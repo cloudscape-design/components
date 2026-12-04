@@ -185,10 +185,6 @@ const tokens: StyleDictionary.ColorsDictionary = {
     light: 'rgba(242, 229, 255, 0.6)',
     dark: 'rgba(173, 92, 255, 0.2)',
   },
-  colorBackgroundVisualAccentLime: {
-    light: '{colorLime100}',
-    dark: 'rgba(49, 184, 0, 0.2)',
-  },
   colorBackgroundVisualAccentGrey: {
     light: '{colorNeutral250}',
     dark: '{colorNeutral700}',
@@ -196,26 +192,6 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorBackgroundVisualAccentTeal: {
     light: 'rgba(204, 255, 252, 0.7)',
     dark: 'rgba(0, 173, 162, 0.2)',
-  },
-  colorBackgroundVisualAccentBlue: {
-    light: 'rgba(209, 241, 255, 0.6)',
-    dark: 'rgba(0, 153, 255, 0.2)',
-  },
-  colorBackgroundVisualAccentViolet: {
-    light: 'rgba(232, 229, 255, 0.6)',
-    dark: 'rgba(133, 117, 255, 0.2)',
-  },
-  colorBackgroundVisualAccentMagenta: {
-    light: 'rgba(255, 224, 251, 0.6)',
-    dark: 'rgba(255, 26, 224, 0.2)',
-  },
-  colorBackgroundVisualAccentPink: {
-    light: 'rgba(255, 224, 240, 0.7)',
-    dark: 'rgba(255, 51, 153, 0.2)',
-  },
-  colorBackgroundVisualAccentAmber: {
-    light: 'rgba(255, 232, 189, 0.7)',
-    dark: 'rgba(250, 111, 0, 0.2)',
   },
 
   colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
@@ -225,13 +201,7 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextVisualAccentGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
   colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
   colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
-  colorTextVisualAccentLime: { light: paletteTokens.colorLime700!, dark: paletteTokens.colorLime300! },
   colorTextVisualAccentTeal: { light: paletteTokens.colorTeal600!, dark: paletteTokens.colorTeal300! },
-  colorTextVisualAccentBlue: { light: paletteTokens.colorBlue600!, dark: paletteTokens.colorBlue300! },
-  colorTextVisualAccentViolet: { light: paletteTokens.colorViolet600!, dark: paletteTokens.colorViolet300! },
-  colorTextVisualAccentMagenta: { light: paletteTokens.colorMagenta700!, dark: paletteTokens.colorMagenta400! },
-  colorTextVisualAccentPink: { light: paletteTokens.colorPink700!, dark: paletteTokens.colorPink300! },
-  colorTextVisualAccentAmber: { light: paletteTokens.colorAmber700!, dark: paletteTokens.colorAmber300! },
 
   // Flashbar
   colorBackgroundFlashbarError: { light: '#fceded', dark: '#460303' },

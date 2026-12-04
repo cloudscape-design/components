@@ -412,14 +412,8 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorBackgroundVisualAccentGreen: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
   colorBackgroundVisualAccentOrange: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
   colorBackgroundVisualAccentPurple: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
-  colorBackgroundVisualAccentLime: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
   colorBackgroundVisualAccentGrey: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
   colorBackgroundVisualAccentTeal: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
-  colorBackgroundVisualAccentBlue: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
-  colorBackgroundVisualAccentViolet: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
-  colorBackgroundVisualAccentMagenta: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
-  colorBackgroundVisualAccentPink: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
-  colorBackgroundVisualAccentAmber: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
   colorTextVisualAccentRed: '{colorTextStatusError}',
   colorTextVisualAccentYellow: '{colorTextStatusWarning}',
   colorTextVisualAccentIndigo: '{colorTextStatusInfo}',
@@ -427,13 +421,7 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess400}' },
   colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
   colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
-  colorTextVisualAccentLime: { light: paletteTokens.colorLime700!, dark: paletteTokens.colorLime400! },
   colorTextVisualAccentTeal: { light: paletteTokens.colorTeal700!, dark: paletteTokens.colorTeal400! },
-  colorTextVisualAccentBlue: { light: paletteTokens.colorBlue700!, dark: paletteTokens.colorBlue300! },
-  colorTextVisualAccentViolet: { light: paletteTokens.colorViolet600!, dark: paletteTokens.colorViolet300! },
-  colorTextVisualAccentMagenta: { light: paletteTokens.colorMagenta700!, dark: paletteTokens.colorMagenta300! },
-  colorTextVisualAccentPink: { light: paletteTokens.colorPink700!, dark: paletteTokens.colorPink300! },
-  colorTextVisualAccentAmber: { light: paletteTokens.colorAmber700!, dark: paletteTokens.colorAmber400! },
 };
 
 const expandedTokens: StyleDictionary.ExpandedColorScopeDictionary = expandColorDictionary(tokens);

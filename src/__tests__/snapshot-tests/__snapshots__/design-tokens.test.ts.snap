@@ -864,20 +864,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#545b64",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -899,29 +885,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -943,13 +908,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -3202,20 +3160,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#16191f",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -3237,32 +3181,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#0073bb",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -3284,13 +3207,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -4782,20 +4698,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#545b64",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -4817,29 +4719,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -4861,13 +4742,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -7120,20 +6994,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#16191f",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -7155,32 +7015,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#0073bb",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -7202,13 +7041,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -8700,20 +8532,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#545b64",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -8735,29 +8553,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -8779,13 +8576,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -11038,20 +10828,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#16191f",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -11073,32 +10849,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#0073bb",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -11120,13 +10875,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -12618,20 +12366,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#545b64",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -12653,29 +12387,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -12697,13 +12410,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -14956,20 +14662,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#16191f",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -14991,32 +14683,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#fafafa",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -15038,13 +14709,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -16536,20 +16200,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#545b64",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -16571,29 +16221,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -16615,13 +16244,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#f6f6f9",
@@ -18874,20 +18496,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#16191f",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -18909,32 +18517,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#0073bb",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -18956,13 +18543,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -20454,20 +20034,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#879596",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#2a2e33",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#2a2e33",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -20489,29 +20055,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#2a2e33",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#2a2e33",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#2a2e33",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#2a2e33",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#2a2e33",
@@ -20533,13 +20078,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#2a2e33",
-            "light": "#2a2e33",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#2a2e33",
             "light": "#2a2e33",
@@ -22792,20 +22330,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#fafafa",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#ff9900",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#75cfff",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -22827,32 +22351,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
             "light": "#44b9d6",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#7ae500",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#ff94f1",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#ff997a",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#ff99cc",
           },
         },
         "color-text-visual-accent-purple": {
@@ -22874,13 +22377,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
           "$value": {
             "dark": "#00d6c8",
             "light": "#00d6c8",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#b2a8ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -24372,20 +23868,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "light": "#545b64",
       },
     },
-    "color-background-visual-accent-amber": {
-      "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#2a2e33",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-blue": {
-      "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#2a2e33",
-        "light": "#f6f6f9",
-      },
-    },
     "color-background-visual-accent-green": {
       "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
       "$value": {
@@ -24407,29 +23889,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "light": "#f6f6f9",
       },
     },
-    "color-background-visual-accent-lime": {
-      "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#2a2e33",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-magenta": {
-      "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#2a2e33",
-        "light": "#f6f6f9",
-      },
-    },
     "color-background-visual-accent-orange": {
       "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#2a2e33",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-pink": {
-      "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
       "$value": {
         "dark": "#2a2e33",
         "light": "#f6f6f9",
@@ -24451,13 +23912,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
     },
     "color-background-visual-accent-teal": {
       "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#2a2e33",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-violet": {
-      "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
       "$value": {
         "dark": "#2a2e33",
         "light": "#f6f6f9",
@@ -26710,20 +26164,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "light": "#16191f",
       },
     },
-    "color-text-visual-accent-amber": {
-      "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#ff9900",
-        "light": "#9e3700",
-      },
-    },
-    "color-text-visual-accent-blue": {
-      "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#75cfff",
-        "light": "#004a9e",
-      },
-    },
     "color-text-visual-accent-green": {
       "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
       "$value": {
@@ -26745,32 +26185,11 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "light": "#0073bb",
       },
     },
-    "color-text-visual-accent-lime": {
-      "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#7ae500",
-        "light": "#007000",
-      },
-    },
-    "color-text-visual-accent-magenta": {
-      "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#ff94f1",
-        "light": "#b2008f",
-      },
-    },
     "color-text-visual-accent-orange": {
       "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
       "$value": {
         "dark": "#ff997a",
         "light": "#a82700",
-      },
-    },
-    "color-text-visual-accent-pink": {
-      "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#ff99cc",
-        "light": "#bb005d",
       },
     },
     "color-text-visual-accent-purple": {
@@ -26792,13 +26211,6 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
       "$value": {
         "dark": "#00d6c8",
         "light": "#00665f",
-      },
-    },
-    "color-text-visual-accent-violet": {
-      "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#b2a8ff",
-        "light": "#6842ff",
       },
     },
     "color-text-visual-accent-yellow": {
@@ -28295,20 +27707,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#424650",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -28330,29 +27728,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -28374,13 +27751,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -30633,20 +30003,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#0f141a",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -30668,32 +30024,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#006ce0",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -30715,13 +30050,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -32213,20 +31541,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#8c8c94",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -32248,29 +31562,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#232b37",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#232b37",
@@ -32292,13 +31585,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#232b37",
@@ -34551,20 +33837,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f9f9fa",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#ff9900",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#75cfff",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -34586,32 +33858,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#42b4ff",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#7ae500",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#ff94f1",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#ff997a",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#ff99cc",
           },
         },
         "color-text-visual-accent-purple": {
@@ -34633,13 +33884,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00d6c8",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#b2a8ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -36131,20 +35375,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#424650",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -36166,29 +35396,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -36210,13 +35419,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -38469,20 +37671,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#0f141a",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -38504,32 +37692,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#006ce0",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -38551,13 +37718,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -40049,20 +39209,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#424650",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -40084,29 +39230,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -40128,13 +39253,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -42387,20 +41505,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#0f141a",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -42422,32 +41526,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#006ce0",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -42469,13 +41552,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -43967,20 +43043,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#424650",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -44002,29 +43064,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -44046,13 +43087,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -46305,20 +45339,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#0f141a",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -46340,32 +45360,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f9f9fa",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -46387,13 +45386,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -47885,20 +46877,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#424650",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -47920,29 +46898,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f6f6f9",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -47964,13 +46921,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#f6f6f9",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#f6f6f9",
@@ -50223,20 +49173,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#0f141a",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#9e3700",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#004a9e",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -50258,32 +49194,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#006ce0",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#007000",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#b2008f",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#a82700",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#bb005d",
           },
         },
         "color-text-visual-accent-purple": {
@@ -50305,13 +49220,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00665f",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#6842ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -51803,20 +50711,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#8c8c94",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -51838,29 +50732,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#232b37",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#232b37",
@@ -51882,13 +50755,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#232b37",
@@ -54141,20 +53007,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f9f9fa",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#ff9900",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#75cfff",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -54176,32 +53028,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#42b4ff",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#7ae500",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#ff94f1",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#ff997a",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#ff99cc",
           },
         },
         "color-text-visual-accent-purple": {
@@ -54223,13 +53054,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00d6c8",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#b2a8ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -55721,20 +54545,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#8c8c94",
           },
         },
-        "color-background-visual-accent-amber": {
-          "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-blue": {
-          "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
         "color-background-visual-accent-green": {
           "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -55756,29 +54566,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#232b37",
           },
         },
-        "color-background-visual-accent-lime": {
-          "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-magenta": {
-          "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
         "color-background-visual-accent-orange": {
           "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-pink": {
-          "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#232b37",
@@ -55800,13 +54589,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         },
         "color-background-visual-accent-teal": {
           "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#232b37",
-            "light": "#232b37",
-          },
-        },
-        "color-background-visual-accent-violet": {
-          "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#232b37",
             "light": "#232b37",
@@ -58059,20 +56841,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#f9f9fa",
           },
         },
-        "color-text-visual-accent-amber": {
-          "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff9900",
-            "light": "#ff9900",
-          },
-        },
-        "color-text-visual-accent-blue": {
-          "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#75cfff",
-            "light": "#75cfff",
-          },
-        },
         "color-text-visual-accent-green": {
           "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
           "$value": {
@@ -58094,32 +56862,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
             "light": "#42b4ff",
           },
         },
-        "color-text-visual-accent-lime": {
-          "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#7ae500",
-            "light": "#7ae500",
-          },
-        },
-        "color-text-visual-accent-magenta": {
-          "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff94f1",
-            "light": "#ff94f1",
-          },
-        },
         "color-text-visual-accent-orange": {
           "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
           "$value": {
             "dark": "#ff997a",
             "light": "#ff997a",
-          },
-        },
-        "color-text-visual-accent-pink": {
-          "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#ff99cc",
-            "light": "#ff99cc",
           },
         },
         "color-text-visual-accent-purple": {
@@ -58141,13 +56888,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
           "$value": {
             "dark": "#00d6c8",
             "light": "#00d6c8",
-          },
-        },
-        "color-text-visual-accent-violet": {
-          "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-          "$value": {
-            "dark": "#b2a8ff",
-            "light": "#b2a8ff",
           },
         },
         "color-text-visual-accent-yellow": {
@@ -59639,20 +58379,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "light": "#424650",
       },
     },
-    "color-background-visual-accent-amber": {
-      "$description": "The background color of the amber accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#232b37",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-blue": {
-      "$description": "The background color of the blue accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#232b37",
-        "light": "#f6f6f9",
-      },
-    },
     "color-background-visual-accent-green": {
       "$description": "The background color of the green accent in the Box \`visualAccent\` property.",
       "$value": {
@@ -59674,29 +58400,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "light": "#f6f6f9",
       },
     },
-    "color-background-visual-accent-lime": {
-      "$description": "The background color of the lime accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#232b37",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-magenta": {
-      "$description": "The background color of the magenta accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#232b37",
-        "light": "#f6f6f9",
-      },
-    },
     "color-background-visual-accent-orange": {
       "$description": "The background color of the orange accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#232b37",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-pink": {
-      "$description": "The background color of the pink accent in the Box \`visualAccent\` property.",
       "$value": {
         "dark": "#232b37",
         "light": "#f6f6f9",
@@ -59718,13 +58423,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
     },
     "color-background-visual-accent-teal": {
       "$description": "The background color of the teal accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#232b37",
-        "light": "#f6f6f9",
-      },
-    },
-    "color-background-visual-accent-violet": {
-      "$description": "The background color of the violet accent in the Box \`visualAccent\` property.",
       "$value": {
         "dark": "#232b37",
         "light": "#f6f6f9",
@@ -61977,20 +60675,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "light": "#0f141a",
       },
     },
-    "color-text-visual-accent-amber": {
-      "$description": "The content color of the amber accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#ff9900",
-        "light": "#9e3700",
-      },
-    },
-    "color-text-visual-accent-blue": {
-      "$description": "The content color of the blue accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#75cfff",
-        "light": "#004a9e",
-      },
-    },
     "color-text-visual-accent-green": {
       "$description": "The content color of the green accent in the Box \`visualAccent\` property.",
       "$value": {
@@ -62012,32 +60696,11 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "light": "#006ce0",
       },
     },
-    "color-text-visual-accent-lime": {
-      "$description": "The content color of the lime accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#7ae500",
-        "light": "#007000",
-      },
-    },
-    "color-text-visual-accent-magenta": {
-      "$description": "The content color of the magenta accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#ff94f1",
-        "light": "#b2008f",
-      },
-    },
     "color-text-visual-accent-orange": {
       "$description": "The content color of the orange accent in the Box \`visualAccent\` property.",
       "$value": {
         "dark": "#ff997a",
         "light": "#a82700",
-      },
-    },
-    "color-text-visual-accent-pink": {
-      "$description": "The content color of the pink accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#ff99cc",
-        "light": "#bb005d",
       },
     },
     "color-text-visual-accent-purple": {
@@ -62059,13 +60722,6 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
       "$value": {
         "dark": "#00d6c8",
         "light": "#00665f",
-      },
-    },
-    "color-text-visual-accent-violet": {
-      "$description": "The content color of the violet accent in the Box \`visualAccent\` property.",
-      "$value": {
-        "dark": "#b2a8ff",
-        "light": "#6842ff",
       },
     },
     "color-text-visual-accent-yellow": {
