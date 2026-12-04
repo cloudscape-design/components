@@ -139,6 +139,27 @@ const suite: TestSuite = {
         }
       },
     },
+    ...[false, true].map<TestDefinition>(expandToViewport => ({
+      description: `dropdown grown to fit long value suggestions, expandToViewport=${expandToViewport}`,
+      path: 'property-filter/long-values',
+      screenshotType: 'viewport',
+      queryParams: { expandToViewport: `${expandToViewport}` },
+      configuration: { width: 1200, height: 800 },
+      setup: async ({ page, wrapper }) => {
+        const propertyFilter = wrapper.findPropertyFilter();
+        const dropdown = propertyFilter.findDropdown({ expandToViewport }).findOpenDropdown().toSelector();
+        await page.click(propertyFilter.findNativeInput().toSelector());
+        await page.waitForVisible(dropdown);
+        const { width: initialWidth } = await page.getBoundingBox(dropdown);
+        await page.keys('Identifier = ');
+        await page.waitForAssertion(async () => {
+          const { width } = await page.getBoundingBox(dropdown);
+          if (width <= initialWidth) {
+            throw new Error(`Expected the dropdown to grow beyond ${initialWidth}px, but it is ${width}px wide`);
+          }
+        });
+      },
+    })),
   ],
 };
 
