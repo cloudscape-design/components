@@ -44,10 +44,6 @@ export interface BoxProps extends BaseComponentProps {
    *   `full` together with `aspectRatio: 'equal'` to render a circle.
    *
    * Composes with existing Box props such as `padding` and `margin`.
-   *
-   * The accent colors are theme-aware: One Theme renders each color as an alpha-blended tint,
-   * while visual refresh uses an opaque palette fill. Both keep the documented
-   * background/foreground contrast.
    */
   visualAccent?: BoxProps.VisualAccent;
   /**

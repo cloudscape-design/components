@@ -5468,11 +5468,7 @@ The object accepts the following fields:
   \`full\` for fully rounded corners. When not set, the wrapper has no border radius. Set it to
   \`full\` together with \`aspectRatio: 'equal'\` to render a circle.
 
-Composes with existing Box props such as \`padding\` and \`margin\`.
-
-The accent colors are theme-aware: One Theme renders each color as an alpha-blended tint,
-while visual refresh uses an opaque palette fill. Both keep the documented
-background/foreground contrast.",
+Composes with existing Box props such as \`padding\` and \`margin\`.",
       "inlineType": {
         "name": "BoxProps.VisualAccent",
         "properties": [
