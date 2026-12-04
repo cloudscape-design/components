@@ -406,76 +406,22 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorBorderCodeView: 'transparent',
 
   // ── Visual accent ───────────────────────────────────
-  colorBackgroundVisualAccentRed: {
-    light: paletteTokens.colorRed100!,
-    dark: 'rgba(255, 61, 61, 0.2)',
-  },
-  colorBackgroundVisualAccentYellow: {
-    light: paletteTokens.colorYellow100!,
-    dark: 'rgba(251, 211, 50, 0.2)',
-  },
-  colorBackgroundVisualAccentIndigo: {
-    light: paletteTokens.colorIndigo100!,
-    dark: 'rgba(92, 127, 255, 0.2)',
-  },
-  colorBackgroundVisualAccentGreen: {
-    light: paletteTokens.colorGreen100!,
-    dark: 'rgba(43, 181, 52, 0.2)',
-  },
-  colorBackgroundVisualAccentOrange: {
-    light: 'rgba(255, 224, 214, 0.6)',
-    dark: 'rgba(255, 75, 20, 0.2)',
-  },
-  colorBackgroundVisualAccentPurple: {
-    light: 'rgba(242, 229, 255, 0.6)',
-    dark: 'rgba(173, 92, 255, 0.2)',
-  },
-  colorBackgroundVisualAccentLime: {
-    light: '{colorLime100}',
-    dark: 'rgba(49, 184, 0, 0.2)',
-  },
-  colorBackgroundVisualAccentGrey: {
-    light: '{colorNeutral250}',
-    dark: '{colorNeutral700}',
-  },
-  colorBackgroundVisualAccentTeal: {
-    light: 'rgba(204, 255, 252, 0.7)',
-    dark: 'rgba(0, 173, 162, 0.2)',
-  },
-  colorBackgroundVisualAccentBlue: {
-    light: 'rgba(209, 241, 255, 0.6)',
-    dark: 'rgba(0, 153, 255, 0.2)',
-  },
-  colorBackgroundVisualAccentViolet: {
-    light: 'rgba(232, 229, 255, 0.6)',
-    dark: 'rgba(133, 117, 255, 0.2)',
-  },
-  colorBackgroundVisualAccentMagenta: {
-    light: 'rgba(255, 224, 251, 0.6)',
-    dark: 'rgba(255, 26, 224, 0.2)',
-  },
-  colorBackgroundVisualAccentPink: {
-    light: 'rgba(255, 224, 240, 0.7)',
-    dark: 'rgba(255, 51, 153, 0.2)',
-  },
-  colorBackgroundVisualAccentAmber: {
-    light: 'rgba(255, 232, 189, 0.7)',
-    dark: 'rgba(250, 111, 0, 0.2)',
-  },
-  colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
-  colorTextVisualAccentYellow: { light: '{colorWarning900}', dark: '{colorWarning200}' },
-  colorTextVisualAccentIndigo: { light: '{colorInfo800}', dark: '{colorInfo300}' },
-  colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess200}' },
+  colorBackgroundVisualAccentRed: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentYellow: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentIndigo: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentGreen: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentOrange: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentPurple: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentGrey: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorBackgroundVisualAccentTeal: { light: '{colorNeutral150}', dark: '{colorNeutral750}' },
+  colorTextVisualAccentRed: '{colorTextStatusError}',
+  colorTextVisualAccentYellow: '{colorTextStatusWarning}',
+  colorTextVisualAccentIndigo: '{colorTextStatusInfo}',
+  colorTextVisualAccentGrey: '{colorTextBodyDefault}',
+  colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess400}' },
   colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
   colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
-  colorTextVisualAccentLime: { light: paletteTokens.colorLime700!, dark: paletteTokens.colorLime300! },
-  colorTextVisualAccentGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
-  colorTextVisualAccentTeal: { light: paletteTokens.colorTeal600!, dark: paletteTokens.colorTeal300! },
-  colorTextVisualAccentBlue: { light: paletteTokens.colorBlue600!, dark: paletteTokens.colorBlue300! },
-  colorTextVisualAccentViolet: { light: paletteTokens.colorViolet600!, dark: paletteTokens.colorViolet300! },
-  colorTextVisualAccentMagenta: { light: paletteTokens.colorMagenta700!, dark: paletteTokens.colorMagenta400! },
-  colorTextVisualAccentPink: { light: paletteTokens.colorPink700!, dark: paletteTokens.colorPink300! },
-  colorTextVisualAccentAmber: { light: paletteTokens.colorAmber700!, dark: paletteTokens.colorAmber300! },
+  colorTextVisualAccentTeal: { light: paletteTokens.colorTeal700!, dark: paletteTokens.colorTeal400! },
 };
 
 const expandedTokens: StyleDictionary.ExpandedColorScopeDictionary = expandColorDictionary(tokens);
