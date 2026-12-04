@@ -67,3 +67,68 @@ it('hydrates server-rendered markup without a mismatch and removes the offset if
     consoleErrorSpy.mockRestore();
   }
 });
+
+describe('resize observation', () => {
+  type ObserverCallback = (entries: ResizeObserverEntry[]) => void;
+  let observers: { callback: ObserverCallback; targets: Element[] }[] = [];
+
+  class FakeResizeObserver {
+    private record: { callback: ObserverCallback; targets: Element[] };
+    constructor(callback: ObserverCallback) {
+      this.record = { callback, targets: [] };
+      observers.push(this.record);
+    }
+    observe(target: Element) {
+      this.record.targets.push(target);
+    }
+    unobserve() {}
+    disconnect() {}
+  }
+
+  const originalResizeObserver = window.ResizeObserver;
+  beforeEach(() => {
+    observers = [];
+    window.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+    jest.useFakeTimers();
+    browserScrollbarSizeMock.mockImplementation(() => ({ height: 20, width: 100 }));
+  });
+  afterEach(() => {
+    window.ResizeObserver = originalResizeObserver;
+    jest.useRealTimers();
+  });
+
+  function setInlineSize(element: HTMLElement, width: number) {
+    element.getBoundingClientRect = () =>
+      ({ width, height: 100, top: 0, left: 0, right: width, bottom: 100 }) as DOMRect;
+  }
+
+  function renderScrollbar() {
+    const table = document.createElement('table');
+    const wrapper = document.createElement('div');
+    setInlineSize(table, 400);
+    setInlineSize(wrapper, 500);
+    const result = render(<StickyScrollbar tableRef={{ current: table }} wrapperRef={{ current: wrapper }} />);
+    const scrollbar = result.container.querySelector(`.${styles['sticky-scrollbar']}`)!;
+    return { table, wrapper, scrollbar };
+  }
+
+  it('shows the scrollbar in the next frame after the table grows wider than the wrapper', () => {
+    const { table, scrollbar } = renderScrollbar();
+    expect(scrollbar).not.toHaveClass(styles['sticky-scrollbar-visible']);
+
+    setInlineSize(table, 1000);
+    observers.forEach(({ callback }) => callback([]));
+    // Changing the layout while the browser delivers resize notifications would leave some of them undelivered.
+    expect(scrollbar).not.toHaveClass(styles['sticky-scrollbar-visible']);
+
+    jest.runAllTimers();
+    expect(scrollbar).toHaveClass(styles['sticky-scrollbar-visible']);
+  });
+
+  it('observes the table and the wrapper once, even after its layout state changes', () => {
+    const { table, wrapper } = renderScrollbar();
+
+    // The client-side scrollbar measurement re-renders the component after mount.
+    expect(observers.flatMap(observer => observer.targets)).toEqual([wrapper, table]);
+  });
+});

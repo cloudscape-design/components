@@ -131,10 +131,7 @@ const InternalSelect = React.forwardRef(
     const rootRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
-    useResizeObserver(
-      () => triggerRef.current,
-      entry => setTriggerWidth(entry.borderBoxWidth)
-    );
+    useResizeObserver(triggerRef, entry => setTriggerWidth(entry.borderBoxWidth));
 
     const selfControlId = useUniqueId('trigger');
     const controlId = formFieldContext.controlId ?? selfControlId;
