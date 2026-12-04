@@ -49,10 +49,7 @@ export function useStickyFooter({
     STICKY_STATE_CHECK_THROTTLE_DELAY
   );
 
-  useResizeObserver(
-    () => (isPositioned ? drawerRef?.current : rootRef?.current?.parentElement) ?? null,
-    checkStickyState
-  );
+  useResizeObserver(() => (isPositioned ? drawerRef?.current : rootRef?.current?.parentElement) ?? null, checkStickyState);
 
   return { isSticky };
 }

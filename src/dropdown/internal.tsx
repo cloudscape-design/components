@@ -400,7 +400,7 @@ const InternalDropdown = ({
     }
   };
 
-  useResizeObserver(() => dropdownRef.current, fixStretching);
+  useResizeObserver(dropdownRef, fixStretching);
 
   const previousLayout = useRef({ open: false, interior, matchTriggerWidth, isMobile, expandToViewport });
   useLayoutEffect(() => {
