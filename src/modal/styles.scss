@@ -142,8 +142,8 @@ $modal-z-index: 5000;
 }
 
 .header {
-  padding-block-start: awsui.$space-container-header-top;
-  padding-block-end: awsui.$space-container-header-bottom;
+  padding-block-start: awsui.$space-container-header-vertical;
+  padding-block-end: awsui.$space-container-header-to-content;
   padding-inline: awsui.$space-modal-horizontal;
   background-color: awsui.$color-background-container-header;
   border-block-end: 1px solid awsui.$color-border-container-divider;
