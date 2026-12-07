@@ -14672,15 +14672,15 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "color-text-visual-accent-grey": {
           "$description": "The content color of the grey accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#fafafa",
-            "light": "#fafafa",
+            "dark": "#d5dbdb",
+            "light": "#16191f",
           },
         },
         "color-text-visual-accent-indigo": {
           "$description": "The content color of the indigo accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#fafafa",
-            "light": "#fafafa",
+            "dark": "#44b9d6",
+            "light": "#0073bb",
           },
         },
         "color-text-visual-accent-orange": {
@@ -14700,8 +14700,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "color-text-visual-accent-red": {
           "$description": "The content color of the red accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#fafafa",
-            "light": "#fafafa",
+            "dark": "#ff5d64",
+            "light": "#d13212",
           },
         },
         "color-text-visual-accent-teal": {
@@ -18506,7 +18506,7 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "color-text-visual-accent-grey": {
           "$description": "The content color of the grey accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#16191f",
+            "dark": "#d5dbdb",
             "light": "#16191f",
           },
         },
@@ -18548,8 +18548,8 @@ exports[`Design tokens artifacts Design tokens JSON for classic matches the snap
         "color-text-visual-accent-yellow": {
           "$description": "The content color of the yellow accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#16191f",
-            "light": "#16191f",
+            "dark": "#fbd332",
+            "light": "#906806",
           },
         },
         "color-tree-view-connector-line": {
@@ -45349,15 +45349,15 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "color-text-visual-accent-grey": {
           "$description": "The content color of the grey accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#f9f9fa",
-            "light": "#f9f9fa",
+            "dark": "#c6c6cd",
+            "light": "#0f141a",
           },
         },
         "color-text-visual-accent-indigo": {
           "$description": "The content color of the indigo accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#f9f9fa",
-            "light": "#f9f9fa",
+            "dark": "#42b4ff",
+            "light": "#006ce0",
           },
         },
         "color-text-visual-accent-orange": {
@@ -45377,8 +45377,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "color-text-visual-accent-red": {
           "$description": "The content color of the red accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#f9f9fa",
-            "light": "#f9f9fa",
+            "dark": "#ff7a7a",
+            "light": "#db0000",
           },
         },
         "color-text-visual-accent-teal": {
@@ -49183,7 +49183,7 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "color-text-visual-accent-grey": {
           "$description": "The content color of the grey accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#0f141a",
+            "dark": "#c6c6cd",
             "light": "#0f141a",
           },
         },
@@ -49225,8 +49225,8 @@ exports[`Design tokens artifacts Design tokens JSON for visual-refresh matches t
         "color-text-visual-accent-yellow": {
           "$description": "The content color of the yellow accent in the Box \`visualAccent\` property.",
           "$value": {
-            "dark": "#0f141a",
-            "light": "#0f141a",
+            "dark": "#fbd332",
+            "light": "#855900",
           },
         },
         "color-tree-view-connector-line": {
