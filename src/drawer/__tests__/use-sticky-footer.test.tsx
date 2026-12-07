@@ -14,6 +14,20 @@ jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
   useResizeObserver: jest.fn(),
 }));
 
+// Calls the observer callbacks with the current height of the element each hook observes.
+function mockResizeObserver() {
+  const observers: (() => void)[] = [];
+  jest.mocked(useResizeObserver).mockImplementation((target, cb) => {
+    observers.push(() => {
+      const element = typeof target === 'function' ? target() : target.current;
+      if (element) {
+        cb({ target: element, borderBoxHeight: element.getBoundingClientRect().height } as ContainerQueryEntry);
+      }
+    });
+  });
+  return () => act(() => observers.forEach(observe => observe()));
+}
+
 function createElementWithHeight(tag: string, height = 0) {
   const element = document.createElement(tag);
   jest.spyOn(element, 'getBoundingClientRect').mockImplementation(() => ({ height }) as DOMRect);
@@ -49,10 +63,7 @@ describe('useStickyFooter', () => {
   });
 
   test('returns isSticky false when there is not enough scrollable space', () => {
-    const callbacks: ((entry: ContainerQueryEntry) => void)[] = [];
-    jest.mocked(useResizeObserver).mockImplementation((_target, cb) => {
-      callbacks.push(cb);
-    });
+    const observe = mockResizeObserver();
 
     footerElement = createElementWithHeight('div', 300);
 
@@ -61,9 +72,7 @@ describe('useStickyFooter', () => {
 
     const { result } = renderHook(() => useStickyFooter({ rootRef: drawerRef, drawerRef, footerRef }));
 
-    act(() => {
-      callbacks.forEach(cb => cb({} as ContainerQueryEntry));
-    });
+    observe();
 
     // Drawer: 400px, Footer: 300px → Scrollable: 100px (< 148px)
     expect(result.current.isSticky).toBe(false);
@@ -101,10 +110,7 @@ describe('useStickyFooter', () => {
   });
 
   test('updates sticky state when parent element resizes', () => {
-    const callbacks: ((entry: ContainerQueryEntry) => void)[] = [];
-    jest.mocked(useResizeObserver).mockImplementation((_target, cb) => {
-      callbacks.push(cb);
-    });
+    const observe = mockResizeObserver();
 
     const drawerRef = { current: drawerElement };
     const footerRef = { current: footerElement };
@@ -114,9 +120,7 @@ describe('useStickyFooter', () => {
 
     jest.spyOn(parentElement, 'getBoundingClientRect').mockImplementation(() => ({ height: 200 }) as DOMRect);
 
-    act(() => {
-      callbacks.forEach(cb => cb({} as ContainerQueryEntry));
-    });
+    observe();
 
     expect(result.current.isSticky).toBe(false);
   });
@@ -137,10 +141,7 @@ describe('useStickyFooter', () => {
   });
 
   test('handles one pixel below threshold', () => {
-    const callbacks: ((entry: ContainerQueryEntry) => void)[] = [];
-    jest.mocked(useResizeObserver).mockImplementation((_target, cb) => {
-      callbacks.push(cb);
-    });
+    const observe = mockResizeObserver();
 
     const footerHeight = 400 - MINIMUM_SCROLLABLE_SPACE + 1;
     footerElement = createElementWithHeight('div', footerHeight);
@@ -150,9 +151,7 @@ describe('useStickyFooter', () => {
 
     const { result } = renderHook(() => useStickyFooter({ rootRef: drawerRef, drawerRef, footerRef }));
 
-    act(() => {
-      callbacks.forEach(cb => cb({} as ContainerQueryEntry));
-    });
+    observe();
 
     // Drawer: 400px, Footer: 253px → Scrollable: 147px (< 148px)
     expect(result.current.isSticky).toBe(false);
@@ -210,10 +209,7 @@ describe('useStickyFooter', () => {
   });
 
   test('measures the drawer instead of its parent when the drawer is positioned', () => {
-    const callbacks: ((entry: ContainerQueryEntry) => void)[] = [];
-    jest.mocked(useResizeObserver).mockImplementation((_target, cb) => {
-      callbacks.push(cb);
-    });
+    const observe = mockResizeObserver();
 
     // A fixed drawer is rendered into a portal container that has no height of its own.
     const portalContainer = createElementWithHeight('div', 0);
@@ -229,9 +225,7 @@ describe('useStickyFooter', () => {
     );
     const { result: inFlow } = renderHook(() => useStickyFooter({ rootRef, drawerRef, footerRef }));
 
-    act(() => {
-      callbacks.forEach(cb => cb({} as ContainerQueryEntry));
-    });
+    observe();
 
     // Drawer: 400px, Footer: 100px → Scrollable: 300px, regardless of the parent's height
     expect(positioned.current.isSticky).toBe(true);

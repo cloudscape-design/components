@@ -62,11 +62,6 @@
 
   @include focus-visible.when-visible {
     @include styles.focus-highlight($gutter: -2px, $z-index: 811); // z-index is one above sticky footer's z-index
-
-    // The ring covers the whole drawer, so it must not take clicks meant for the controls under it.
-    &::before {
-      pointer-events: none;
-    }
   }
 
   // A positioned drawer is its own scroll container, like app layout's drawer container is for static
@@ -87,10 +82,6 @@
 
       > .positioned-body {
         @include styles.focus-highlight($gutter: -2px, $z-index: 811); // z-index is one above sticky footer's z-index
-
-        &::before {
-          pointer-events: none;
-        }
       }
     }
   }

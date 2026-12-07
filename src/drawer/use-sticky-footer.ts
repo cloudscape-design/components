@@ -3,6 +3,7 @@
 
 import { RefObject, useCallback, useState } from 'react';
 
+import { ContainerQueryEntry } from '@cloudscape-design/component-toolkit';
 import { useResizeObserver } from '@cloudscape-design/component-toolkit/internal';
 
 import { throttle } from '../internal/utils/throttle';
@@ -27,23 +28,24 @@ export function useStickyFooter({
   const [isSticky, setIsSticky] = useState(true);
 
   const checkStickyState = throttle(
-    useCallback(() => {
-      if (!drawerRef?.current || !footerRef?.current) {
-        return;
-      }
+    useCallback(
+      (entry: ContainerQueryEntry) => {
+        if (!drawerRef?.current || !footerRef?.current) {
+          return;
+        }
 
-      const drawerHeight = drawerRef.current.getBoundingClientRect().height;
-      const parentHeight = rootRef?.current?.parentElement?.getBoundingClientRect().height;
-      // A positioned drawer is its own scroll container; a static drawer can also be cut off by its parent.
-      const effectiveHeight = isPositioned ? drawerHeight : Math.min(parentHeight ?? drawerHeight, drawerHeight);
+        // The observed element is the drawer itself when it is positioned, otherwise its parent, which can cut it off.
+        const effectiveHeight = Math.min(entry.borderBoxHeight, drawerRef.current.getBoundingClientRect().height);
 
-      const footerHeight = footerRef.current.getBoundingClientRect().height;
+        const footerHeight = footerRef.current.getBoundingClientRect().height;
 
-      const scrollableHeight = effectiveHeight - footerHeight;
-      const hasEnoughSpace = scrollableHeight >= MINIMUM_SCROLLABLE_SPACE;
+        const scrollableHeight = effectiveHeight - footerHeight;
+        const hasEnoughSpace = scrollableHeight >= MINIMUM_SCROLLABLE_SPACE;
 
-      setIsSticky(hasEnoughSpace);
-    }, [rootRef, footerRef, drawerRef, isPositioned]),
+        setIsSticky(hasEnoughSpace);
+      },
+      [footerRef, drawerRef]
+    ),
     STICKY_STATE_CHECK_THROTTLE_DELAY
   );
 
