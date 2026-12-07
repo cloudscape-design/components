@@ -107,6 +107,10 @@ module.exports = ({
           include: path.resolve(__dirname),
         },
         {
+          test: /\.woff2?$/i,
+          type: 'asset/resource',
+        },
+        {
           type: 'asset/source',
           include: path.resolve(__dirname, 'code-editor', 'samples'),
         },
