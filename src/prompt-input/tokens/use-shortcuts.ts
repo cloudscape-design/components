@@ -72,7 +72,10 @@ export function useShortcutsEffects(config: EffectsConfig) {
     const hasTriggers = tokens?.some(isTriggerToken);
 
     if (!hasTriggers || !editableElementRef.current) {
-      state.setCaretInTrigger(null);
+      // Avoid repeated no-op updates because this effect runs after every render.
+      if (state.caretInTrigger !== null) {
+        state.setCaretInTrigger(null);
+      }
       return;
     }
 
