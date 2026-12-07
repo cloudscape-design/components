@@ -5,7 +5,7 @@ import clsx from 'clsx';
 
 import { useContainerQuery } from '@cloudscape-design/component-toolkit';
 
-import { flattenChildren } from '../../internal/utils/flatten-children';
+import { flattenChildren, getFlattenedChildKey } from '../../internal/utils/flatten-children';
 import { InternalColumnLayoutProps } from '../internal-interfaces';
 
 import styles from './styles.css.js';
@@ -31,17 +31,24 @@ export function calculcateCssColumnCount(
   );
 }
 
+/**
+ * Column width assumed when `minColumnWidth` is not set. Without a value to divide the container
+ * width by, the count could not be reduced at all, so the layout would keep every requested column
+ * at any width. Matches the default KeyValuePairs passes to this renderer.
+ */
+export const DEFAULT_MIN_COLUMN_WIDTH = 150;
+
 interface FlexibleColumnLayoutProps
   extends Pick<
     InternalColumnLayoutProps,
-    'minColumnWidth' | 'columns' | 'variant' | 'borders' | 'disableGutters' | '__tagOverride'
+    'minColumnWidth' | 'columns' | 'variant' | 'disableGutters' | '__tagOverride'
   > {
   children: React.ReactNode;
 }
 
 export default function FlexibleColumnLayout({
   columns = 1,
-  minColumnWidth = 0,
+  minColumnWidth = DEFAULT_MIN_COLUMN_WIDTH,
   disableGutters,
   variant,
   children,
@@ -67,12 +74,9 @@ export default function FlexibleColumnLayout({
       style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
     >
       {flattenedChildren.map((child, i) => {
-        // If this react child is a primitive value, the key will be undefined
-        const key = child && typeof child === 'object' ? (child as Record<'key', unknown>).key : undefined;
-
         return (
           <div
-            key={key ? String(key) : undefined}
+            key={getFlattenedChildKey(child, i)}
             className={clsx(styles.item, {
               [styles['first-column']]: i % columnCount === 0,
             })}
