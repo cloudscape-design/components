@@ -1,7 +1,7 @@
 name: Dependabot lockfile cleanup
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
 
@@ -11,4 +11,3 @@ permissions:
 jobs:
   cleanup:
     uses: cloudscape-design/actions/.github/workflows/dependabot-lockfile-cleanup.yml@main
-    secrets: inherit
