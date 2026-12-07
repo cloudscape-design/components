@@ -33,7 +33,7 @@ import WithNativeAttributes from '../internal/utils/with-native-attributes';
 import InternalLiveRegion from '../live-region/internal';
 import Tooltip from '../tooltip/internal.js';
 import { GeneratedAnalyticsMetadataButtonFragment } from './analytics-metadata/interfaces';
-import { ButtonIconProps, LeftIcon, RightIcon } from './icon-helper';
+import { ButtonIconProps, hasCustomIcon, LeftIcon, RightIcon } from './icon-helper';
 import { ButtonProps } from './interfaces';
 import { getButtonStyles } from './style';
 
@@ -72,6 +72,7 @@ export const InternalButton = React.forwardRef(
       onClick,
       onFollow,
       iconAlign = 'left',
+      customIcon,
       iconUrl,
       iconSvg,
       iconAlt,
@@ -140,7 +141,7 @@ export const InternalButton = React.forwardRef(
         'inline-icon-pointer-target',
       ].indexOf(variant) === -1;
 
-    if ((iconName || iconUrl || iconSvg) && iconAlign === 'right' && external) {
+    if ((iconName || iconUrl || iconSvg || hasCustomIcon(customIcon)) && iconAlign === 'right' && external) {
       warnOnce('Button', 'A right-aligned icon should not be combined with an external icon.');
     }
 
@@ -259,6 +260,7 @@ export const InternalButton = React.forwardRef(
       iconAlign,
       iconUrl,
       iconSvg,
+      customIcon,
       iconAlt,
       variant,
       badge,
