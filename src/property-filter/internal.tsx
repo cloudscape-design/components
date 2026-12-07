@@ -419,7 +419,8 @@ const PropertyFilterInternal = React.forwardRef(
                           onChange={setCustomFormValue}
                           asyncProps={asyncProps}
                           filteringOptions={internalOptions}
-                          onLoadItems={inputLoadItemsHandlers.onLoadItems}
+                          onLoadItems={onLoadItems ? inputLoadItemsHandlers.onLoadItems : undefined}
+                          virtualScroll={virtualScroll}
                         />
                       ),
                       footer: (
@@ -498,6 +499,7 @@ const PropertyFilterInternal = React.forwardRef(
                     disabled={disabled}
                     expandToViewport={expandToViewport}
                     enableTokenGroups={enableTokenGroups}
+                    virtualScroll={virtualScroll}
                   />
                 )}
                 i18nStrings={{
