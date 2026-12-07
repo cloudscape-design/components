@@ -95,6 +95,9 @@ interface TabHeaderBarProps {
   styleClassNames?: TabsProps.StyleClassNames;
 }
 
+const INDICATOR_TOKENS = ['color', 'width', 'border-radius'].map(name => `--awsui-style-active-indicator-${name}`);
+type IndicatorStyle = React.CSSProperties & Record<string, string | number | undefined>;
+
 export function TabHeaderBar({
   onChange,
   activeTabId,
@@ -117,7 +120,7 @@ export function TabHeaderBar({
   const isVisualRefresh = useVisualRefresh();
   const isOneTheme = useOneTheme();
 
-  const [indicatorStyle, setIndicatorStyle] = useState<React.CSSProperties>({ opacity: 0 });
+  const [indicatorStyle, setIndicatorStyle] = useState<IndicatorStyle>({ opacity: 0 });
   const previousIndicatorTabId = usePrevious(activeTabId);
   const activeHeaderContainerRef = useRef<HTMLElement | null>(null);
 
@@ -230,13 +233,25 @@ export function TabHeaderBar({
     const inlineSize = `${headerContainer.offsetWidth - 2 * borderWidth - 1}px`;
     const animate = previousIndicatorTabId !== undefined && previousIndicatorTabId !== activeTabId;
 
+    const computed = getComputedStyle(headerContainer);
+    const tokens: IndicatorStyle = {};
+    for (const token of INDICATOR_TOKENS) {
+      const value = computed.getPropertyValue(token).trim();
+      if (value) {
+        tokens[token] = value;
+      }
+    }
+
     setIndicatorStyle(prev => {
       const sameGeometry =
-        prev.insetInlineStart === insetInlineStart && prev.inlineSize === inlineSize && prev.opacity === 1;
+        prev.insetInlineStart === insetInlineStart &&
+        prev.inlineSize === inlineSize &&
+        prev.opacity === 1 &&
+        INDICATOR_TOKENS.every(token => prev[token] === tokens[token]);
       if (sameGeometry) {
         return prev;
       }
-      return { insetInlineStart, inlineSize, opacity: 1, transition: animate ? undefined : 'none' };
+      return { insetInlineStart, inlineSize, opacity: 1, transition: animate ? undefined : 'none', ...tokens };
     });
   };
 

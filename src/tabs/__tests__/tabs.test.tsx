@@ -1522,6 +1522,24 @@ describe('active-tab indicator', () => {
     expect(wrapper.find(indicatorSelector)!.getElement()).toHaveAttribute('aria-hidden', 'true');
   });
 
+  test('copies Style API v2 indicator tokens from the active header', () => {
+    const sheet = document.createElement('style');
+    sheet.textContent =
+      '.custom-tab { --awsui-style-active-indicator-color: red; --awsui-style-active-indicator-width: 3px; }';
+    document.head.appendChild(sheet);
+    try {
+      const { wrapper } = renderTabs(
+        <Tabs tabs={defaultTabs} activeTabId="first" onChange={() => {}} styleClassNames={{ tab: 'custom-tab' }} />
+      );
+      const indicator = wrapper.find(indicatorSelector)!.getElement();
+      expect(indicator.style.getPropertyValue('--awsui-style-active-indicator-color')).toBe('red');
+      expect(indicator.style.getPropertyValue('--awsui-style-active-indicator-width')).toBe('3px');
+      expect(indicator.style.getPropertyValue('--awsui-style-active-indicator-border-radius')).toBe('');
+    } finally {
+      sheet.remove();
+    }
+  });
+
   test('toggles indicator visibility when switching between disabled and enabled tabs', () => {
     const { wrapper, rerender } = renderTabs(<Tabs tabs={defaultTabs} activeTabId="third" onChange={() => {}} />);
     expect(wrapper.findAll(indicatorSelector)).toHaveLength(0);
