@@ -174,19 +174,6 @@
       "prepare-package-lock"
     ]
   },
-  "size-limit": [
-    {
-      "path": "lib/components/internal/plugins/index.js",
-      "brotli": false,
-      "limit": "15 kB"
-    },
-    {
-      "path": "lib/components/internal/widget-exports.js",
-      "brotli": false,
-      "limit": "1475 kB",
-      "ignore": "react-dom"
-    }
-  ],
   "browserslist": [
     "last 3 Chrome major versions",
     "last 3 Firefox major versions",
