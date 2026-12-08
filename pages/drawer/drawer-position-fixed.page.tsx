@@ -1,10 +1,10 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { capitalize, range } from 'lodash';
 
-import { Box, Button, Checkbox, Select, SpaceBetween } from '~components';
+import { Box, Button, ButtonProps, Checkbox, Select, SpaceBetween } from '~components';
 import Drawer, { DrawerProps } from '~components/drawer';
 import { colorBackgroundCellShaded as contentBackgroundColor } from '~design-tokens';
 
@@ -29,7 +29,11 @@ export default function () {
     setUrlParams,
   } = useContext(AppContext as PageContext);
   const [open, setOpen] = useState(true);
+  const openButtonRef = useRef<ButtonProps.Ref>(null);
+  const drawerRef = useRef<DrawerProps.Ref>(null);
   const offset = offsets ? { start: 50, end: 50, top: 50, bottom: 50 } : {};
+  const size = placement === 'top' || placement === 'bottom' ? 400 : 300;
+  const formatOffset = (offset?: DrawerProps.Offset) => JSON.stringify(offset, null, 2).replace(/"/g, '');
   return (
     <SimplePage
       title="Drawer position: fixed"
@@ -37,7 +41,15 @@ export default function () {
       i18n={{}}
       screenshotArea={{}}
     >
-      <Button onClick={() => setOpen(true)}>Open drawer</Button>
+      <Button
+        ref={openButtonRef}
+        onClick={() => {
+          setOpen(true);
+          drawerRef.current?.focus();
+        }}
+      >
+        Open drawer
+      </Button>
 
       <div>
         {range(0, 50).map(i => (
@@ -45,61 +57,52 @@ export default function () {
         ))}
       </div>
 
-      <FixedDrawer
-        open={open}
-        onClose={() => setOpen(false)}
+      <Drawer
+        ref={drawerRef}
+        position="fixed"
         placement={placement}
         offset={offset}
+        disableContentPaddings={true}
+        open={open}
+        closeAction={{ ariaLabel: 'Close drawer' }}
+        onClose={() => {
+          setOpen(false);
+          openButtonRef.current?.focus();
+        }}
         backdrop={backdrop}
-        tallContent={tallContent}
+        size={size}
         header="Header"
         footer={footer ? <Button>Footer action</Button> : undefined}
       >
-        <Checkbox checked={offsets} onChange={({ detail }) => setUrlParams({ offsets: detail.checked })}>
-          Use offsets
-        </Checkbox>
-        <Checkbox checked={backdrop} onChange={({ detail }) => setUrlParams({ backdrop: detail.checked })}>
-          Show backdrop
-        </Checkbox>
-        <Checkbox checked={tallContent} onChange={({ detail }) => setUrlParams({ tallContent: detail.checked })}>
-          Tall content
-        </Checkbox>
-        <Checkbox checked={footer} onChange={({ detail }) => setUrlParams({ footer: detail.checked })}>
-          Show footer
-        </Checkbox>
-        <Select
-          inlineLabelText="Placement"
-          options={placementOptions}
-          selectedOption={placementOptions.find(o => o.value === placement) ?? null}
-          onChange={({ detail }) => setUrlParams({ placement: detail.selectedOption.value as DrawerProps.Placement })}
-        />
-      </FixedDrawer>
+        <div style={{ padding: 16, background: contentBackgroundColor }}>
+          <SpaceBetween size="xs">
+            <Box>
+              {capitalize(placement)} drawer with size={size}px and {`offset=${formatOffset(offset)}`}
+            </Box>
+            <Checkbox checked={offsets} onChange={({ detail }) => setUrlParams({ offsets: detail.checked })}>
+              Use offsets
+            </Checkbox>
+            <Checkbox checked={backdrop} onChange={({ detail }) => setUrlParams({ backdrop: detail.checked })}>
+              Show backdrop
+            </Checkbox>
+            <Checkbox checked={tallContent} onChange={({ detail }) => setUrlParams({ tallContent: detail.checked })}>
+              Tall content
+            </Checkbox>
+            <Checkbox checked={footer} onChange={({ detail }) => setUrlParams({ footer: detail.checked })}>
+              Show footer
+            </Checkbox>
+            <Select
+              inlineLabelText="Placement"
+              options={placementOptions}
+              selectedOption={placementOptions.find(o => o.value === placement) ?? null}
+              onChange={({ detail }) =>
+                setUrlParams({ placement: detail.selectedOption.value as DrawerProps.Placement })
+              }
+            />
+            {tallContent && range(0, 60).map(i => <Box key={i}>Content line {i + 1}</Box>)}
+          </SpaceBetween>
+        </div>
+      </Drawer>
     </SimplePage>
-  );
-}
-
-function FixedDrawer({ placement, offset, tallContent, children, ...rest }: DrawerProps & { tallContent: boolean }) {
-  const formatOffset = (offset?: DrawerProps.Offset) => JSON.stringify(offset, null, 2).replace(/"/g, '');
-  return (
-    <Drawer position="fixed" placement={placement} offset={offset} disableContentPaddings={true} {...rest}>
-      <div
-        style={{
-          boxSizing: 'border-box',
-          padding: 16,
-          width: 300,
-          height: placement === 'top' || placement === 'bottom' ? 300 : undefined,
-          background: contentBackgroundColor,
-        }}
-      >
-        <SpaceBetween size="xs">
-          <Box>
-            {capitalize(placement)} drawer with {tallContent ? 'tall' : '300px/300px'} content and{' '}
-            {`offset=${formatOffset(offset)}`}
-          </Box>
-          {children}
-          {tallContent && range(0, 60).map(i => <Box key={i}>Content line {i + 1}</Box>)}
-        </SpaceBetween>
-      </div>
-    </Drawer>
   );
 }

@@ -175,3 +175,42 @@ describe('position=sticky', () => {
     expect(warnOnce).toHaveBeenCalledWith('Drawer', expect.stringContaining('placement="end"'));
   });
 });
+
+describe('size', () => {
+  test.each([
+    ['absolute', 'top'],
+    ['absolute', 'bottom'],
+    ['fixed', 'top'],
+    ['fixed', 'bottom'],
+  ] as const)('position=%s placement=%s: sets the block size', (position, placement) => {
+    const el = getDrawerElement(<Drawer position={position} placement={placement} size={300} />);
+    expect(el.style.blockSize).toBe('300px');
+    expect(el.style.inlineSize).toBe('');
+  });
+
+  test.each([
+    ['absolute', 'start'],
+    ['absolute', 'end'],
+    ['fixed', 'start'],
+    ['fixed', 'end'],
+    ['absolute', undefined],
+  ] as const)('position=%s placement=%s: sets the inline size', (position, placement) => {
+    const el = getDrawerElement(<Drawer position={position} placement={placement} size={300} />);
+    expect(el.style.inlineSize).toBe('300px');
+    expect(el.style.blockSize).toBe('');
+  });
+
+  test('keeps the block size cap of top and bottom drawers', () => {
+    const el = getDrawerElement(<Drawer position="absolute" placement="top" offset={{ top: 10 }} size={300} />);
+    expect(el).toHaveStyle({ maxBlockSize: 'calc(100% - 10px)' });
+  });
+
+  test.each([
+    ['static', 'end'],
+    ['sticky', 'top'],
+  ] as const)('position=%s: ignores size', (position, placement) => {
+    const el = getDrawerElement(<Drawer position={position} placement={placement} size={300} />);
+    expect(el.style.blockSize).toBe('');
+    expect(el.style.inlineSize).not.toBe('300px');
+  });
+});

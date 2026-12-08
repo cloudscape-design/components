@@ -34,7 +34,7 @@
     "@cloudscape-design/component-toolkit": "^1.0.0-beta",
     "@cloudscape-design/test-utils-core": "^1.0.0",
     "@cloudscape-design/theming-runtime": "^1.0.0",
-    "@dnd-kit/core": "^6.2.0",
+    "@dnd-kit/core": "^6.0.8",
     "@dnd-kit/sortable": "^7.0.2",
     "@dnd-kit/utilities": "^3.2.1",
     "ace-builds": "^1.34.0",
@@ -174,19 +174,6 @@
       "prepare-package-lock"
     ]
   },
-  "size-limit": [
-    {
-      "path": "lib/components/internal/plugins/index.js",
-      "brotli": false,
-      "limit": "15 kB"
-    },
-    {
-      "path": "lib/components/internal/widget-exports.js",
-      "brotli": false,
-      "limit": "1475 kB",
-      "ignore": "react-dom"
-    }
-  ],
   "browserslist": [
     "last 3 Chrome major versions",
     "last 3 Firefox major versions",
