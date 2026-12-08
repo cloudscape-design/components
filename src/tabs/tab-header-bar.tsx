@@ -260,7 +260,7 @@ export function TabHeaderBar({
       updateIndicator();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOneTheme, activeTabId, activeTabVisible, tabs, widthChange]);
+  }, [isOneTheme, activeTabId, activeTabVisible, tabs, widthChange, styleClassNames]);
 
   const getActiveHeaderContainer = useCallback(
     () => (activeTabId !== undefined ? activeHeaderContainerRef.current : null),
