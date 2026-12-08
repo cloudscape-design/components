@@ -157,7 +157,15 @@ export default tsEslint.config(
     },
   },
   {
-    files: ['.github/**', 'build-tools/**', 'scripts/**', 'pages/webpack.*', 'jest.*.js', 'gulpfile.js'],
+    files: [
+      '.github/**',
+      'build-tools/**',
+      'scripts/**',
+      'pages/webpack.*',
+      'jest.*.js',
+      'gulpfile.js',
+      '.size-limit.cjs',
+    ],
     languageOptions: {
       globals: {
         ...globals.node,
