@@ -186,6 +186,7 @@ const ExpandableCategoryElement = ({
         open={expanded}
         interior={true}
         contentKey={contentKey}
+        preserveSideOnContentKeyChange={true}
         hideBlockBorder={!hasGroupItems}
         expandToViewport={expandToViewport}
         trigger={trigger}

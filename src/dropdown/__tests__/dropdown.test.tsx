@@ -480,6 +480,57 @@ describe('Dropdown Component', () => {
     });
   });
 
+  describe('preserveSideOnContentKeyChange', () => {
+    const KEEP_DROP_BLOCK_START_ARG = 12;
+    const upwards = [
+      {
+        blockSize: '100px',
+        inlineSize: '100px',
+        insetInlineStart: 'auto',
+        dropBlockStart: true,
+        dropInlineStart: false,
+      },
+      {
+        blockSize: 10,
+        inlineSize: 10,
+        insetBlockStart: 500,
+        insetBlockEnd: 510,
+        insetInlineStart: 0,
+        insetInlineEnd: 10,
+      },
+    ];
+    const lastKeepArg = () => {
+      const calls = (calculatePosition as jest.Mock).mock.calls;
+      return calls[calls.length - 1][KEEP_DROP_BLOCK_START_ARG];
+    };
+    const renderOpened = (props: { expandToViewport: boolean; preserve: boolean }) => {
+      (calculatePosition as jest.Mock).mockClear();
+      (calculatePosition as jest.Mock).mockImplementationOnce(() => upwards);
+      const element = (key: string) => (
+        <Dropdown
+          trigger={<button />}
+          open={true}
+          contentKey={key}
+          expandToViewport={props.expandToViewport}
+          preserveSideOnContentKeyChange={props.preserve}
+        />
+      );
+      const { rerender } = render(element('a'));
+      expect(lastKeepArg()).toBeUndefined();
+      rerender(element('b'));
+    };
+
+    test.each([false, true])('keeps the side after a content key change when opted in, expandToViewport=%s', etv => {
+      renderOpened({ expandToViewport: etv, preserve: true });
+      expect(lastKeepArg()).toBe(true);
+    });
+
+    test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
+      renderOpened({ expandToViewport: etv, preserve: false });
+      expect(lastKeepArg()).toBeUndefined();
+    });
+  });
+
   describe('width CSS variables', () => {
     test('applies numeric minWidth value as pixels', () => {
       const [wrapper] = renderDropdown(<Dropdown trigger={<button />} open={true} minWidth={300} />);
