@@ -109,9 +109,14 @@ $icon-offset: awsui.$space-xxxs;
     }
   }
 
+  // The border is drawn by the parent. This comes after the disabled state, which draws a border of its own.
+  &.in-parent-border {
+    border-block-width: 0;
+    border-inline-width: 0;
+  }
   // read-only in-filtering-token (i.e. for property filter readOnlyOperations)
   // should retain standard borders, only the icon changes
-  &.readonly:not(&.disabled):not(&.in-filtering-token) {
+  &.readonly:not(&.disabled):not(&.in-filtering-token):not(&.in-parent-border) {
     @include styles.form-readonly-element;
   }
 
@@ -127,7 +132,7 @@ $icon-offset: awsui.$space-xxxs;
     text-decoration: none;
   }
 
-  &:not(.in-filtering-token):not(.compact):not(.grouped-with-error):not(.grouped-with-warning) {
+  &:not(.in-filtering-token):not(.compact):not(.in-parent-border):not(.grouped-with-error):not(.grouped-with-warning) {
     @include focus-visible.when-visible {
       @include styles.form-focus-element();
     }

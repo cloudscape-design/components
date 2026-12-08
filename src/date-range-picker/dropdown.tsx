@@ -18,6 +18,7 @@ import Calendar from './calendar';
 import { DateRangePickerProps } from './interfaces';
 import ModeSwitcher from './mode-switcher';
 import RelativeRangePicker from './relative-range';
+import { getDefaultRelativeOptions } from './relative-range/default-options';
 import { normalizeTimeOffset } from './time-offset';
 import { formatValue, getDefaultMode, joinAbsoluteValue, splitAbsoluteValue } from './utils';
 
@@ -37,6 +38,7 @@ interface DateRangePickerDropdownProps
       | 'showClearButton'
       | 'dateOnly'
       | 'rangeSelectorMode'
+      | 'relativeOptionsLayout'
     >,
     SomeRequired<
       Pick<
@@ -78,7 +80,7 @@ export function DateRangePickerDropdown({
   getTimeOffset,
   timeOffset,
   onOutsideClick,
-  relativeOptions,
+  relativeOptions: customRelativeOptions,
   showClearButton,
   isSingleGrid,
   i18nStrings,
@@ -92,6 +94,7 @@ export function DateRangePickerDropdown({
   customAbsoluteRangeControl,
   customRelativeRangeUnits,
   renderRelativeRangeContent,
+  relativeOptionsLayout,
   granularity = 'day',
   referrerId,
   absoluteMultiGridStartPeriod,
@@ -99,6 +102,10 @@ export function DateRangePickerDropdown({
   const i18n = useInternalI18n('date-range-picker');
   const isMonthPicker = granularity === 'month';
   const hideTime = dateOnly || isMonthPicker;
+  const relativeOptions =
+    relativeOptionsLayout === 'grid' && customRelativeOptions.length === 0
+      ? getDefaultRelativeOptions(dateOnly, granularity)
+      : customRelativeOptions;
   const liveRegionRef = useRef<InternalLiveRegionRef>(null);
 
   const [rangeSelectionMode, setRangeSelectionMode] = useState<'absolute' | 'relative'>(
@@ -235,6 +242,7 @@ export function DateRangePickerDropdown({
                       i18nStrings={i18nStrings}
                       customUnits={customRelativeRangeUnits}
                       renderRelativeRangeContent={renderRelativeRangeContent}
+                      layout={relativeOptionsLayout}
                       granularity={granularity}
                     />
                   )}

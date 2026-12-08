@@ -1,0 +1,164 @@
+/*
+ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+*/
+
+@use '../../internal/styles/index' as styles;
+@use '../../internal/styles/tokens' as awsui;
+@use '../../internal/styles/utils/theming' as theming;
+@use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
+@use './shared';
+
+// The sensor and the ghost are positioned against the row.
+.row {
+  position: relative;
+  inline-size: 100%;
+}
+
+// The border of the container, which has a different color and width of the inline-start side for each state.
+@mixin container-border($color, $inline-start-width: awsui.$border-width-field) {
+  border-block: awsui.$border-width-field solid $color;
+  border-inline-end: awsui.$border-width-field solid $color;
+  border-inline-start: $inline-start-width solid $color;
+}
+
+// Draws the border around the options and the trigger, which are fused without a divider.
+.container {
+  @include styles.styles-reset;
+  display: flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  border-start-start-radius: styles.$control-border-radius;
+  border-start-end-radius: styles.$control-border-radius;
+  border-end-start-radius: styles.$control-border-radius;
+  border-end-end-radius: styles.$control-border-radius;
+}
+
+// The disabled and read-only states take precedence over the validation ones.
+// Each rule excludes the other states, so the order of the rules does not matter.
+.container-disabled {
+  background-color: awsui.$color-background-input-disabled;
+  @include container-border(awsui.$color-border-input-disabled);
+}
+
+.container:not(.container-disabled) {
+  background-color: awsui.$color-background-input-default;
+}
+
+.container-readonly:not(.container-disabled) {
+  @include container-border(awsui.$color-border-input-disabled);
+}
+
+.container-invalid:not(.container-disabled):not(.container-readonly) {
+  @include container-border(awsui.$color-text-status-error, awsui.$border-width-field-status-inline-start);
+}
+
+.container-warning:not(.container-disabled):not(.container-readonly) {
+  @include container-border(awsui.$color-text-status-warning, awsui.$border-width-field-status-inline-start);
+}
+
+.container:not(.container-disabled):not(.container-readonly):not(.container-invalid):not(.container-warning) {
+  @include container-border(awsui.$color-border-input-default);
+}
+
+.trigger-slot {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.box {
+  @include styles.styles-reset;
+  display: flex;
+  flex: none;
+  align-items: center;
+  column-gap: shared.$option-gap;
+  padding-inline: shared.$box-inset-inline;
+}
+
+.option {
+  @include styles.font-body-m;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin-block: 0;
+  margin-inline: 0;
+  // The box is as high as a segment of the segmented control: the height of the container minus its border and gap.
+  block-size: calc(100% - 2 * #{shared.$box-inset-block});
+  padding-block: 0;
+  padding-inline: awsui.$space-xs;
+  border-block: none;
+  border-inline: none;
+  border-start-start-radius: shared.$box-radius;
+  border-start-end-radius: shared.$box-radius;
+  border-end-start-radius: shared.$box-radius;
+  border-end-end-radius: shared.$box-radius;
+  white-space: nowrap;
+
+  &:focus {
+    outline: none;
+  }
+
+  @include focus-visible.when-visible {
+    // The focus ring is above the next option and the trigger, which have their own background.
+    @include styles.focus-highlight(shared.$focus-ring-gutter, shared.$focus-ring-radius, $z-index: 1);
+  }
+}
+
+// The colors of the states. Each rule excludes the states of the other ones, so the order of the rules does not matter.
+.option:disabled {
+  background: transparent;
+  color: awsui.$color-text-interactive-disabled;
+  cursor: default;
+}
+
+.option:not(:disabled) {
+  cursor: pointer;
+}
+
+.option:not(.selected):not(:disabled) {
+  // As in the segmented control, a focused option has no hover style.
+  &:not(:hover),
+  &:focus {
+    background: awsui.$color-background-segment-default;
+    color: awsui.$color-text-segment-default;
+  }
+
+  &:hover:not(:focus) {
+    background: awsui.$color-background-segment-hover;
+    color: awsui.$color-text-segment-hover;
+
+    @include theming.one-theme-only {
+      box-shadow: inset 0 0 0 awsui.$border-width-field awsui.$color-border-segment-hover;
+    }
+  }
+}
+
+.option.selected {
+  @include theming.one-theme-only {
+    box-shadow: inset 0 0 0 awsui.$border-width-field awsui.$color-border-segment-active;
+  }
+}
+
+.option.selected:not(:disabled) {
+  background: awsui.$color-background-segment-active;
+  color: awsui.$color-text-segment-active;
+}
+
+.sensor {
+  @include styles.measurement-ghost;
+  inset-inline-end: 0;
+  min-inline-size: 0;
+}
+
+.ghost-anchor {
+  @include styles.measurement-ghost-anchor;
+}
+
+// Hidden single-row copy with all the options, laid out at its natural width.
+.ghost {
+  @include styles.measurement-ghost;
+  display: flex;
+  inline-size: max-content;
+}

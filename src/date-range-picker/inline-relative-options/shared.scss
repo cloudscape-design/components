@@ -1,0 +1,25 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+@use '../../internal/styles/tokens' as awsui;
+
+// The inline relative options and the trigger share the look of the segments of the segmented control: the same box and
+// the same focus ring.
+
+// The space between a box and its focus ring. It is negative: the ring is 1px inside the box.
+$focus-ring-gutter: -1px;
+
+// The space above and below the box of an option, inside the container. The trigger has the same space around its focus ring.
+$box-inset-block: awsui.$space-static-xxs;
+
+// The space between two options.
+$option-gap: awsui.$space-static-xxxs;
+
+// The space at the inline-end of the container, after the trigger. At the inline-start the options have the same padding.
+$box-inset-inline: awsui.$space-xxs;
+
+// The radius of a segment of the segmented control.
+$box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field} + #{awsui.$border-width-button}));
+
+// The radius of the focus ring, which is concentric with the box.
+$focus-ring-radius: calc(#{$box-radius} + #{$focus-ring-gutter});

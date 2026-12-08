@@ -8,16 +8,18 @@
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 @use '../internal/styles/typography/index' as typographyConstants;
 @use './motion';
+@use './inline-relative-options/shared' as inline-options;
 
 $calendar-grid-width: awsui.$size-calendar-grid-width;
 $calendar-header-color: awsui.$color-text-body-default;
 
 .root {
   @include styles.styles-reset;
-  &:not(.wide) {
+  // With inline relative options, the root takes the space they need, instead of being limited to the width of the trigger.
+  &:not(.wide):not(.with-inline-options) {
     max-inline-size: 32em;
   }
-  &.wide {
+  &.wide:not(.with-inline-options) {
     max-inline-size: 39em;
   }
 }
@@ -28,6 +30,12 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .trigger-flexbox {
   display: flex;
+}
+
+// The icon stays at the inline-end edge, so the trigger text can change without shifting it.
+.trigger-flexbox-end-icon {
+  inline-size: 100%;
+  justify-content: space-between;
 }
 
 .calendar-container {
@@ -114,13 +122,48 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .icon-wrapper {
   color: awsui.$color-text-interactive-default;
+}
+// The icon is before the text, after it, or alone.
+.icon-wrapper:not(.icon-wrapper-end):not(.icon-wrapper-only) {
   margin-inline-end: awsui.$space-xs;
 }
-
+.icon-wrapper-end:not(.icon-wrapper-only) {
+  margin-inline-start: awsui.$space-xs;
+}
+// Makes a relative range that is not one of the inline options more prominent than "Custom".
+.trigger-text-emphasized {
+  font-weight: awsui.$font-weight-heading-s;
+}
+// Hides the text of the trigger visually, as the last resort when there is no space for it.
+.trigger-text-collapsed {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .label {
   cursor: default;
 }
 
+// The border is drawn by the parent around the inline relative options and the trigger together (see `isInParentBorder`).
+// The focus ring has the shape of the one of the inline options, around the area of the selected trigger.
+.label-in-inline-options {
+  white-space: nowrap;
+  @include focus-visible.when-visible {
+    @include styles.focus-highlight(
+      (
+        vertical: calc(#{inline-options.$focus-ring-gutter} - #{inline-options.$box-inset-block}),
+        horizontal: (
+          left: inline-options.$focus-ring-gutter,
+          right: calc(#{inline-options.$focus-ring-gutter} - #{inline-options.$box-inset-inline}),
+        ),
+      ),
+      inline-options.$focus-ring-radius
+    );
+  }
+}
 .label.label-enabled:hover > .trigger-flexbox > .icon-wrapper {
   color: awsui.$color-text-interactive-hover;
 }

@@ -18,7 +18,9 @@ interface DateRangePickerPageSettings {
   invalid?: boolean;
   warning?: boolean;
   readOnly?: boolean;
+  disabled?: boolean;
   rangeSelectorMode?: DateRangePickerProps.RangeSelectorMode;
+  relativeOptionsLayout?: DateRangePickerProps.RelativeOptionsLayout;
   absoluteFormat?: DateRangePickerProps.AbsoluteFormat;
   dateInputFormat?: DateRangePickerProps['dateInputFormat'];
   timeInputFormat?: DateRangePickerProps['timeInputFormat'];
@@ -38,7 +40,9 @@ const defaultSettings: Required<DateRangePickerPageSettings> = {
   invalid: false,
   warning: false,
   readOnly: false,
+  disabled: false,
   rangeSelectorMode: 'default',
+  relativeOptionsLayout: 'default',
   absoluteFormat: 'iso',
   dateInputFormat: 'iso',
   timeInputFormat: 'hh:mm:ss',
@@ -84,7 +88,9 @@ export function useDateRangePickerSettings(
   const invalid = parseBoolean(def('invalid'), urlParams.invalid);
   const warning = parseBoolean(def('warning'), urlParams.warning);
   const readOnly = parseBoolean(def('readOnly'), urlParams.readOnly);
+  const disabled = parseBoolean(def('disabled'), urlParams.disabled);
   const rangeSelectorMode = urlParams.rangeSelectorMode ?? def('rangeSelectorMode');
+  const relativeOptionsLayout = urlParams.relativeOptionsLayout ?? def('relativeOptionsLayout');
   const absoluteFormat = urlParams.absoluteFormat ?? def('absoluteFormat');
   const timeInputFormat = urlParams.timeInputFormat ?? def('timeInputFormat');
   const dateInputFormat = urlParams.dateInputFormat ?? def('dateInputFormat');
@@ -102,7 +108,9 @@ export function useDateRangePickerSettings(
     invalid,
     warning,
     readOnly,
+    disabled,
     rangeSelectorMode,
+    relativeOptionsLayout,
     absoluteFormat,
     dateInputFormat,
     timeInputFormat,
@@ -178,6 +186,10 @@ export function useDateRangePickerSettings(
       return `Last ${range.amount} ${unit}`;
     },
     formatUnit: (unit, value) => (value === 1 ? unit : `${unit}s`),
+    formatRelativeRangeInline,
+    formatRelativeRangeShort: range => `Last ${formatRelativeRangeInline(range)}`,
+    customRelativeRangeTriggerLabel: 'Custom',
+    inlineRelativeOptionsLabel: 'Quick ranges',
     dateConstraintText: 'Range must be between 6 and 30 days.',
     dateTimeConstraintText: 'Range must be between 6 and 30 days. Use 24 hour format.',
     monthConstraintText: 'For month use YYYY/MM.',
@@ -209,7 +221,9 @@ export function useDateRangePickerSettings(
     invalid,
     warning,
     readOnly,
+    disabled,
     rangeSelectorMode,
+    relativeOptionsLayout,
     absoluteFormat,
     dateInputFormat,
     timeInputFormat,
@@ -225,6 +239,10 @@ export function useDateRangePickerSettings(
   };
 
   return { props, settings, setSettings };
+}
+
+function formatRelativeRangeInline(range: DateRangePickerProps.RelativeValue) {
+  return `${range.amount}${range.unit === 'month' ? 'mo' : range.unit[0]}`;
 }
 
 export const placeholders = {
@@ -257,7 +275,9 @@ export function Settings({
     invalid,
     warning,
     readOnly,
+    disabled,
     rangeSelectorMode,
+    relativeOptionsLayout,
     absoluteFormat,
     dateInputFormat,
     timeInputFormat,
@@ -270,11 +290,15 @@ export function Settings({
     absoluteMultiGridStartPeriod,
   },
   setSettings,
+  relativeModeOnly = false,
 }: {
   settings: Required<DateRangePickerPageSettings>;
   setSettings: (settings: Partial<DateRangePickerPageSettings>) => void;
+  // Hides the settings that only concern the absolute mode, the initial value and the pages that define their own relative options.
+  relativeModeOnly?: boolean;
 }) {
   const rangeSelectorOptions = [{ value: 'default' }, { value: 'absolute-only' }, { value: 'relative-only' }];
+  const relativeOptionsLayoutOptions = [{ value: 'default' }, { value: 'grid' }];
   const disabledDatesOptions = [
     { value: 'none' },
     { value: 'only-even' },
@@ -299,82 +323,102 @@ export function Settings({
         />
       </FormField>
 
-      <FormField label="Disabled dates">
+      <FormField label="Relative options layout">
         <Select
-          options={disabledDatesOptions}
-          selectedOption={disabledDatesOptions.find(o => o.value === disabledDates) ?? null}
-          onChange={({ detail }) => setSettings({ disabledDates: detail.selectedOption.value as DisabledDate })}
-        />
-      </FormField>
-
-      <FormField label="Absolute format">
-        <Select
-          options={dateFormatOptions}
-          selectedOption={dateFormatOptions.find(o => o.value === absoluteFormat) ?? null}
-          onChange={({ detail }) =>
-            setSettings({ absoluteFormat: detail.selectedOption.value as DateRangePickerProps.AbsoluteFormat })
-          }
-        />
-      </FormField>
-
-      <FormField label="Date input format">
-        <Select
-          options={inputDateFormat}
-          selectedOption={inputDateFormat.find(o => o.value === dateInputFormat) ?? null}
-          onChange={({ detail }) =>
-            setSettings({ dateInputFormat: detail.selectedOption.value as DateRangePickerProps.DateInputFormat })
-          }
-        />
-      </FormField>
-
-      <FormField label="Time input format">
-        <Select
-          options={timeFormatOptions}
-          selectedOption={timeFormatOptions.find(o => o.value === timeInputFormat) ?? null}
-          onChange={({ detail }) =>
-            setSettings({ timeInputFormat: detail.selectedOption.value as DateRangePickerProps.TimeInputFormat })
-          }
-        />
-      </FormField>
-
-      <FormField label="Time offset">
-        <Input
-          type="number"
-          value={`${timeOffset}`}
-          onChange={({ detail }) => setSettings({ timeOffset: parseInt(detail.value) })}
-        />
-      </FormField>
-
-      <FormField label="Start period">
-        <Select
-          options={absoluteMultiGridStartPeriodOptions}
-          selectedOption={
-            absoluteMultiGridStartPeriodOptions.find(o => o.value === absoluteMultiGridStartPeriod) ?? null
-          }
+          options={relativeOptionsLayoutOptions}
+          selectedOption={relativeOptionsLayoutOptions.find(o => o.value === relativeOptionsLayout) ?? null}
           onChange={({ detail }) =>
             setSettings({
-              absoluteMultiGridStartPeriod: detail.selectedOption.value as DateRangePickerProps.StartPeriod,
+              relativeOptionsLayout: detail.selectedOption.value as DateRangePickerProps.RelativeOptionsLayout,
             })
           }
         />
       </FormField>
+      {!relativeModeOnly && (
+        <>
+          <FormField label="Disabled dates">
+            <Select
+              options={disabledDatesOptions}
+              selectedOption={disabledDatesOptions.find(o => o.value === disabledDates) ?? null}
+              onChange={({ detail }) => setSettings({ disabledDates: detail.selectedOption.value as DisabledDate })}
+            />
+          </FormField>
 
+          <FormField label="Absolute format">
+            <Select
+              options={dateFormatOptions}
+              selectedOption={dateFormatOptions.find(o => o.value === absoluteFormat) ?? null}
+              onChange={({ detail }) =>
+                setSettings({ absoluteFormat: detail.selectedOption.value as DateRangePickerProps.AbsoluteFormat })
+              }
+            />
+          </FormField>
+
+          <FormField label="Date input format">
+            <Select
+              options={inputDateFormat}
+              selectedOption={inputDateFormat.find(o => o.value === dateInputFormat) ?? null}
+              onChange={({ detail }) =>
+                setSettings({ dateInputFormat: detail.selectedOption.value as DateRangePickerProps.DateInputFormat })
+              }
+            />
+          </FormField>
+
+          <FormField label="Time input format">
+            <Select
+              options={timeFormatOptions}
+              selectedOption={timeFormatOptions.find(o => o.value === timeInputFormat) ?? null}
+              onChange={({ detail }) =>
+                setSettings({ timeInputFormat: detail.selectedOption.value as DateRangePickerProps.TimeInputFormat })
+              }
+            />
+          </FormField>
+
+          <FormField label="Time offset">
+            <Input
+              type="number"
+              value={`${timeOffset}`}
+              onChange={({ detail }) => setSettings({ timeOffset: parseInt(detail.value) })}
+            />
+          </FormField>
+
+          <FormField label="Start period">
+            <Select
+              options={absoluteMultiGridStartPeriodOptions}
+              selectedOption={
+                absoluteMultiGridStartPeriodOptions.find(o => o.value === absoluteMultiGridStartPeriod) ?? null
+              }
+              onChange={({ detail }) =>
+                setSettings({
+                  absoluteMultiGridStartPeriod: detail.selectedOption.value as DateRangePickerProps.StartPeriod,
+                })
+              }
+            />
+          </FormField>
+        </>
+      )}
       <SpaceBetween direction="horizontal" size="s">
-        <Checkbox checked={hasValue} onChange={({ detail }) => setSettings({ hasValue: detail.checked })}>
-          Has initial value
-        </Checkbox>
-        <Checkbox
-          checked={showDisabledReason}
-          onChange={({ detail }) => setSettings({ showDisabledReason: detail.checked })}
-        >
-          Disabled reasons
-        </Checkbox>
-        <Checkbox
-          checked={showRelativeOptions}
-          onChange={({ detail }) => setSettings({ showRelativeOptions: detail.checked })}
-        >
-          Show relative options
-        </Checkbox>
+        {!relativeModeOnly && (
+          <Checkbox checked={hasValue} onChange={({ detail }) => setSettings({ hasValue: detail.checked })}>
+            Has initial value
+          </Checkbox>
+        )}
+        {!relativeModeOnly && (
+          <Checkbox
+            checked={showDisabledReason}
+            onChange={({ detail }) => setSettings({ showDisabledReason: detail.checked })}
+          >
+            Disabled reasons
+          </Checkbox>
+        )}
+        {!relativeModeOnly && (
+          <Checkbox
+            checked={showRelativeOptions}
+            onChange={({ detail }) => setSettings({ showRelativeOptions: detail.checked })}
+          >
+            Show relative options
+          </Checkbox>
+        )}
         <Checkbox checked={monthOnly} onChange={({ detail }) => setSettings({ monthOnly: detail.checked })}>
           Month-only
         </Checkbox>
@@ -390,15 +434,20 @@ export function Settings({
         <Checkbox checked={readOnly} onChange={({ detail }) => setSettings({ readOnly: detail.checked })}>
           Read-only
         </Checkbox>
+        <Checkbox checked={disabled} onChange={({ detail }) => setSettings({ disabled: detail.checked })}>
+          Disabled
+        </Checkbox>
         <Checkbox
           checked={expandToViewport}
           onChange={({ detail }) => setSettings({ expandToViewport: detail.checked })}
         >
           Expand to viewport
         </Checkbox>
-        <Checkbox checked={hideTimeOffset} onChange={({ detail }) => setSettings({ hideTimeOffset: detail.checked })}>
-          Hide time offset
-        </Checkbox>
+        {!relativeModeOnly && (
+          <Checkbox checked={hideTimeOffset} onChange={({ detail }) => setSettings({ hideTimeOffset: detail.checked })}>
+            Hide time offset
+          </Checkbox>
+        )}
       </SpaceBetween>
     </SpaceBetween>
   );
