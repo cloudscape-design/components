@@ -37,6 +37,7 @@ export interface InternalDropdownProps
     InternalBaseComponentProps {
   onMouseDown?: React.MouseEventHandler;
   contentKey?: string;
+  preserveSideOnContentKeyChange?: boolean;
   dropdownId?: string;
   dropdownContentId?: string;
   stretchHeight?: boolean;
@@ -232,6 +233,7 @@ const InternalDropdown = ({
   onFocusLeave,
   onEscape,
   contentKey,
+  preserveSideOnContentKeyChange = false,
   dropdownContentId,
   ariaRole,
   ariaLabel,
@@ -399,8 +401,14 @@ const InternalDropdown = ({
 
   const wasOpen = useRef(false);
   useLayoutEffect(() => {
-    // When the dropdown is re-laid out only because its content changed, keep it above or below the trigger.
-    let keepDropBlockStart = open && wasOpen.current ? !!position?.startsWith('top') : undefined;
+    // When an opted-in dropdown is re-laid out only because its content changed, keep it above or below the trigger.
+    // The portal path (expandToViewport) does not update the `position` state, so it keeps its direction in `fixedPosition`.
+    let keepDropBlockStart =
+      preserveSideOnContentKeyChange && open && wasOpen.current
+        ? expandToViewport && !interior
+          ? fixedPosition.current?.dropBlockStart
+          : !!position?.startsWith('top')
+        : undefined;
     wasOpen.current = !!open;
     const onDropdownOpen = () => {
       if (open && dropdownRef.current && triggerRef.current && verticalContainerRef.current) {

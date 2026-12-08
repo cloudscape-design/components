@@ -214,6 +214,7 @@ const PropertyFilterAutosuggest = React.forwardRef(
         ariaActivedescendant={highlightedOptionId}
         ariaDescribedby={joinStrings(searchResultsId, rest.ariaDescribedby)}
         dropdownExpanded={autosuggestItemsState.items.length > 1 || dropdownStatus.content !== null || !!customForm}
+        dropdownPreserveSideOnContentKeyChange={true}
         dropdownContentKey={`${customForm ? 'custom' : 'options'}-${parsedStep}-${statusType}-${hasValueSuggestions}-${Math.min(Math.floor(value.length / 16), 4)}`}
         dropdownContent={content}
         dropdownFooter={
