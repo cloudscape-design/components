@@ -11,6 +11,11 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextBodyDefault: '{colorTextNotificationDefault}',
   colorTextLinkDefault: '{colorTextNotificationLinkDefault}',
   colorTextLinkHover: '{colorTextNotificationLinkHover}',
+  colorTextLinkInfoDefault: '{colorTextLinkDefault}',
+  colorTextLinkInfoHover: {
+    light: '{colorPrimary700}',
+    dark: '{colorPrimary400}',
+  },
   colorTextLinkInvertedDefault: '{colorTextNotificationDefault}',
   colorTextLinkInvertedHover: '{colorTextNotificationLinkHover}',
   colorBorderDividerDefault: '{colorBorderDividerNotification}',
