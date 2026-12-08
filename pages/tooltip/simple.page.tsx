@@ -1,9 +1,12 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+
+import { applyDensity, applyMode, Density, Mode } from '@cloudscape-design/global-styles';
 
 import Box from '~components/box';
 import Button from '~components/button';
+import Container from '~components/container';
 import FormField from '~components/form-field';
 import SegmentedControl from '~components/segmented-control';
 import SpaceBetween from '~components/space-between';
@@ -256,8 +259,34 @@ export default function TooltipSimple() {
             </div>
           )}
         </span>
+
+        <ScopedModeExample />
       </SpaceBetween>
     </SimplePage>
+  );
+}
+
+// Dark and compact modes applied to an element other than the body: the tooltip must follow its trigger's mode.
+function ScopedModeExample() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    applyMode(Mode.Dark, ref.current ?? undefined);
+    applyDensity(Density.Compact, ref.current ?? undefined);
+  }, []);
+  return (
+    <div ref={ref}>
+      <Container>
+        <SpaceBetween direction="horizontal" size="l">
+          <ButtonWithTooltip
+            tooltipId="scoped-mode"
+            buttonText="Scoped dark and compact mode"
+            tooltipContent="Tooltip in scoped dark and compact mode"
+            position="bottom"
+            testId="scoped-mode-button"
+          />
+        </SpaceBetween>
+      </Container>
+    </div>
   );
 }
 
