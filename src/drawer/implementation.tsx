@@ -45,6 +45,7 @@ export function DrawerImplementation({
   position = 'static',
   placement = 'end',
   offset,
+  size,
   stickyOffset,
   zIndex,
   closeAction,
@@ -65,7 +66,7 @@ export function DrawerImplementation({
   const baseProps = getBaseProps(restProps);
   const isToolbar = useAppLayoutToolbarDesignEnabled();
   const i18n = useInternalI18n('drawer');
-  const positionStyles = getPositionStyles({ position, placement, offset, stickyOffset, zIndex });
+  const positionStyles = getPositionStyles({ position, placement, offset, stickyOffset, zIndex, size });
   const headerId = useUniqueId('drawer-header');
   const defaultRegionLabelledBy = header ? headerId : undefined;
   ariaLabelledby = ariaLabelledby ?? (ariaLabel ? undefined : defaultRegionLabelledBy);
@@ -131,10 +132,14 @@ export function DrawerImplementation({
 
   const runtimeDrawerContext = useRuntimeDrawerContext({ rootRef: __internalRootRef as RefObject<HTMLElement> });
   const hasAdditionalDrawerAction = !!runtimeDrawerContext?.isExpandable;
+  const isPositioned = position === 'absolute' || position === 'fixed';
+  const wrapPositionedBody = (content: React.ReactNode) =>
+    isPositioned ? <div className={styles['positioned-body']}>{content}</div> : content;
   const { isSticky: isFooterSticky } = useStickyFooter({
     rootRef: __internalRootRef as RefObject<HTMLElement>,
     drawerRef: containerRef,
     footerRef,
+    isPositioned,
   });
 
   const showBackdrop = backdrop && (position === 'fixed' || position === 'absolute');
@@ -168,58 +173,60 @@ export function DrawerImplementation({
       )}
       <FocusLock disabled={!trapFocus} className={styles['focus-trap']}>
         <div {...containerProps}>
-          {loading ? (
-            <InternalStatusIndicator type="loading">
-              <InternalLiveRegion tagName="span">
-                {i18n('i18nStrings.loadingText', i18nStrings?.loadingText)}
-              </InternalLiveRegion>
-            </InternalStatusIndicator>
-          ) : (
-            <>
-              {header && (
+          {wrapPositionedBody(
+            loading ? (
+              <InternalStatusIndicator type="loading">
+                <InternalLiveRegion tagName="span">
+                  {i18n('i18nStrings.loadingText', i18nStrings?.loadingText)}
+                </InternalLiveRegion>
+              </InternalStatusIndicator>
+            ) : (
+              <>
+                {header && (
+                  <div
+                    className={clsx(
+                      styles.header,
+                      runtimeDrawerContext && styles['with-runtime-context'],
+                      hasAdditionalDrawerAction && styles['with-additional-action'],
+                      hideCloseAction && styles['hide-close-action']
+                    )}
+                  >
+                    <span id={headerId}>{header}</span>
+                    {headerActions && <div className={styles['header-actions']}>{headerActions}</div>}
+                  </div>
+                )}
+                {closeAction && !hideCloseAction && (
+                  <div className={styles['close-action']}>
+                    <InternalButton
+                      variant="icon"
+                      iconName="close"
+                      {...closeAction}
+                      className={testClasses['close-action']}
+                      onClick={() => handleClose('close-action')}
+                    />
+                  </div>
+                )}
                 <div
                   className={clsx(
-                    styles.header,
-                    runtimeDrawerContext && styles['with-runtime-context'],
-                    hasAdditionalDrawerAction && styles['with-additional-action'],
-                    hideCloseAction && styles['hide-close-action']
+                    styles['test-utils-drawer-content'],
+                    styles.content,
+                    !disableContentPaddings && styles['content-with-paddings']
                   )}
                 >
-                  <span id={headerId}>{header}</span>
-                  {headerActions && <div className={styles['header-actions']}>{headerActions}</div>}
+                  <BuiltInErrorBoundary>{children}</BuiltInErrorBoundary>
                 </div>
-              )}
-              {closeAction && !hideCloseAction && (
-                <div className={styles['close-action']}>
-                  <InternalButton
-                    variant="icon"
-                    iconName="close"
-                    {...closeAction}
-                    className={testClasses['close-action']}
-                    onClick={() => handleClose('close-action')}
-                  />
-                </div>
-              )}
-              <div
-                className={clsx(
-                  styles['test-utils-drawer-content'],
-                  styles.content,
-                  !disableContentPaddings && styles['content-with-paddings']
+                {footer && (
+                  <div
+                    ref={footerRef}
+                    className={clsx(styles.footer, {
+                      [styles['is-sticky']]: isFooterSticky,
+                    })}
+                  >
+                    {footer}
+                  </div>
                 )}
-              >
-                <BuiltInErrorBoundary>{children}</BuiltInErrorBoundary>
-              </div>
-              {footer && (
-                <div
-                  ref={footerRef}
-                  className={clsx(styles.footer, {
-                    [styles['is-sticky']]: isFooterSticky,
-                  })}
-                >
-                  {footer}
-                </div>
-              )}
-            </>
+              </>
+            )
           )}
         </div>
       </FocusLock>
