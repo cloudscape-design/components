@@ -16,6 +16,7 @@ import AutosuggestInput, { AutosuggestInputRef } from '../internal/components/au
 import DropdownFooter from '../internal/components/dropdown-footer';
 import { useDropdownStatus } from '../internal/components/dropdown-status';
 import { getFirstFocusable } from '../internal/components/focus-lock/utils';
+import { isGroup } from '../internal/components/option/utils/filter-options';
 import { fireNonCancelableEvent } from '../internal/events';
 import { fireCancelableEvent } from '../internal/events/index';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
@@ -41,6 +42,7 @@ export interface PropertyFilterAutosuggestProps
   hideEnteredTextOption?: boolean;
   searchResultsId?: string;
   onCloseDropdown?: () => void;
+  parsedStep?: string;
 }
 
 const PropertyFilterAutosuggest = React.forwardRef(
@@ -66,6 +68,7 @@ const PropertyFilterAutosuggest = React.forwardRef(
       hideEnteredTextOption,
       searchResultsId,
       onCloseDropdown,
+      parsedStep,
       ...rest
     } = props;
     const highlightText = filterText === undefined ? value : filterText;
@@ -75,6 +78,8 @@ const PropertyFilterAutosuggest = React.forwardRef(
     const mergedRef = useMergeRefs(autosuggestInputRef, ref);
 
     const filteredOptions = useMemo(() => filterOptions(options || [], highlightText), [options, highlightText]);
+    const hasValueSuggestions =
+      parsedStep === 'free-text' && filteredOptions.some(o => isGroup(o) && o.options.some(v => v.__labelPrefix));
     const [autosuggestItemsState, autosuggestItemsHandlers] = useAutosuggestItems({
       options: filteredOptions,
       filterValue: value,
@@ -209,7 +214,7 @@ const PropertyFilterAutosuggest = React.forwardRef(
         ariaActivedescendant={highlightedOptionId}
         ariaDescribedby={joinStrings(searchResultsId, rest.ariaDescribedby)}
         dropdownExpanded={autosuggestItemsState.items.length > 1 || dropdownStatus.content !== null || !!customForm}
-        dropdownContentKey={customForm ? 'custom' : 'options'}
+        dropdownContentKey={`${customForm ? 'custom' : 'options'}-${parsedStep}-${statusType}-${hasValueSuggestions}-${Math.min(Math.floor(value.length / 16), 4)}`}
         dropdownContent={content}
         dropdownFooter={
           dropdownStatus.isSticky && dropdownStatus.content && !customForm ? (
