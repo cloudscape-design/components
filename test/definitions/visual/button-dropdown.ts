@@ -148,10 +148,13 @@ const suite: TestSuite = {
         setup: async ({ page, wrapper }) => {
           await page.click('[data-testid="buttonDropdown"]');
           // Target the third item ("Manage instance state"), which has a disabled reason. Opening the dropdown by
-          // click highlights the first item, except at 688px and below (mobile), where nothing is highlighted
-          // so a touch does not open a disabled reason. So the third item is two presses away at 800px and
-          // three at 500px.
-          await page.keys(width > 688 ? ['ArrowDown', 'ArrowDown'] : ['ArrowDown', 'ArrowDown', 'ArrowDown']);
+          // click highlights the first item, except on mobile (688px and below), where nothing is highlighted so
+          // a touch does not open a disabled reason. Safari at 500px has opened it with the first item highlighted,
+          // so press until the target is highlighted instead of counting presses by width.
+          const targetItem = `${wrapper.findButtonDropdown().findHighlightedItem().toSelector()}[data-testid="manage-state"]`;
+          for (let presses = 0; presses < 3 && !(await page.isExisting(targetItem)); presses++) {
+            await page.keys(['ArrowDown']);
+          }
           await page.waitForVisible(wrapper.findButtonDropdown().findDisabledReason().toSelector());
         },
       },
