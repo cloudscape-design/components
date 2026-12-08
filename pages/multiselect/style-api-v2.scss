@@ -123,7 +123,7 @@
 // change, so the trigger keeps its height). The disabled state is a class and comes last so it wins.
 .token {
   @include token.root(
-    $background: palette.$surface-alt,
+    $background: palette.$surface,
     $color: palette.$accent,
     $border-color: palette.$accent,
     $border-width: 2px,
@@ -135,7 +135,7 @@
 
 .token-inline {
   @include token.root(
-    $background: palette.$surface-alt,
+    $background: palette.$surface,
     $color: palette.$accent,
     $border-color: palette.$accent,
     $border-radius: 8px
