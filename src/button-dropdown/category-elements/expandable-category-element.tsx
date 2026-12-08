@@ -58,6 +58,7 @@ const ExpandableCategoryElement = ({
     status: groupDropdownStatus,
     footerId,
     hasGroupItems,
+    contentKey,
   } = useExpandableGroupStatus({
     item,
     asyncLoadingProps,
@@ -184,6 +185,7 @@ const ExpandableCategoryElement = ({
       <Dropdown
         open={expanded}
         interior={true}
+        contentKey={contentKey}
         hideBlockBorder={!hasGroupItems}
         expandToViewport={expandToViewport}
         trigger={trigger}

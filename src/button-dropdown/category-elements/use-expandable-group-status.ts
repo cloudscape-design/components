@@ -37,6 +37,7 @@ interface ExpandableGroupStatus {
   status: DropdownStatusResult;
   footerId: string;
   hasGroupItems: boolean;
+  contentKey: string;
 }
 
 /**
@@ -93,5 +94,5 @@ export function useExpandableGroupStatus({
     },
   });
 
-  return { status, footerId, hasGroupItems };
+  return { status, footerId, hasGroupItems, contentKey: `${statusType}-${item.items?.length ?? 0}` };
 }
