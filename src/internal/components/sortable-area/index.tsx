@@ -54,9 +54,7 @@ export default function SortableArea<Item>({
         container: portalContainer ?? undefined,
       }}
       onDragStart={({ active, activatorEvent }) => {
-        // Before @dnd-kit/core@6.2.0, activatorEvent was undefined.
-        // Falling back to null for consumers that are still relying on older versions.
-        setAutoScrollBoundary(activatorEvent?.target ?? null);
+        setAutoScrollBoundary(activatorEvent.target);
         setActiveItemId(active.id);
       }}
       onDragEnd={event => {
