@@ -363,11 +363,13 @@ const DateRangePicker = React.forwardRef(
       return (
         <ButtonTrigger
           ref={isGhost ? undefined : triggerRef}
-          id={isGhost ? undefined : controlId}
+          id={isGhost || showInlineOptions ? undefined : controlId}
           invalid={invalid}
           warning={warning}
-          ariaLabelledby={isGhost ? undefined : joinStrings(ariaLabelledby, triggerContentId)}
-          ariaDescribedby={isGhost ? undefined : ariaDescribedby}
+          ariaLabelledby={
+            isGhost ? undefined : showInlineOptions ? triggerContentId : joinStrings(ariaLabelledby, triggerContentId)
+          }
+          ariaDescribedby={isGhost || showInlineOptions ? undefined : ariaDescribedby}
           className={clsx(!isGhost && testutilStyles.label, styles.label, {
             [styles['label-enabled']]: !readOnly && !disabled,
             [styles['label-in-inline-options']]: showInlineOptions,
@@ -423,6 +425,13 @@ const DateRangePicker = React.forwardRef(
     return (
       <div
         {...baseProps}
+        // While the inline relative options are visible, the label names the whole component instead of the trigger.
+        {...(showInlineOptions && {
+          id: controlId,
+          role: 'group',
+          'aria-labelledby': ariaLabelledby,
+          'aria-describedby': ariaDescribedby,
+        })}
         ref={mergedRef}
         className={clsx(
           baseProps.className,
