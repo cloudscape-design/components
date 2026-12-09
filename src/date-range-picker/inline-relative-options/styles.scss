@@ -13,10 +13,6 @@
 .row {
   position: relative;
   inline-size: 100%;
-  // The row can be wider than its content.
-  // Make sure that clicks on the empty space around the content count as clicks outside
-  // and the dropdown closes.
-  pointer-events: none;
 }
 
 // The border of the container, which has a different color and width of the inline-start side for each state.
@@ -29,10 +25,13 @@
 // Draws the border around the options and the trigger, which are fused without a divider.
 .container {
   @include styles.styles-reset;
-  pointer-events: auto;
   display: flex;
-  inline-size: fit-content;
-  max-inline-size: 100%;
+  // The options and the trigger are siblings, and the free space is divided evenly between all of them.
+  justify-content: space-between;
+  column-gap: shared.$option-gap;
+  // The trigger has the same space at the inline-end side, inside of it.
+  padding-inline-start: shared.$box-inset-inline;
+  inline-size: 100%;
   box-sizing: border-box;
   border-start-start-radius: styles.$control-border-radius;
   border-start-end-radius: styles.$control-border-radius;
@@ -68,17 +67,13 @@
 }
 
 .trigger-slot {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-inline-size: 0;
 }
 
+// Only in the measurement copy, to group the options that are measured. Their parent is the container, as in the real one.
 .box {
-  @include styles.styles-reset;
-  display: flex;
-  flex: none;
-  align-items: center;
-  column-gap: shared.$option-gap;
-  padding-inline: shared.$box-inset-inline;
+  display: contents;
 }
 
 .option {
@@ -87,10 +82,9 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  margin-block: 0;
-  margin-inline: 0;
   // The box is as high as a segment of the segmented control: the height of the container minus its border and gap.
-  block-size: calc(100% - 2 * #{shared.$box-inset-block});
+  margin-block: shared.$box-inset-block;
+  margin-inline: 0;
   padding-block: 0;
   padding-inline: awsui.$space-xs;
   border-block: none;

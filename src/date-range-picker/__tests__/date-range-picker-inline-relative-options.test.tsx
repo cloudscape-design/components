@@ -76,7 +76,8 @@ describe('Date range picker: inline relative options', () => {
       within(navigation)
         .getAllByRole('button')
         .map(button => button.getAttribute('aria-pressed'))
-    ).toEqual(['false', 'true', 'false']);
+    ).toEqual(['false', 'true', 'false', null]);
+    expect(within(navigation).getAllByRole('button')[3]).toBe(wrapper.findTrigger().getElement());
     expect(wrapper.findInlineRelativeOptions()).toHaveLength(3);
   });
 

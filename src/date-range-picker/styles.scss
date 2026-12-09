@@ -15,11 +15,10 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .root {
   @include styles.styles-reset;
-  // With inline relative options, the root takes the space they need, instead of being limited to the width of the trigger.
-  &:not(.wide):not(.with-inline-options) {
+  &:not(.wide) {
     max-inline-size: 32em;
   }
-  &.wide:not(.with-inline-options) {
+  &.wide {
     max-inline-size: 39em;
   }
 }

@@ -437,8 +437,7 @@ const DateRangePicker = React.forwardRef(
           baseProps.className,
           styles.root,
           testutilStyles.root,
-          absoluteFormat === 'long-localized' && !dateOnly && !isMonthOnly && styles.wide,
-          showInlineOptions && styles['with-inline-options']
+          absoluteFormat === 'long-localized' && !dateOnly && !isMonthOnly && styles.wide
         )}
         onKeyDown={onWrapperKeyDownHandler}
       >

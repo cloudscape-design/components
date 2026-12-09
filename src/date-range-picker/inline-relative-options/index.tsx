@@ -75,27 +75,25 @@ export function InlineRelativeOptions({
 
   return (
     <div className={styles.row}>
-      <div className={containerClassName}>
+      <nav aria-label={navigationLabel} className={containerClassName}>
         <InternalNavigableGroup getItemKey={element => element.getAttribute(INDEX_ATTRIBUTE) ?? TRIGGER_KEY}>
-          <nav aria-label={navigationLabel} className={styles.box}>
-            {visibleIndexes.map(index => (
-              <InlineRelativeOption
-                key={index}
-                index={index}
-                selected={index === selectedIndex}
-                disabled={disabled}
-                readOnly={readOnly}
-                text={formatShort?.(getRelativeValue(options[index]))}
-                ariaLabel={formatLong?.(getRelativeValue(options[index]))}
-                onSelect={() => onSelect(options[index])}
-              />
-            ))}
-          </nav>
+          {visibleIndexes.map(index => (
+            <InlineRelativeOption
+              key={index}
+              index={index}
+              selected={index === selectedIndex}
+              disabled={disabled}
+              readOnly={readOnly}
+              text={formatShort?.(getRelativeValue(options[index]))}
+              ariaLabel={formatLong?.(getRelativeValue(options[index]))}
+              onSelect={() => onSelect(options[index])}
+            />
+          ))}
           <div className={styles['trigger-slot']}>
             <NavigableTrigger triggerRef={triggerRef} collapsed={triggerCollapsed} renderTrigger={renderTrigger} />
           </div>
         </InternalNavigableGroup>
-      </div>
+      </nav>
       <div ref={sensorRef} className={styles.sensor} aria-hidden="true" />
       <div className={styles['ghost-anchor']}>
         <div ref={ghostRef} className={styles.ghost} aria-hidden="true">
