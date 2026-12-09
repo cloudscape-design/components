@@ -6,6 +6,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
 import ButtonDropdown, { ButtonDropdownProps } from '../../../lib/components/button-dropdown';
+import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import { KeyCode } from '../../../lib/components/internal/keycode';
 import createWrapper from '../../../lib/components/test-utils/dom';
 
@@ -15,6 +16,11 @@ jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
   ...jest.requireActual('@cloudscape-design/component-toolkit/internal'),
   warnOnce: jest.fn(),
 }));
+
+jest.mock('../../../lib/components/dropdown/dropdown-fit-handler', () => {
+  const originalModule = jest.requireActual('../../../lib/components/dropdown/dropdown-fit-handler');
+  return { ...originalModule, calculatePosition: jest.fn(originalModule.calculatePosition) };
+});
 
 const items: ButtonDropdownProps.Items = [
   { id: 'i1', text: 'Cut' },
@@ -706,6 +712,96 @@ describe('ButtonDropdown async loading with expandable groups', () => {
       expect(onItemClick).toHaveBeenCalledWith(
         expect.objectContaining({ detail: expect.objectContaining({ id: 'g1i1' }) })
       );
+    });
+  });
+
+  describe('fly-out remeasurement', () => {
+    const actualCalculatePosition = jest.requireActual(
+      '../../../lib/components/dropdown/dropdown-fit-handler'
+    ).calculatePosition;
+    const INTERIOR_ARG = 3;
+    const KEEP_DROP_BLOCK_START_ARG = 12;
+    const flyoutAbove = [
+      {
+        blockSize: '100px',
+        inlineSize: '100px',
+        insetInlineStart: '0px',
+        insetBlockEnd: '0px',
+        dropBlockStart: true,
+        dropInlineStart: false,
+      },
+      { blockSize: 10, inlineSize: 10, insetBlockStart: 0, insetBlockEnd: 10, insetInlineStart: 0, insetInlineEnd: 10 },
+    ];
+    const flyoutCalls = () => (calculatePosition as jest.Mock).mock.calls.filter(args => args[INTERIOR_ARG] === true);
+    const renderGroups = (props: Partial<ButtonDropdownProps>) => (
+      <ButtonDropdown
+        items={groupItems}
+        expandableGroups={true}
+        getExpandableItemsAsyncLoadingState={() => 'finished'}
+        onLoadItems={() => {}}
+        {...props}
+      >
+        Actions
+      </ButtonDropdown>
+    );
+    const expandGroupAbove = () => {
+      const { wrapper, rerender } = renderDropdown({
+        items: groupItems,
+        expandableGroups: true,
+        getExpandableItemsAsyncLoadingState: () => 'finished',
+        onLoadItems: () => {},
+      });
+      wrapper.openDropdown();
+      (calculatePosition as jest.Mock).mockClear();
+      (calculatePosition as jest.Mock).mockImplementation((...args) =>
+        args[INTERIOR_ARG] ? flyoutAbove : actualCalculatePosition(...args)
+      );
+      wrapper.findExpandableCategoryById('g2')!.click();
+      expect(flyoutCalls()).toHaveLength(1);
+      expect(flyoutCalls()[0][KEEP_DROP_BLOCK_START_ARG]).toBeUndefined();
+      return { rerender };
+    };
+    afterEach(() => (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition));
+
+    test.each([
+      ['status changes', { getExpandableItemsAsyncLoadingState: () => 'pending' as const }],
+      [
+        'item count changes',
+        {
+          items: [
+            groupItems[0],
+            {
+              id: 'g2',
+              text: 'Group 2',
+              items: [
+                { id: 'g2i1', text: 'Action 1' },
+                { id: 'g2i2', text: 'Action 2' },
+              ],
+            },
+          ],
+        },
+      ],
+    ])('keeps an expanded group above the trigger when its %s', (_, change) => {
+      const { rerender } = expandGroupAbove();
+      rerender(renderGroups(change));
+      expect(flyoutCalls()).toHaveLength(2);
+      expect(flyoutCalls()[1][KEEP_DROP_BLOCK_START_ARG]).toBe(true);
+    });
+
+    test('does not remeasure an expanded group when nothing about its content changes', () => {
+      const { rerender } = expandGroupAbove();
+      rerender(renderGroups({}));
+      expect(flyoutCalls()).toHaveLength(1);
+    });
+
+    test('keeps the scroll offset of an expanded group when its content changes', () => {
+      const { rerender } = expandGroupAbove();
+      const getScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(40);
+      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {});
+      rerender(renderGroups({ getExpandableItemsAsyncLoadingState: () => 'pending' }));
+      expect(setScrollTop).toHaveBeenCalledWith(40);
+      getScrollTop.mockRestore();
+      setScrollTop.mockRestore();
     });
   });
 
