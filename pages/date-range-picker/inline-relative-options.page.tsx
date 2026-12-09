@@ -2,7 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
 
-import { DateRangePicker, DateRangePickerProps, FormField, SegmentedControl, SpaceBetween } from '~components';
+import {
+  DateRangePicker,
+  DateRangePickerProps,
+  FormField,
+  SegmentedControl,
+  Select,
+  SpaceBetween,
+  Toggle,
+} from '~components';
 
 import { useAppContext } from '../app/app-context';
 import { SimplePage } from '../app/templates';
@@ -18,15 +26,30 @@ const inlineRelativeOptions: ReadonlyArray<DateRangePickerProps.InlineRelativeOp
   { key: 'last-1-week', amount: 1, unit: 'week', priority: 1 },
 ];
 
-const widthOptions = [320, 480, 640, 800].map(width => ({ id: String(width), text: `${width}px` }));
+const widthOptions = [320, 480, 640, 800, 1200].map(width => ({ id: String(width), text: `${width}px` }));
+
+// The value of each option is the offset from UTC in minutes, as the time offset of the date range picker.
+const timeZoneOptions = [
+  { value: '0', label: 'UTC' },
+  { value: '-300', label: 'America/New_York (UTC-05:00)' },
+  { value: '60', label: 'Europe/Berlin (UTC+01:00)' },
+  { value: '540', label: 'Asia/Tokyo (UTC+09:00)' },
+];
 
 export default function InlineRelativeOptionsPage() {
-  const { urlParams, setUrlParams } = useAppContext<'containerWidth'>();
+  const { urlParams, setUrlParams } = useAppContext<'containerWidth' | 'timeZoneSelector'>();
   const containerWidth = Number(urlParams.containerWidth) || 800;
+  const timeZoneSelector = urlParams.timeZoneSelector === true;
   const { props, settings, setSettings } = useDateRangePickerSettings({
     hasValue: false,
     relativeOptionsLayout: 'grid',
   });
+
+  const dateRangePicker = (
+    <FormField label="Time range">
+      <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} relativeOptions={undefined} />
+    </FormField>
+  );
 
   return (
     <SimplePage
@@ -41,14 +64,32 @@ export default function InlineRelativeOptionsPage() {
               onChange={({ detail }) => setUrlParams({ containerWidth: detail.selectedId })}
             />
           </FormField>
+          <Toggle
+            checked={timeZoneSelector}
+            onChange={({ detail }) => setUrlParams({ timeZoneSelector: detail.checked })}
+          >
+            Time zone selector
+          </Toggle>
         </SpaceBetween>
       }
       screenshotArea={{}}
     >
       <div style={{ inlineSize: containerWidth, maxInlineSize: '100%', border: '1px dashed #7d8998', padding: 8 }}>
-        <FormField label="Time range">
-          <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} relativeOptions={undefined} />
-        </FormField>
+        {timeZoneSelector ? (
+          <SpaceBetween direction="horizontal" size="xs">
+            {dateRangePicker}
+            <FormField label="Time zone">
+              <Select
+                options={timeZoneOptions}
+                selectedOption={timeZoneOptions.find(option => option.value === String(settings.timeOffset)) ?? null}
+                placeholder="Custom offset"
+                onChange={({ detail }) => setSettings({ timeOffset: Number(detail.selectedOption.value) })}
+              />
+            </FormField>
+          </SpaceBetween>
+        ) : (
+          dateRangePicker
+        )}
       </div>
     </SimplePage>
   );
