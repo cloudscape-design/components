@@ -109,11 +109,14 @@ $icon-offset: awsui.$space-xxxs;
     }
   }
 
-  // The border is drawn by the parent. This comes after the disabled state, which draws a border of its own.
+  // The border is drawn by the parent.
   &.in-parent-border {
     border-block-width: 0;
     border-inline-width: 0;
+    // The border of the parent takes the space of the one of the trigger, so the height is the same.
+    min-block-size: calc(#{awsui.$size-vertical-input} - 2 * #{awsui.$border-width-field});
   }
+
   // read-only in-filtering-token (i.e. for property filter readOnlyOperations)
   // should retain standard borders, only the icon changes
   &.readonly:not(&.disabled):not(&.in-filtering-token):not(&.in-parent-border) {
