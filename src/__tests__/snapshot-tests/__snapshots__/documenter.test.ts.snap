@@ -13345,9 +13345,13 @@ modifying the value. A read-only component can receive focus.",
     },
     {
       "defaultValue": "[]",
-      "description": "A list of relative time ranges that are shown as suggestions.",
+      "description": "A list of relative time ranges that are shown as suggestions.
+
+They can be shown as a list (default) or as a grid, by setting \`relativeOptionsLayout\` accordingly.
+
+If \`relativeOptionsLayout\` is \`grid\` and no value is provided for \`relativeOptions\`, a built-in set of relative time ranges will be displayed.",
       "name": "relativeOptions",
-      "optional": false,
+      "optional": true,
       "type": "ReadonlyArray<DateRangePickerProps.RelativeOption>",
     },
     {

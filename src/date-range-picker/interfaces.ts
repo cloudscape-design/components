@@ -19,8 +19,12 @@ export interface DateRangePickerBaseProps {
 
   /**
    * A list of relative time ranges that are shown as suggestions.
+   *
+   * They can be shown as a list (default) or as a grid, by setting `relativeOptionsLayout` accordingly.
+   *
+   * If `relativeOptionsLayout` is `grid` and no value is provided for `relativeOptions`, a built-in set of relative time ranges will be displayed.
    */
-  relativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption>;
+  relativeOptions?: ReadonlyArray<DateRangePickerProps.RelativeOption>;
 
   /**
    * A function that defines whether a particular date should be enabled
