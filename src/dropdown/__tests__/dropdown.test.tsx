@@ -538,6 +538,23 @@ describe('Dropdown Component', () => {
       expect(lastKeepArg()).toBeUndefined();
     });
 
+    test.each([false, true])(
+      'does not keep the side when expandToViewport changes together with the content key, from %s',
+      from => {
+        const { rerender } = renderOpened({ expandToViewport: from, preserve: true });
+        rerender(
+          <Dropdown
+            trigger={<button />}
+            open={true}
+            contentKey="b"
+            expandToViewport={!from}
+            preserveSideOnContentKeyChange={true}
+          />
+        );
+        expect(lastKeepArg()).toBeUndefined();
+      }
+    );
+
     describe('does not keep the side when a sizing input changes, with or without a content key change', () => {
       afterEach(() => (useMobile as jest.Mock).mockReturnValue(false));
       test.each([false, true])('matchTriggerWidth, content key change=%s', changesKey => {
