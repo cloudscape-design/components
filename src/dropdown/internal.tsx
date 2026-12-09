@@ -399,17 +399,23 @@ const InternalDropdown = ({
 
   useResizeObserver(() => dropdownRef.current, fixStretching);
 
-  const wasOpen = useRef(false);
+  const previousLayout = useRef({ open: false, interior, matchTriggerWidth, isMobile });
   useLayoutEffect(() => {
     // When an opted-in dropdown is re-laid out only because its content changed, keep it above or below the trigger.
     // The portal path (expandToViewport) does not update the `position` state, so it keeps its direction in `fixedPosition`.
+    const previous = previousLayout.current;
+    previousLayout.current = { open: !!open, interior, matchTriggerWidth, isMobile };
     let keepDropBlockStart =
-      preserveSideOnContentKeyChange && open && wasOpen.current
+      preserveSideOnContentKeyChange &&
+      open &&
+      previous.open &&
+      previous.interior === interior &&
+      previous.matchTriggerWidth === matchTriggerWidth &&
+      previous.isMobile === isMobile
         ? expandToViewport && !interior
           ? fixedPosition.current?.dropBlockStart
           : !!position?.startsWith('top')
         : undefined;
-    wasOpen.current = !!open;
     const onDropdownOpen = () => {
       if (open && dropdownRef.current && triggerRef.current && verticalContainerRef.current) {
         if (scrollable) {
