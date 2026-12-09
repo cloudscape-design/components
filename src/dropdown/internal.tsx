@@ -419,17 +419,19 @@ const InternalDropdown = ({
         : undefined;
     const onDropdownOpen = () => {
       if (open && dropdownRef.current && triggerRef.current && verticalContainerRef.current) {
-        if (scrollable) {
-          dropdownRef.current.classList.add(styles.nowrap);
-        }
-
         // Recalculating the position clamps the scroll offset of the list, so restore it afterwards.
+        // The offsets are read before and restored after the content is forced onto single lines, which shrinks it.
         const scrolled =
           keepDropBlockStart === undefined
             ? []
             : [verticalContainerRef.current, ...Array.from(verticalContainerRef.current.querySelectorAll('*'))]
                 .filter(element => element.scrollTop > 0)
                 .map(element => [element, element.scrollTop] as const);
+
+        if (scrollable) {
+          dropdownRef.current.classList.add(styles.nowrap);
+        }
+
         setDropdownPosition(
           ...calculatePosition(
             dropdownRef.current,
@@ -449,12 +451,12 @@ const InternalDropdown = ({
           dropdownRef.current,
           verticalContainerRef.current
         );
-        scrolled.forEach(([element, scrollTop]) => (element.scrollTop = scrollTop));
         keepDropBlockStart = undefined;
 
         if (scrollable) {
           dropdownRef.current.classList.remove(styles.nowrap);
         }
+        scrolled.forEach(([element, scrollTop]) => (element.scrollTop = scrollTop));
       }
     };
     onDropdownOpen();

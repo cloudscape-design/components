@@ -590,6 +590,31 @@ describe('Dropdown Component', () => {
       scrollTop.mockRestore();
       setScrollTop.mockRestore();
     });
+
+    test('reads and restores the scroll offset while the content is not forced onto single lines', () => {
+      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
+      const isSingleLine = () => !!document.querySelector('[class*="nowrap"]');
+      const singleLineDuring = { calculatePosition: false, reads: [] as boolean[], writes: [] as boolean[] };
+      (calculatePosition as jest.Mock).mockImplementationOnce(() => {
+        singleLineDuring.calculatePosition = isSingleLine();
+        return upwards;
+      });
+      const scrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => {
+        singleLineDuring.reads.push(isSingleLine());
+        return 40;
+      });
+      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {
+        singleLineDuring.writes.push(isSingleLine());
+      });
+      rerender(element('b'));
+      scrollTop.mockRestore();
+      setScrollTop.mockRestore();
+      // Single lines are shrinking the content, so the offset must not be read or written while they apply.
+      expect(singleLineDuring.calculatePosition).toBe(true);
+      expect(singleLineDuring.reads.length).toBeGreaterThan(0);
+      expect(singleLineDuring.writes.length).toBeGreaterThan(0);
+      expect([...singleLineDuring.reads, ...singleLineDuring.writes]).not.toContain(true);
+    });
   });
 
   describe('width CSS variables', () => {
