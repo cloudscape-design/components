@@ -9,11 +9,10 @@
 @use '../../calendar/calendar' as calendar;
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 
-$options-grid-option-size: 36px;
-$options-grid-max-option-gap: 15px;
+$options-grid-max-option-size: 64px;
 // The number of columns of every row, set by the options grid.
 $options-grid-columns-prop: --awsui-internal-options-grid-columns;
-$options-grid-selected-focus-gutter: 2px;
+$options-grid-focus-gutter: 2px;
 
 .custom-range {
   // This padding aligns the custom range selection with the radio labels
@@ -63,7 +62,7 @@ $options-grid-selected-focus-gutter: 2px;
 }
 
 .options-grid-heading {
-  color: awsui.$color-text-body-secondary;
+  color: awsui.$color-text-form-label;
   font-weight: typographyConstants.$font-weight-bold;
   // Only the first letter, since the unit labels come from `formatUnit` in the builder's casing.
   &::first-letter {
@@ -73,12 +72,9 @@ $options-grid-selected-focus-gutter: 2px;
 
 .options-grid-row {
   display: grid;
-  // The columns have the same width in every row, so the options are aligned. The space between the options is
-  // flexible up to a maximum, so the row does not take more width than it needs.
-  grid-template-columns: repeat(
-    var(#{$options-grid-columns-prop}),
-    minmax(0, calc(#{$options-grid-option-size} + #{$options-grid-max-option-gap} - #{awsui.$space-xxs}))
-  );
+  // The columns have the same width in every row, so the options are aligned. The options stretch up to a maximum
+  // width when there is space, so the row does not take more width than it needs.
+  grid-template-columns: repeat(var(#{$options-grid-columns-prop}), minmax(0, #{$options-grid-max-option-size}));
   gap: awsui.$space-xxs;
 }
 
@@ -87,34 +83,27 @@ $options-grid-selected-focus-gutter: 2px;
   @include styles.styles-reset;
   @include styles.font-body-m;
   box-sizing: border-box;
-  justify-self: center;
   inline-size: 100%;
-  max-inline-size: $options-grid-option-size;
   padding-block: awsui.$space-xxs;
   padding-inline: awsui.$space-xs;
   text-align: center;
   cursor: pointer;
   position: relative;
-  border-block: awsui.$border-width-field solid;
-  border-inline: awsui.$border-width-field solid;
+  background-color: transparent;
+  color: calendar.$grid-date-color;
+  // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
+  border-block: awsui.$border-width-field solid transparent;
+  border-inline: awsui.$border-width-field solid transparent;
   border-start-start-radius: awsui.$border-radius-item;
   border-start-end-radius: awsui.$border-radius-item;
   border-end-start-radius: awsui.$border-radius-item;
   border-end-end-radius: awsui.$border-radius-item;
+  // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
   &:focus-within {
     z-index: 1;
-  }
-}
-// The ring is at the border of the option, which has no cell around it as the days of the calendar do.
-// The selected option has a background of the color of the ring, so its ring is separated from it by a gap.
-.options-grid-option:not(.options-grid-option-selected):focus-within {
-  @include focus-visible.when-visible-unfocused {
-    @include styles.focus-highlight(0px, awsui.$border-radius-item);
-  }
-}
-.options-grid-option-selected:focus-within {
-  @include focus-visible.when-visible-unfocused {
-    @include styles.focus-highlight($options-grid-selected-focus-gutter, awsui.$border-radius-item);
+    @include focus-visible.when-visible-unfocused {
+      @include styles.focus-highlight($options-grid-focus-gutter, awsui.$border-radius-item);
+    }
   }
 }
 .options-grid-input {
@@ -129,17 +118,10 @@ $options-grid-selected-focus-gutter: 2px;
   cursor: pointer;
 }
 // The colors of the states. The selected option has no hover style.
-.options-grid-option:not(.options-grid-option-selected) {
-  &:not(:hover) {
-    background-color: transparent;
-    border-color: awsui.$color-border-dropdown-item-default;
-    color: calendar.$grid-date-color;
-  }
-  &:hover {
-    background-color: calendar.$grid-hover-background-color;
-    border-color: calendar.$grid-hover-border-color;
-    color: awsui.$color-text-calendar-date-hover;
-  }
+.options-grid-option:not(.options-grid-option-selected):hover {
+  background-color: calendar.$grid-hover-background-color;
+  border-color: calendar.$grid-hover-border-color;
+  color: awsui.$color-text-calendar-date-hover;
 }
 .options-grid-option-selected {
   background-color: calendar.$grid-selected-background-color;

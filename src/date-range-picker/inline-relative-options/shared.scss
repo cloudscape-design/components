@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @use '../../internal/styles/tokens' as awsui;
+@use '../../internal/styles/utils/theming' as theming;
 
 // The inline relative options and the trigger share the look of the segments of the segmented control: the same box and
 // the same focus ring.
@@ -23,3 +24,19 @@ $box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field}
 
 // The radius of the focus ring, which is concentric with the box.
 $focus-ring-radius: calc(#{$box-radius} + #{$focus-ring-gutter});
+
+@mixin box-radius {
+  border-start-start-radius: $box-radius;
+  border-start-end-radius: $box-radius;
+  border-end-start-radius: $box-radius;
+  border-end-end-radius: $box-radius;
+}
+
+// The look of the box of an option or of the trigger when hovered. The text color is `$hover-color`.
+$hover-color: awsui.$color-text-segment-hover;
+@mixin hover-box {
+  background: awsui.$color-background-segment-hover;
+  @include theming.one-theme-only {
+    box-shadow: inset 0 0 0 awsui.$border-width-field awsui.$color-border-segment-hover;
+  }
+}
