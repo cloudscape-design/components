@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
 
-import { useContainerQuery } from '@cloudscape-design/component-toolkit';
-
-import { Box, DateRangePicker, DateRangePickerProps, FormField, SegmentedControl, SpaceBetween } from '~components';
+import { DateRangePicker, DateRangePickerProps, FormField, SegmentedControl, SpaceBetween } from '~components';
 
 import { useAppContext } from '../app/app-context';
 import { SimplePage } from '../app/templates';
@@ -43,15 +41,12 @@ export default function InlineRelativeOptionsPage() {
   const { props, settings, setSettings } = useDateRangePickerSettings({
     hasValue: false,
     relativeOptionsLayout: 'grid',
-    // The wrapper clips its content, which the resize handle requires, so by default the dropdown renders outside of it.
-    expandToViewport: true,
   });
-  const [measuredWidth, measureRef] = useContainerQuery<number>(entry => entry.contentBoxWidth);
 
   return (
     <SimplePage
       title="Date range picker: inline relative options"
-      subtitle="Drag the bottom-right corner of the dashed box, or pick a width, to resize the container the component reacts to."
+      subtitle="Pick a width to change the space available to the component, inside the dashed box."
       settings={
         <SpaceBetween size="l">
           <FormField label="Container width">
@@ -66,31 +61,16 @@ export default function InlineRelativeOptionsPage() {
       }
       screenshotArea={{}}
     >
-      <SpaceBetween size="s">
-        <div
-          style={{
-            position: 'relative',
-            inlineSize: containerWidth,
-            maxInlineSize: '100%',
-            overflow: 'hidden',
-            resize: 'horizontal',
-            border: '2px dashed #7d8998',
-            padding: 8,
-          }}
-        >
-          <div ref={measureRef}>
-            <FormField label="Time range">
-              <DateRangePicker
-                {...props}
-                relativeOptions={relativeOptions}
-                inlineRelativeOptions={inlineRelativeOptions}
-                placeholder={undefined}
-              />
-            </FormField>
-          </div>
-        </div>
-        <Box variant="small">Width available to the component: {measuredWidth ?? '…'}px</Box>
-      </SpaceBetween>
+      <div style={{ inlineSize: containerWidth, maxInlineSize: '100%', border: '2px dashed #7d8998', padding: 8 }}>
+        <FormField label="Time range">
+          <DateRangePicker
+            {...props}
+            relativeOptions={relativeOptions}
+            inlineRelativeOptions={inlineRelativeOptions}
+            placeholder={undefined}
+          />
+        </FormField>
+      </div>
     </SimplePage>
   );
 }

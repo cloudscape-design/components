@@ -5,6 +5,7 @@ import { render, screen, within } from '@testing-library/react';
 
 import '../../__a11y__/to-validate-a11y';
 import DateRangePicker, { DateRangePickerProps } from '../../../lib/components/date-range-picker';
+import FormField from '../../../lib/components/form-field';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import { KeyCode } from '../../internal/keycode';
 import { i18nStrings as baseI18nStrings } from './i18n-strings';
@@ -79,6 +80,48 @@ describe('Date range picker: inline relative options', () => {
     expect(wrapper.findInlineRelativeOptions()).toHaveLength(3);
   });
 
+  describe('labelling with a form field', () => {
+    function renderInFormField(props: Partial<DateRangePickerProps> = {}) {
+      const { container } = render(
+        <FormField label="Time range">
+          <DateRangePicker {...defaultProps} {...props} />
+        </FormField>
+      );
+      return { container, wrapper: createWrapper(container).findDateRangePicker()! };
+    }
+    test('labels the whole component and not the trigger when there are inline options', () => {
+      const { wrapper } = renderInFormField();
+      expect(screen.getByRole('group', { name: 'Time range Date range picker' })).toBe(wrapper.getElement());
+      expect(wrapper.findTrigger().getElement().id).toBe('');
+      expect(wrapper.findTrigger().getElement()).toHaveAccessibleName('Custom');
+    });
+    test('does not open the dropdown when clicking the label', () => {
+      const { wrapper } = renderInFormField();
+      screen.getByText('Time range').click();
+      expect(wrapper.findDropdown()).toBeNull();
+    });
+    test('labels the trigger as without inline options when the options are hidden by an absolute range', () => {
+      const { wrapper } = renderInFormField({
+        value: { type: 'absolute', startDate: '2024-01-01T00:00:00', endDate: '2024-01-02T00:00:00' },
+      });
+      expect(screen.queryByRole('group', { name: 'Time range Date range picker' })).toBeNull();
+      expect(wrapper.findTrigger().getElement().id).not.toBe('');
+      expect(wrapper.findTrigger().getElement()).toHaveAccessibleName(
+        expect.stringContaining('Time range Date range picker')
+      );
+      screen.getByText('Time range').click();
+      expect(wrapper.findDropdown()).not.toBeNull();
+    });
+    test('labels the trigger when there are no inline options', () => {
+      const { wrapper } = renderInFormField({ inlineRelativeOptions: [] });
+      expect(wrapper.findTrigger().getElement()).toHaveAccessibleName('Time range Date range picker');
+      expect(screen.queryByRole('group', { name: 'Time range Date range picker' })).toBeNull();
+    });
+    test('has no accessibility violations', async () => {
+      const { container } = renderInFormField();
+      await expect(container).toValidateA11y();
+    });
+  });
   test('does not display options when there are none, or when only absolute ranges are supported', () => {
     expect(renderDateRangePicker({ inlineRelativeOptions: [] }).wrapper.findInlineRelativeOptions()).toHaveLength(0);
     expect(
