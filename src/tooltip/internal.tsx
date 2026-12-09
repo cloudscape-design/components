@@ -9,6 +9,7 @@ import { getBaseProps } from '../internal/base-component';
 import { Transition } from '../internal/components/transition';
 import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
+import { usePortalModeClasses } from '../internal/hooks/use-portal-mode-classes';
 import PopoverArrow from '../popover/arrow';
 import PopoverBody from '../popover/body';
 import PopoverContainer from '../popover/container';
@@ -44,6 +45,10 @@ export default function InternalTooltip({
     trackRef.current = element;
   }, [getTrack]);
 
+  // The portal is appended to the document body, so it copies the mode classes from the trigger's ancestors.
+  // Declared after the effect above, so the tracked element is set by the time the classes are detected.
+  const portalClasses = usePortalModeClasses(trackRef as React.RefObject<HTMLElement>, { resetVisualContext: true });
+
   useEffect(() => {
     const controller = new AbortController();
     window.addEventListener(
@@ -72,7 +77,7 @@ export default function InternalTooltip({
     <Portal>
       <div
         {...baseProps}
-        className={clsx(testUtilStyles.root, styles.root, baseProps.className)}
+        className={clsx(testUtilStyles.root, styles.root, portalClasses, baseProps.className)}
         ref={__internalRootRef}
         data-awsui-referrer-id={referrerId}
         role="tooltip"
