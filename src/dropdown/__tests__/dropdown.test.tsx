@@ -9,6 +9,8 @@ import customCssProps from '../../../lib/components/internal/generated/custom-cs
 import { useMobile } from '../../../lib/components/internal/hooks/use-mobile';
 import DropdownWrapper from '../../../lib/components/test-utils/dom/internal/dropdown';
 
+import styles from '../../../lib/components/dropdown/styles.selectors.js';
+
 const outsideId = 'outside';
 
 function renderDropdown(dropdown: React.ReactNode): [DropdownWrapper, HTMLElement] {
@@ -603,7 +605,7 @@ describe('Dropdown Component', () => {
 
     test('reads and restores the scroll offset while the content is not forced onto single lines', () => {
       const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-      const isSingleLine = () => !!document.querySelector('[class*="nowrap"]');
+      const isSingleLine = () => !!document.querySelector(`.${styles.nowrap}`);
       const singleLineDuring = { calculatePosition: false, reads: [] as boolean[], writes: [] as boolean[] };
       (calculatePosition as jest.Mock).mockImplementationOnce(() => {
         singleLineDuring.calculatePosition = isSingleLine();
