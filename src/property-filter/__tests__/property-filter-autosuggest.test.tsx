@@ -11,6 +11,7 @@ import PropertyFilterAutosuggest from '../../../lib/components/property-filter/p
 import createWrapper from '../../../lib/components/test-utils/dom';
 import AutosuggestWrapper from '../../../lib/components/test-utils/dom/autosuggest';
 
+import dropdownStyles from '../../../lib/components/dropdown/styles.selectors.js';
 import tabTrapStyles from '../../../lib/components/internal/components/tab-trap/styles.selectors.js';
 
 const options: AutosuggestProps.Options = [
@@ -296,14 +297,19 @@ describe('Property filter autosuggest', () => {
         const calls = (calculatePosition as jest.Mock).mock.calls;
         return calls[calls.length - 1][KEEP_DROP_BLOCK_START_ARG];
       };
+      const isAboveTrigger = () => !!document.querySelector(`.${dropdownStyles['dropdown-drop-up']}`);
       afterEach(() => (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition));
 
       test('is kept when the content of the open dropdown changes', () => {
-        (calculatePosition as jest.Mock).mockImplementation(() => above);
+        // Only the first position is replaced, to open the dropdown above its trigger because jsdom has no geometry to
+        // do so. The position after the content changed comes from the real code.
+        (calculatePosition as jest.Mock).mockImplementationOnce(() => above);
         const { wrapper, rerender } = renderAutosuggest(element({ parsedStep: 'property' }));
         wrapper.focus();
         expect(lastKeepArg()).toBeUndefined();
+        expect(isAboveTrigger()).toBe(true);
         rerender(element({ parsedStep: 'operator' }));
+        expect(isAboveTrigger()).toBe(true);
         expect(lastKeepArg()).toBe(true);
       });
     });
