@@ -8,6 +8,7 @@ import Dropdown from '../../../lib/components/dropdown/internal';
 import customCssProps from '../../../lib/components/internal/generated/custom-css-properties';
 import { useMobile } from '../../../lib/components/internal/hooks/use-mobile';
 import DropdownWrapper from '../../../lib/components/test-utils/dom/internal/dropdown';
+import { createScrollModel } from '../../__tests__/scroll-model';
 
 import styles from '../../../lib/components/dropdown/styles.selectors.js';
 
@@ -510,6 +511,9 @@ describe('Dropdown Component', () => {
       const calls = (calculatePosition as jest.Mock).mock.calls;
       return calls[calls.length - 1][KEEP_DROP_BLOCK_START_ARG];
     };
+    // The class a dropdown above its trigger has. Positions come from the real code, apart from the first one of each
+    // test, which is replaced to open the dropdown above its trigger because jsdom has no geometry to do so.
+    const isAboveTrigger = () => !!document.querySelector(`.${styles['dropdown-drop-up']}`);
     const renderOpened = (props: { expandToViewport: boolean; preserve: boolean }) => {
       (calculatePosition as jest.Mock).mockClear();
       (calculatePosition as jest.Mock).mockImplementationOnce(() => upwards);
@@ -531,8 +535,8 @@ describe('Dropdown Component', () => {
     test.each([false, true])('keeps the side after a content key change when opted in, expandToViewport=%s', etv => {
       const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: true });
       rerender(element('b'));
+      expect(isAboveTrigger()).toBe(true);
       expect(lastKeepArg()).toBe(true);
-      expect(document.querySelector(`.${styles['dropdown-drop-up']}`)).not.toBeNull();
     });
 
     test('does not keep the side of an earlier opening when the dropdown is opened again', () => {
@@ -542,14 +546,15 @@ describe('Dropdown Component', () => {
       );
       rerender(element(false));
       rerender(element(true));
+      expect(isAboveTrigger()).toBe(false);
       expect(lastKeepArg()).toBeUndefined();
     });
 
     test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
       const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: false });
       rerender(element('b'));
+      expect(isAboveTrigger()).toBe(false);
       expect(lastKeepArg()).toBeUndefined();
-      expect(document.querySelector(`.${styles['dropdown-drop-up']}`)).toBeNull();
     });
 
     test.each([false, true])(
@@ -565,6 +570,7 @@ describe('Dropdown Component', () => {
             __preserveSideOnContentKeyChange={true}
           />
         );
+        expect(isAboveTrigger()).toBe(false);
         expect(lastKeepArg()).toBeUndefined();
       }
     );
@@ -576,6 +582,7 @@ describe('Dropdown Component', () => {
         const calls = (calculatePosition as jest.Mock).mock.calls.length;
         rerender(element(changesKey ? 'b' : 'a', { minWidth: 'trigger', maxWidth: 'trigger' }));
         expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
+        expect(isAboveTrigger()).toBe(false);
         expect(lastKeepArg()).toBeUndefined();
       });
       test.each([false, true])('interior, content key change=%s', changesKey => {
@@ -591,61 +598,108 @@ describe('Dropdown Component', () => {
         (useMobile as jest.Mock).mockReturnValue(true);
         rerender(element(changesKey ? 'b' : 'a'));
         expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
+        expect(isAboveTrigger()).toBe(false);
         expect(lastKeepArg()).toBeUndefined();
       });
-    });
-
-    test('restores the scroll offset of the content after a content key change', () => {
-      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-      const scrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(40);
-      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {});
-      rerender(element('b'));
-      expect(setScrollTop).toHaveBeenCalledWith(40);
-      scrollTop.mockRestore();
-      setScrollTop.mockRestore();
-    });
-
-    test('does not touch the scroll offset of the content when not opted in', () => {
-      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: false });
-      const getScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(40);
-      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {});
-      rerender(element('b'));
-      expect(setScrollTop).not.toHaveBeenCalled();
-      getScrollTop.mockRestore();
-      setScrollTop.mockRestore();
     });
 
     test('lets a window scroll after a content key change choose the side again', () => {
       const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
       rerender(element('b'));
+      expect(isAboveTrigger()).toBe(true);
       expect(lastKeepArg()).toBe(true);
       fireEvent.scroll(window);
+      expect(isAboveTrigger()).toBe(false);
       expect(lastKeepArg()).toBeUndefined();
     });
+  });
 
-    test('reads and restores the scroll offset while the content is not forced onto single lines', () => {
-      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-      const isSingleLine = () => !!document.querySelector(`.${styles.nowrap}`);
-      const singleLineDuring = { calculatePosition: false, reads: [] as boolean[], writes: [] as boolean[] };
-      (calculatePosition as jest.Mock).mockImplementationOnce(() => {
-        singleLineDuring.calculatePosition = isSingleLine();
-        return upwards;
+  describe('keeping the scroll offset of a list when an item is added while the dropdown is open', () => {
+    // Wrapped items are three lines high. While the dropdown is measured, every item is forced onto a single line.
+    const LINE = 20;
+    const WRAPPED_LINES = 3;
+    const LIST_HEIGHT = 200;
+    const SCROLLED = 1500;
+    const ITEMS = 40;
+    const actualCalculatePosition = jest.requireActual(
+      '../../../lib/components/dropdown/dropdown-fit-handler'
+    ).calculatePosition;
+    let scroll: ReturnType<typeof createScrollModel>;
+
+    beforeEach(() => {
+      scroll = createScrollModel();
+      // Measuring the dropdown makes a browser lay out its content, which clamps the offsets of lists that shrank.
+      (calculatePosition as jest.Mock).mockImplementation((...args) => {
+        scroll.layout();
+        return actualCalculatePosition(...args);
       });
-      const scrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => {
-        singleLineDuring.reads.push(isSingleLine());
-        return 40;
+    });
+    afterEach(() => {
+      scroll.restore();
+      (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition);
+    });
+
+    const dropdown = (itemCount: number, props: { expandToViewport: boolean; preserve: boolean }) => (
+      <Dropdown
+        trigger={<button />}
+        open={true}
+        expandToViewport={props.expandToViewport}
+        __preserveSideOnContentKeyChange={props.preserve}
+        contentKey={`${itemCount} items`}
+        content={
+          <ul data-testid="list">
+            {Array.from({ length: itemCount }, (_, index) => (
+              <li key={index}>Item {index}</li>
+            ))}
+          </ul>
+        }
+      />
+    );
+
+    const renderScrolledList = (props: { expandToViewport: boolean; preserve: boolean }, scrolledTo = SCROLLED) => {
+      const { rerender } = render(dropdown(ITEMS, props));
+      const list = screen.getByTestId('list');
+      const singleLine = () => !!list.closest(`.${styles.nowrap}`);
+      scroll.makeScrollable(list, 'list', {
+        clientHeight: LIST_HEIGHT,
+        scrollHeight: () => list.children.length * LINE * (singleLine() ? 1 : WRAPPED_LINES),
       });
-      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {
-        singleLineDuring.writes.push(isSingleLine());
-      });
-      rerender(element('b'));
-      scrollTop.mockRestore();
-      setScrollTop.mockRestore();
-      // Single lines are shrinking the content, so the offset must not be read or written while they apply.
-      expect(singleLineDuring.calculatePosition).toBe(true);
-      expect(singleLineDuring.reads.length).toBeGreaterThan(0);
-      expect(singleLineDuring.writes.length).toBeGreaterThan(0);
-      expect([...singleLineDuring.reads, ...singleLineDuring.writes]).not.toContain(true);
+      if (scrolledTo > 0) {
+        // Only the wrapped list is long enough to scroll that far: forced onto single lines it cannot be scrolled as far.
+        expect(ITEMS * LINE - LIST_HEIGHT).toBeLessThan(scrolledTo);
+        list.scrollTop = scrolledTo;
+        expect(list.scrollTop).toBe(scrolledTo);
+      }
+      scroll.clearWrites();
+      return { list, addItem: () => rerender(dropdown(ITEMS + 1, props)) };
+    };
+
+    test.each([false, true])(
+      'a scrolled list of wrapped items stays at its offset when an item is added, expandToViewport=%s',
+      expandToViewport => {
+        const { list, addItem } = renderScrolledList({ expandToViewport, preserve: true });
+        addItem();
+        expect(list.children.length).toBe(ITEMS + 1);
+        expect(list.scrollTop).toBe(SCROLLED);
+      }
+    );
+
+    test('only the scrolled list is scrolled again when an item is added', () => {
+      const { addItem } = renderScrolledList({ expandToViewport: false, preserve: true });
+      addItem();
+      expect(scroll.writes()).toEqual([`list=${SCROLLED}`]);
+    });
+
+    test('nothing is scrolled when an item is added to a list that was not scrolled', () => {
+      const { addItem } = renderScrolledList({ expandToViewport: false, preserve: true }, 0);
+      addItem();
+      expect(scroll.writes()).toEqual([]);
+    });
+
+    test('nothing is scrolled again when the dropdown does not ask to keep the offset', () => {
+      const { addItem } = renderScrolledList({ expandToViewport: false, preserve: false });
+      addItem();
+      expect(scroll.writes()).toEqual([]);
     });
   });
 
