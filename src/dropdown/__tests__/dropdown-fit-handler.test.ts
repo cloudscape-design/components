@@ -438,3 +438,12 @@ describe('calculatePosition for a dropdown with keepDropBlockStart', () => {
     expect(getExteriorPosition(true)).toMatchObject({ dropBlockStart: true });
   });
 });
+
+test('positions an interior dropdown above its trigger near the viewport bottom without an overflow parent', () => {
+  const trigger = getSizedElement(100, 30, window.innerHeight - 50, 100);
+  const dropdown = getSizedElement(150, 200);
+  const container = document.createElement('div');
+  const [position] = calculatePosition(dropdown, trigger, container, true, false, false, false, false, false);
+
+  expect(position).toMatchObject({ dropBlockStart: true, insetBlockEnd: '20px' });
+});

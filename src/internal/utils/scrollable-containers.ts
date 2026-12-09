@@ -24,6 +24,16 @@ export const getOverflowParents = (element: HTMLElement): HTMLElement[] => {
   return parents;
 };
 
+export function getViewportDimensions(element: HTMLElement): BoundingBox {
+  const owningWindow = element.ownerDocument.defaultView ?? window;
+  return {
+    blockSize: owningWindow.visualViewport?.height ?? owningWindow.innerHeight,
+    inlineSize: owningWindow.visualViewport?.width ?? owningWindow.innerWidth,
+    insetBlockStart: 0,
+    insetInlineStart: 0,
+  };
+}
+
 export const getOverflowParentDimensions = ({
   element,
   excludeClosestParent = false,
@@ -49,6 +59,10 @@ export const getOverflowParentDimensions = ({
         };
       });
 
+  if (excludeClosestParent && !expandToViewport) {
+    parents.shift();
+  }
+
   if (canExpandOutsideViewport && !expandToViewport) {
     const document = element.ownerDocument;
     const documentDimensions = document.documentElement.getBoundingClientRect();
@@ -59,17 +73,7 @@ export const getOverflowParentDimensions = ({
       insetInlineStart: documentDimensions.left,
     });
   } else {
-    const owningWindow = element.ownerDocument.defaultView ?? window;
-    parents.push({
-      blockSize: owningWindow.visualViewport?.height ?? owningWindow.innerHeight,
-      inlineSize: owningWindow.visualViewport?.width ?? owningWindow.innerWidth,
-      insetBlockStart: 0,
-      insetInlineStart: 0,
-    });
-  }
-
-  if (excludeClosestParent && !expandToViewport) {
-    parents.shift();
+    parents.push(getViewportDimensions(element));
   }
 
   return parents;
