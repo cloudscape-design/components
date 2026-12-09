@@ -134,7 +134,7 @@ describe('Date range picker: relative options grid', () => {
 
   describe('default options', () => {
     test('shows default options when there are no relative options', () => {
-      const { dropdown } = renderDateRangePicker({ relativeOptions: [] });
+      const { dropdown } = renderDateRangePicker({ relativeOptions: undefined });
 
       expect(getGridOptionLabels(dropdown)).toEqual([
         ...['5', '10', '15', '30', '45'],
@@ -150,8 +150,13 @@ describe('Date range picker: relative options grid', () => {
       expect(getGridGroupSize('months')).toBe(5);
     });
 
+    test('shows no options, only the custom range fields, when the relative options are empty', () => {
+      const { dropdown } = renderDateRangePicker({ relativeOptions: [], rangeSelectorMode: 'relative-only' });
+      expect(dropdown.findRelativeRangeGridOptions()).toHaveLength(0);
+      expect(dropdown.findCustomRelativeRangeDuration()).not.toBeNull();
+    });
     test('shows only the days or longer units when there is no time', () => {
-      const { dropdown } = renderDateRangePicker({ relativeOptions: [], dateOnly: true });
+      const { dropdown } = renderDateRangePicker({ relativeOptions: undefined, dateOnly: true });
 
       expect(getGridGroupSize('days')).toBe(5);
       expect(getGridGroupSize('weeks')).toBe(5);
@@ -160,14 +165,17 @@ describe('Date range picker: relative options grid', () => {
     });
 
     test('shows only months with month granularity', () => {
-      const { dropdown } = renderDateRangePicker({ relativeOptions: [], granularity: 'month' });
+      const { dropdown } = renderDateRangePicker({ relativeOptions: undefined, granularity: 'month' });
 
       expect(getGridOptionLabels(dropdown)).toEqual(['1', '2', '3', '6', '12']);
     });
 
     test('opens in relative mode and applies a default option with its key', () => {
       const onChange = jest.fn();
-      const { dropdown } = renderDateRangePicker({ relativeOptions: [], onChange: event => onChange(event.detail) });
+      const { dropdown } = renderDateRangePicker({
+        relativeOptions: undefined,
+        onChange: event => onChange(event.detail),
+      });
 
       dropdown.findRelativeRangeGridOptions()[3].click();
       dropdown.findApplyButton().click();
@@ -178,7 +186,7 @@ describe('Date range picker: relative options grid', () => {
     });
 
     test('does not show default options in the default layout', () => {
-      const { dropdown } = renderDateRangePicker({ relativeOptions: [], relativeOptionsLayout: 'default' });
+      const { dropdown } = renderDateRangePicker({ relativeOptions: undefined, relativeOptionsLayout: 'default' });
 
       expect(dropdown.findRelativeRangeGridOptions()).toHaveLength(0);
     });

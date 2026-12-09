@@ -117,7 +117,7 @@ describe('Date range picker', () => {
             granularity,
             dateOnly,
             relativeOptions: [
-              ...defaultProps.relativeOptions,
+              ...(defaultProps.relativeOptions ?? []),
               {
                 key: `previous-3-${granularity === 'day' ? 'days' : 'months'}`,
                 amount: 3,

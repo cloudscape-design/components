@@ -104,7 +104,7 @@ const DateRangePicker = React.forwardRef(
       onChange,
       onBlur,
       onFocus,
-      relativeOptions = [],
+      relativeOptions,
       inlineRelativeOptions = [],
       i18nStrings,
       isValidRange = () => ({ valid: true }),

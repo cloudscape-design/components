@@ -219,7 +219,7 @@ export interface DateRangePickerProps
    *
    * * `default` (default) shows `relativeOptions` as a list, followed by the custom range option.
    * * `grid` shows `relativeOptions` grouped by unit, with the custom range fields always visible.
-   *   When `relativeOptions` is empty, a built-in set of options is used.
+   *   When `relativeOptions` is not provided, a built-in set of options is used.
    *
    * Has no effect when `renderRelativeRangeContent` is provided.
    */

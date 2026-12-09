@@ -34,7 +34,6 @@ interface DateRangePickerDropdownProps
       | 'isDateEnabled'
       | 'isValidRange'
       | 'value'
-      | 'relativeOptions'
       | 'showClearButton'
       | 'dateOnly'
       | 'rangeSelectorMode'
@@ -44,6 +43,7 @@ interface DateRangePickerDropdownProps
       Pick<
         DateRangePickerProps,
         | 'startOfWeek'
+        | 'relativeOptions'
         | 'getTimeOffset'
         | 'absoluteFormat'
         | 'timeInputFormat'
@@ -103,9 +103,7 @@ export function DateRangePickerDropdown({
   const isMonthPicker = granularity === 'month';
   const hideTime = dateOnly || isMonthPicker;
   const relativeOptions =
-    relativeOptionsLayout === 'grid' && customRelativeOptions.length === 0
-      ? getDefaultRelativeOptions(dateOnly, granularity)
-      : customRelativeOptions;
+    customRelativeOptions ?? (relativeOptionsLayout === 'grid' ? getDefaultRelativeOptions(dateOnly, granularity) : []);
   const liveRegionRef = useRef<InternalLiveRegionRef>(null);
 
   const [rangeSelectionMode, setRangeSelectionMode] = useState<'absolute' | 'relative'>(
