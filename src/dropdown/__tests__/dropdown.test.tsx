@@ -532,6 +532,7 @@ describe('Dropdown Component', () => {
       const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: true });
       rerender(element('b'));
       expect(lastKeepArg()).toBe(true);
+      expect(document.querySelector(`.${styles['dropdown-drop-up']}`)).not.toBeNull();
     });
 
     test('does not keep the side of an earlier opening when the dropdown is opened again', () => {
@@ -548,6 +549,7 @@ describe('Dropdown Component', () => {
       const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: false });
       rerender(element('b'));
       expect(lastKeepArg()).toBeUndefined();
+      expect(document.querySelector(`.${styles['dropdown-drop-up']}`)).toBeNull();
     });
 
     test.each([false, true])(
