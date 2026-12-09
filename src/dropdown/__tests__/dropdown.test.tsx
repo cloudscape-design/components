@@ -603,6 +603,24 @@ describe('Dropdown Component', () => {
       setScrollTop.mockRestore();
     });
 
+    test('does not touch the scroll offset of the content when not opted in', () => {
+      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: false });
+      const getScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(40);
+      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {});
+      rerender(element('b'));
+      expect(setScrollTop).not.toHaveBeenCalled();
+      getScrollTop.mockRestore();
+      setScrollTop.mockRestore();
+    });
+
+    test('lets a window scroll after a content key change choose the side again', () => {
+      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
+      rerender(element('b'));
+      expect(lastKeepArg()).toBe(true);
+      fireEvent.scroll(window);
+      expect(lastKeepArg()).toBeUndefined();
+    });
+
     test('reads and restores the scroll offset while the content is not forced onto single lines', () => {
       const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
       const isSingleLine = () => !!document.querySelector(`.${styles.nowrap}`);
