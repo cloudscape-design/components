@@ -402,3 +402,39 @@ describe('calculatePosition for an interior dropdown with keepDropBlockStart', (
     });
   });
 });
+
+describe('calculatePosition for a dropdown with keepDropBlockStart', () => {
+  // jsdom's window is 768px high: the trigger at 200-250 has 200px free above and 518px free below.
+  const getExteriorPosition = (keepDropBlockStart?: boolean) => {
+    const trigger = getSizedElement(100, 50, 200, 100);
+    const dropdown = getSizedElement(100, 300, 0, 0);
+    document.body.append(trigger, dropdown);
+    const [position] = calculatePosition(
+      dropdown as HTMLDivElement,
+      trigger,
+      document.createElement('div'),
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      keepDropBlockStart
+    );
+    return position;
+  };
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  test('keeps automatic placement below when undefined', () => {
+    expect(getExteriorPosition()).toMatchObject({ dropBlockStart: false });
+  });
+
+  test('drops up when true, although there is more room below', () => {
+    expect(getExteriorPosition(true)).toMatchObject({ dropBlockStart: true });
+  });
+});
