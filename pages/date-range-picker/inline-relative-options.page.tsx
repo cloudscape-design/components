@@ -18,21 +18,6 @@ const inlineRelativeOptions: ReadonlyArray<DateRangePickerProps.InlineRelativeOp
   { key: 'last-1-week', amount: 1, unit: 'week', priority: 1 },
 ];
 
-const relativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption> = [
-  { key: 'last-5-minutes', amount: 5, unit: 'minute', type: 'relative' },
-  { key: 'last-15-minutes', amount: 15, unit: 'minute', type: 'relative' },
-  { key: 'last-30-minutes', amount: 30, unit: 'minute', type: 'relative' },
-  { key: 'last-1-hour', amount: 1, unit: 'hour', type: 'relative' },
-  { key: 'last-3-hours', amount: 3, unit: 'hour', type: 'relative' },
-  { key: 'last-6-hours', amount: 6, unit: 'hour', type: 'relative' },
-  { key: 'last-12-hours', amount: 12, unit: 'hour', type: 'relative' },
-  { key: 'last-1-day', amount: 1, unit: 'day', type: 'relative' },
-  { key: 'last-3-days', amount: 3, unit: 'day', type: 'relative' },
-  { key: 'last-1-week', amount: 1, unit: 'week', type: 'relative' },
-  { key: 'last-2-weeks', amount: 2, unit: 'week', type: 'relative' },
-  { key: 'last-1-month', amount: 1, unit: 'month', type: 'relative' },
-];
-
 const widthOptions = [320, 480, 640, 800].map(width => ({ id: String(width), text: `${width}px` }));
 
 export default function InlineRelativeOptionsPage() {
@@ -61,14 +46,9 @@ export default function InlineRelativeOptionsPage() {
       }
       screenshotArea={{}}
     >
-      <div style={{ inlineSize: containerWidth, maxInlineSize: '100%', border: '2px dashed #7d8998', padding: 8 }}>
+      <div style={{ inlineSize: containerWidth, maxInlineSize: '100%', border: '1px dashed #7d8998', padding: 8 }}>
         <FormField label="Time range">
-          <DateRangePicker
-            {...props}
-            relativeOptions={relativeOptions}
-            inlineRelativeOptions={inlineRelativeOptions}
-            placeholder={undefined}
-          />
+          <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} />
         </FormField>
       </div>
     </SimplePage>

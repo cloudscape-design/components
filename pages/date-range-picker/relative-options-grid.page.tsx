@@ -36,7 +36,6 @@ export default function RelativeOptionsGridPage() {
   const { props, settings, setSettings } = useDateRangePickerSettings({
     hasValue: false,
     relativeOptionsLayout: 'grid',
-    rangeSelectorMode: 'relative-only',
   });
 
   return (
@@ -55,7 +54,7 @@ export default function RelativeOptionsGridPage() {
         </SpaceBetween>
       }
     >
-      <DateRangePicker {...props} relativeOptions={relativeOptionsSource === 'custom' ? relativeOptions : []} />
+      <DateRangePicker {...props} relativeOptions={relativeOptionsSource === 'custom' ? relativeOptions : undefined} />
     </SimplePage>
   );
 }
