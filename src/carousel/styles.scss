@@ -1,0 +1,224 @@
+/*
+ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+*/
+
+@use '../internal/styles/index' as styles;
+@use '../internal/styles/tokens' as awsui;
+@use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
+
+.root {
+  @include styles.styles-reset;
+  display: flex;
+  flex-direction: column;
+  gap: awsui.$space-s;
+
+  &.fit-height {
+    block-size: 100%;
+  }
+}
+
+.header {
+  // Header styles come from the header component in the slot.
+  min-inline-size: 0;
+}
+
+// The controls come before the items in the DOM. The grid places them visually, so the DOM and Tab order
+// are the same for every `controlsPosition`.
+.body {
+  display: grid;
+  column-gap: awsui.$space-xs;
+  row-gap: awsui.$space-s;
+  align-items: center;
+
+  .fit-height > & {
+    flex: 1;
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+
+// Without a play/pause button its column is left out, so the empty column's gap doesn't shift the controls.
+.controls-position-bottom {
+  grid-template-columns: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    'viewport viewport viewport viewport viewport'
+    '. previous indicators next .';
+
+  &.has-play-pause {
+    grid-template-columns: 1fr auto auto auto auto 1fr;
+    grid-template-areas:
+      'viewport viewport viewport viewport viewport viewport'
+      '. play-pause previous indicators next .';
+  }
+}
+
+.controls-position-sides {
+  grid-template-columns: auto 1fr auto 1fr auto;
+  grid-template-areas:
+    'previous viewport viewport viewport next'
+    '. . indicators . .';
+
+  &.has-play-pause {
+    grid-template-columns: auto 1fr auto auto 1fr auto;
+    grid-template-areas:
+      'previous viewport viewport viewport viewport next'
+      '. . play-pause indicators . .';
+  }
+}
+
+.play-pause {
+  grid-area: play-pause;
+}
+
+.previous {
+  grid-area: previous;
+}
+
+.next {
+  grid-area: next;
+}
+
+.viewport {
+  grid-area: viewport;
+  align-self: stretch;
+  min-inline-size: 0;
+  overflow: hidden;
+
+  &.fit-height {
+    min-block-size: 0;
+  }
+}
+
+.track {
+  display: flex;
+  // Without a fixed size, the negative margin that shifts the track would also widen it.
+  inline-size: 100%;
+  @include styles.with-motion {
+    transition: margin-inline-start awsui.$motion-duration-slow awsui.$motion-easing-show-paced;
+  }
+
+  &.fit-height {
+    block-size: 100%;
+  }
+}
+
+// Pages stretch to the tallest page, so the height doesn't change when the page changes.
+.page {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  display: grid;
+  gap: awsui.$space-m;
+
+  &.fit-height {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  @include focus-visible.when-visible {
+    // The viewport clips anything outside the page, so the ring is drawn inside its edges.
+    @include styles.focus-highlight($gutter: -2px, $z-index: 1);
+  }
+}
+
+.page-inactive {
+  visibility: hidden;
+  @include styles.with-motion {
+    // Keeps the outgoing page visible until the track transition finishes.
+    transition: visibility 0s linear awsui.$motion-duration-slow;
+  }
+}
+
+.item {
+  min-inline-size: 0;
+  // Content larger than the item scrolls instead of being clipped.
+  overflow: auto;
+}
+
+.indicators {
+  grid-area: indicators;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pages-number {
+  @include styles.font-body-m;
+  color: awsui.$color-text-body-secondary;
+  white-space: nowrap;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border-block: 0;
+  border-inline: 0;
+  cursor: pointer;
+  // The padding brings the click target to 24px by 24px while the visible dot stays small.
+  padding-block: awsui.$space-xs;
+  padding-inline: awsui.$space-xs;
+
+  &:focus {
+    outline: none;
+  }
+
+  @include focus-visible.when-visible {
+    @include styles.focus-element-without-border(awsui.$border-radius-control-default-focus-ring);
+  }
+}
+
+.indicator-dot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  block-size: awsui.$space-xs;
+  inline-size: awsui.$space-xs;
+  border-start-start-radius: awsui.$space-xs;
+  border-start-end-radius: awsui.$space-xs;
+  border-end-start-radius: awsui.$space-xs;
+  border-end-end-radius: awsui.$space-xs;
+  background-color: awsui.$color-border-control-default;
+
+  @include styles.with-motion {
+    transition: inline-size awsui.$motion-duration-moderate awsui.$motion-easing-show-paced;
+  }
+
+  // The current dot is a wider pill in a color with at least 3:1 contrast against the other dots.
+  .indicator-active > & {
+    inline-size: awsui.$space-xl;
+    background-color: awsui.$color-text-interactive-active;
+  }
+
+  .indicator:not(.indicator-active):hover > & {
+    background-color: awsui.$color-text-interactive-default;
+  }
+}
+
+.indicator-progress {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  background-color: awsui.$color-background-control-checked;
+  // The fill shows the time until the next page. It is small and gradual, so it keeps moving when the user
+  // prefers reduced motion, as the spinner does. It stops when rotation stops.
+  /* stylelint-disable-next-line @cloudscape-design/no-motion-outside-of-mixin */
+  animation-name: indicator-progress;
+  /* stylelint-disable-next-line @cloudscape-design/no-motion-outside-of-mixin */
+  animation-timing-function: linear;
+  /* stylelint-disable-next-line @cloudscape-design/no-motion-outside-of-mixin */
+  animation-fill-mode: both;
+}
+
+@keyframes indicator-progress {
+  from {
+    inline-size: 0;
+  }
+  to {
+    inline-size: 100%;
+  }
+}

@@ -27,6 +27,7 @@ import ButtonDropdownWrapper from './button-dropdown';
 import ButtonGroupWrapper from './button-group';
 import CalendarWrapper from './calendar';
 import CardsWrapper from './cards';
+import CarouselWrapper from './carousel';
 import CheckboxWrapper from './checkbox';
 import CodeEditorWrapper from './code-editor';
 import CollectionPreferencesWrapper from './collection-preferences';
@@ -132,6 +133,7 @@ export { ButtonDropdownWrapper };
 export { ButtonGroupWrapper };
 export { CalendarWrapper };
 export { CardsWrapper };
+export { CarouselWrapper };
 export { CheckboxWrapper };
 export { CodeEditorWrapper };
 export { CollectionPreferencesWrapper };
@@ -725,6 +727,34 @@ findAllCards(selector?: string): Array<CardsWrapper>;
  * @returns {CardsWrapper | null}
  */
 findClosestCards(): CardsWrapper | null;
+/**
+ * Returns the wrapper of the first Carousel that matches the specified CSS selector.
+ * If no CSS selector is specified, returns the wrapper of the first Carousel.
+ * If no matching Carousel is found, returns \`null\`.
+ *
+ * @param {string} [selector] CSS Selector
+ * @returns {CarouselWrapper | null}
+ */
+findCarousel(selector?: string): CarouselWrapper | null;
+
+/**
+ * Returns an array of Carousel wrapper that matches the specified CSS selector.
+ * If no CSS selector is specified, returns all of the Carousels inside the current wrapper.
+ * If no matching Carousel is found, returns an empty array.
+ *
+ * @param {string} [selector] CSS Selector
+ * @returns {Array<CarouselWrapper>}
+ */
+findAllCarousels(selector?: string): Array<CarouselWrapper>;
+
+/**
+ * Returns the wrapper of the closest parent Carousel for the current element,
+ * or the element itself if it is an instance of Carousel.
+ * If no Carousel is found, returns \`null\`.
+ *
+ * @returns {CarouselWrapper | null}
+ */
+findClosestCarousel(): CarouselWrapper | null;
 /**
  * Returns the wrapper of the first Checkbox that matches the specified CSS selector.
  * If no CSS selector is specified, returns the wrapper of the first Checkbox.
@@ -3343,6 +3373,19 @@ ElementWrapper.prototype.findCards = function(selector) {
 ElementWrapper.prototype.findAllCards = function(selector) {
   return this.findAllComponents(CardsWrapper, selector);
 };
+ElementWrapper.prototype.findCarousel = function(selector) {
+  let rootSelector = \`.\${CarouselWrapper.rootSelector}\`;
+  if("legacyRootSelector" in CarouselWrapper && CarouselWrapper.legacyRootSelector){
+    rootSelector = \`:is(.\${CarouselWrapper.rootSelector}, .\${CarouselWrapper.legacyRootSelector})\`;
+  }
+  // casting to 'any' is needed to avoid this issue with generics
+  // https://github.com/microsoft/TypeScript/issues/29132
+  return (this as any).findComponent(selector ? appendSelector(selector, rootSelector) : rootSelector, CarouselWrapper);
+};
+
+ElementWrapper.prototype.findAllCarousels = function(selector) {
+  return this.findAllComponents(CarouselWrapper, selector);
+};
 ElementWrapper.prototype.findCheckbox = function(selector) {
   let rootSelector = \`.\${CheckboxWrapper.rootSelector}\`;
   if("legacyRootSelector" in CheckboxWrapper && CheckboxWrapper.legacyRootSelector){
@@ -4539,6 +4582,11 @@ ElementWrapper.prototype.findClosestCards = function() {
   // https://github.com/microsoft/TypeScript/issues/29132
   return (this as any).findClosestComponent(CardsWrapper);
 };
+ElementWrapper.prototype.findClosestCarousel = function() {
+  // casting to 'any' is needed to avoid this issue with generics
+  // https://github.com/microsoft/TypeScript/issues/29132
+  return (this as any).findClosestComponent(CarouselWrapper);
+};
 ElementWrapper.prototype.findClosestCheckbox = function() {
   // casting to 'any' is needed to avoid this issue with generics
   // https://github.com/microsoft/TypeScript/issues/29132
@@ -5003,6 +5051,7 @@ import ButtonDropdownWrapper from './button-dropdown';
 import ButtonGroupWrapper from './button-group';
 import CalendarWrapper from './calendar';
 import CardsWrapper from './cards';
+import CarouselWrapper from './carousel';
 import CheckboxWrapper from './checkbox';
 import CodeEditorWrapper from './code-editor';
 import CollectionPreferencesWrapper from './collection-preferences';
@@ -5108,6 +5157,7 @@ export { ButtonDropdownWrapper };
 export { ButtonGroupWrapper };
 export { CalendarWrapper };
 export { CardsWrapper };
+export { CarouselWrapper };
 export { CheckboxWrapper };
 export { CodeEditorWrapper };
 export { CollectionPreferencesWrapper };
@@ -5503,6 +5553,23 @@ findCards(selector?: string): CardsWrapper;
  * @returns {MultiElementWrapper<CardsWrapper>}
  */
 findAllCards(selector?: string): MultiElementWrapper<CardsWrapper>;
+/**
+ * Returns a wrapper that matches the Carousels with the specified CSS selector.
+ * If no CSS selector is specified, returns a wrapper that matches Carousels.
+ *
+ * @param {string} [selector] CSS Selector
+ * @returns {CarouselWrapper}
+ */
+findCarousel(selector?: string): CarouselWrapper;
+
+/**
+ * Returns a multi-element wrapper that matches Carousels with the specified CSS selector.
+ * If no CSS selector is specified, returns a multi-element wrapper that matches Carousels.
+ *
+ * @param {string} [selector] CSS Selector
+ * @returns {MultiElementWrapper<CarouselWrapper>}
+ */
+findAllCarousels(selector?: string): MultiElementWrapper<CarouselWrapper>;
 /**
  * Returns a wrapper that matches the Checkboxes with the specified CSS selector.
  * If no CSS selector is specified, returns a wrapper that matches Checkboxes.
@@ -7185,6 +7252,19 @@ ElementWrapper.prototype.findCards = function(selector) {
 
 ElementWrapper.prototype.findAllCards = function(selector) {
   return this.findAllComponents(CardsWrapper, selector);
+};
+ElementWrapper.prototype.findCarousel = function(selector) {
+  let rootSelector = \`.\${CarouselWrapper.rootSelector}\`;
+  if("legacyRootSelector" in CarouselWrapper && CarouselWrapper.legacyRootSelector){
+    rootSelector = \`:is(.\${CarouselWrapper.rootSelector}, .\${CarouselWrapper.legacyRootSelector})\`;
+  }
+  // casting to 'any' is needed to avoid this issue with generics
+  // https://github.com/microsoft/TypeScript/issues/29132
+  return (this as any).findComponent(selector ? appendSelector(selector, rootSelector) : rootSelector, CarouselWrapper);
+};
+
+ElementWrapper.prototype.findAllCarousels = function(selector) {
+  return this.findAllComponents(CarouselWrapper, selector);
 };
 ElementWrapper.prototype.findCheckbox = function(selector) {
   let rootSelector = \`.\${CheckboxWrapper.rootSelector}\`;
