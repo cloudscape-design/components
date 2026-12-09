@@ -6,6 +6,7 @@ import { render } from '@testing-library/react';
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
 
 import { AutosuggestProps } from '../../../lib/components/autosuggest/interfaces';
+import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import PropertyFilterAutosuggest from '../../../lib/components/property-filter/property-filter-autosuggest';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import AutosuggestWrapper from '../../../lib/components/test-utils/dom/autosuggest';
@@ -16,6 +17,11 @@ const options: AutosuggestProps.Options = [
   { value: '123', label: '123' },
   { value: 'abc', label: 'abc' },
 ];
+
+jest.mock('../../../lib/components/dropdown/dropdown-fit-handler', () => {
+  const originalModule = jest.requireActual('../../../lib/components/dropdown/dropdown-fit-handler');
+  return { ...originalModule, calculatePosition: jest.fn(originalModule.calculatePosition) };
+});
 
 function renderAutosuggest(jsx: React.ReactElement) {
   const { container, rerender } = render(jsx);
@@ -238,5 +244,62 @@ describe('Property filter autosuggest', () => {
     wrapper.focus();
 
     expect(wrapper.findByClassName(tabTrapStyles.root)!.getElement()).toHaveAttribute('tabIndex', '0');
+  });
+
+  describe('dropdown remeasurement', () => {
+    const valueSuggestions: AutosuggestProps.Options = [
+      { label: 'Identifier values', options: [{ value: 'arn:1', __labelPrefix: 'Identifier =' }] },
+    ];
+    type Props = Partial<React.ComponentProps<typeof PropertyFilterAutosuggest>>;
+    const element = (props: Props) => (
+      <PropertyFilterAutosuggest
+        options={options}
+        enteredTextLabel={value => value}
+        value=""
+        onChange={() => {}}
+        statusType="finished"
+        parsedStep="property"
+        {...props}
+      />
+    );
+    const remeasures = (before: Props, after: Props) => {
+      const { wrapper, rerender } = renderAutosuggest(element(before));
+      wrapper.focus();
+      expect(wrapper.findDropdown().findOpenDropdown()).toBeTruthy();
+      const calls = (calculatePosition as jest.Mock).mock.calls.length;
+      rerender(element(after));
+      return (calculatePosition as jest.Mock).mock.calls.length > calls;
+    };
+    test.each([
+      ['crossing a multiple of 16', 15, 16, true],
+      ['staying in a bucket', 16, 31, false],
+      ['crossing the last bucket boundary', 63, 64, true],
+      ['growing past the capped bucket', 64, 200, false],
+    ])('value length %s (%i to %i), remeasures=%s', (_, from, to, expected) => {
+      expect(remeasures({ value: 'a'.repeat(from) }, { value: 'a'.repeat(to) })).toBe(expected);
+    });
+
+    test.each([
+      ['property to operator', true, { parsedStep: 'property' }, { parsedStep: 'operator' }],
+      ['operator to free-text', true, { parsedStep: 'operator' }, { parsedStep: 'free-text' }],
+      ['no step change', false, { parsedStep: 'property' }, { parsedStep: 'property' }],
+      ['status type change', true, { statusType: 'finished' }, { statusType: 'loading' }],
+      ['no status change', false, { statusType: 'finished' }, { statusType: 'finished' }],
+      ['custom form', true, {}, { customForm: { content: <div />, footer: null } }],
+      [
+        'value suggestions appearing in free text',
+        true,
+        { parsedStep: 'free-text' },
+        { parsedStep: 'free-text', options: [...options, ...valueSuggestions] },
+      ],
+      [
+        'value suggestions outside free text',
+        false,
+        { parsedStep: 'operator' },
+        { parsedStep: 'operator', options: [...options, ...valueSuggestions] },
+      ],
+    ] as const)('%s, remeasures=%s', (_, expected, before, after) => {
+      expect(remeasures(before as Props, after as Props)).toBe(expected);
+    });
   });
 });
