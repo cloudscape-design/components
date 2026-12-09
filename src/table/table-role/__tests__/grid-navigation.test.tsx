@@ -6,7 +6,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 
 import { KeyCode } from '../../../../lib/components/internal/keycode';
 import { GridNavigationProvider } from '../../../../lib/components/table/table-role';
-import { actionsColumn, Button, Cell, idColumn, items, nameColumn, TestTable, valueColumn } from './stubs';
+import { actionsColumn, Button, Cell, idColumn, Item, items, nameColumn, TestTable, valueColumn } from './stubs';
 
 function readActiveElement() {
   return document.activeElement ? formatElement(document.activeElement) : null;
@@ -231,7 +231,12 @@ test('throws no error when focusing on incorrect target', () => {
 });
 
 test('restores focus when the node gets removed', async () => {
-  const { container } = render(<TestTable columns={[idColumn, valueColumn]} items={items} />);
+  // The button must be removed by React so that it unregisters from the navigation context.
+  const withoutEditButton = (removedId: null | string) => ({
+    ...valueColumn,
+    cell: (item: Item) => (item.id === removedId ? <span>{item.value}</span> : valueColumn.cell(item)),
+  });
+  const { container, rerender } = render(<TestTable columns={[idColumn, withoutEditButton(null)]} items={items} />);
 
   const editButton = container.querySelector('button[aria-label="Edit value 1"]') as HTMLElement;
   const editButtonCell = editButton.closest('td');
@@ -239,8 +244,8 @@ test('restores focus when the node gets removed', async () => {
   editButton.focus();
   expect(editButton).toHaveFocus();
 
-  editButton.blur();
-  editButton.remove();
+  rerender(<TestTable columns={[idColumn, withoutEditButton('id1')]} items={items} />);
+  expect(editButton).not.toBeInTheDocument();
   await waitFor(() => expect(editButtonCell).toHaveFocus());
 });
 
