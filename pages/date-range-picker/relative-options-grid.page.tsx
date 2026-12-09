@@ -43,7 +43,7 @@ export default function RelativeOptionsGridPage() {
       title="Date range picker: relative options grid"
       settings={
         <SpaceBetween size="m" direction="horizontal">
-          <Settings settings={settings} setSettings={setSettings} relativeModeOnly={true} />
+          <Settings settings={settings} setSettings={setSettings} />
           <FormField label="Relative options">
             <Select
               options={relativeOptionsSources}

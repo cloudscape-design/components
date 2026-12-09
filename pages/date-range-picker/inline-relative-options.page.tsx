@@ -41,7 +41,7 @@ export default function InlineRelativeOptionsPage() {
               onChange={({ detail }) => setUrlParams({ containerWidth: detail.selectedId })}
             />
           </FormField>
-          <Settings settings={settings} setSettings={setSettings} relativeModeOnly={true} />
+          <Settings settings={settings} setSettings={setSettings} />
         </SpaceBetween>
       }
       screenshotArea={{}}
