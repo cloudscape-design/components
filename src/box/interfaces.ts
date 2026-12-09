@@ -32,8 +32,9 @@ export interface BoxProps extends BaseComponentProps {
    * `variant` (or `tagOverride`), so the rendered HTML tag is unaffected.
    *
    * The object accepts the following fields:
-   * - `color` (required) — the coordinated background and foreground color pair. The foreground
-   *   color is applied as the wrapper's CSS `color`, so it only affects content that inherits
+   * - `color` (required) — the coordinated background and foreground color pair. You can set it to
+   *   `indigo`, `green`, `yellow`, `red`, `orange`, `purple`, `grey`, or `teal`. The foreground color
+   *   is applied as the wrapper's CSS `color`, so it only affects content that inherits
    *   the current color (for example an `Icon`, or a nested `Box` with `color="inherit"`).
    *   Content that sets its own color is not overridden.
    * - `aspectRatio` — `auto` (default) lets the wrapper's width follow its content;
@@ -44,9 +45,6 @@ export interface BoxProps extends BaseComponentProps {
    *   `full` together with `aspectRatio: 'equal'` to render a circle.
    *
    * Composes with existing Box props such as `padding` and `margin`.
-   *
-   * This is a One Theme only feature and must not be used in VR.
-   * @awsuiSystem one-theme
    */
   visualAccent?: BoxProps.VisualAccent;
   /**

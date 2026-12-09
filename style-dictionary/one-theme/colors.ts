@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import merge from 'lodash/merge.js';
 
+import { paletteTokens } from '../core/palette-values.js';
 import { expandColorDictionary } from '../utils/index.js';
 import { StyleDictionary } from '../utils/interfaces.js';
 import { tokens as parentTokens } from '../visual-refresh/colors.js';
@@ -158,6 +159,49 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextBadgeBlue: { light: '{colorInfo700}', dark: '{colorInfo300}' },
   colorTextBadgeRed: { light: '{colorError700}', dark: '{colorError400}' },
   colorTextBadgeGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
+
+  // ── Visual accent ─────────────────────────────────────────────────────────
+  colorBackgroundVisualAccentRed: {
+    light: '{colorError100}',
+    dark: 'rgba(255, 61, 61, 0.2)',
+  },
+  colorBackgroundVisualAccentYellow: {
+    light: '{colorWarning100}',
+    dark: 'rgba(251, 211, 50, 0.2)',
+  },
+  colorBackgroundVisualAccentIndigo: {
+    light: '{colorInfo100}',
+    dark: 'rgba(92, 127, 255, 0.2)',
+  },
+  colorBackgroundVisualAccentGreen: {
+    light: '{colorSuccess100}',
+    dark: 'rgba(43, 181, 52, 0.2)',
+  },
+  colorBackgroundVisualAccentOrange: {
+    light: 'rgba(255, 224, 214, 0.6)',
+    dark: 'rgba(255, 75, 20, 0.2)',
+  },
+  colorBackgroundVisualAccentPurple: {
+    light: 'rgba(242, 229, 255, 0.6)',
+    dark: 'rgba(173, 92, 255, 0.2)',
+  },
+  colorBackgroundVisualAccentGrey: {
+    light: '{colorNeutral250}',
+    dark: '{colorNeutral700}',
+  },
+  colorBackgroundVisualAccentTeal: {
+    light: 'rgba(204, 255, 252, 0.7)',
+    dark: 'rgba(0, 173, 162, 0.2)',
+  },
+
+  colorTextVisualAccentRed: { light: '{colorError700}', dark: '{colorError400}' },
+  colorTextVisualAccentYellow: { light: '{colorWarning900}', dark: '{colorWarning200}' },
+  colorTextVisualAccentIndigo: { light: '{colorInfo800}', dark: '{colorInfo300}' },
+  colorTextVisualAccentGreen: { light: '{colorSuccess600}', dark: '{colorSuccess200}' },
+  colorTextVisualAccentGrey: { light: '{colorNeutral850}', dark: '{colorNeutral300}' },
+  colorTextVisualAccentOrange: { light: paletteTokens.colorOrange700!, dark: paletteTokens.colorOrange300! },
+  colorTextVisualAccentPurple: { light: paletteTokens.colorPurple600!, dark: paletteTokens.colorPurple300! },
+  colorTextVisualAccentTeal: { light: paletteTokens.colorTeal600!, dark: paletteTokens.colorTeal300! },
 
   // Flashbar
   colorBackgroundFlashbarError: { light: '#fceded', dark: '#460303' },

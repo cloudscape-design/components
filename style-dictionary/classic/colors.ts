@@ -151,6 +151,8 @@ const tokens: StyleDictionary.ColorsDictionary = {
   colorTextSegmentActive: { dark: '{colorNeutral850}' },
   colorTextSegmentDefault: '{colorTextButtonNormalDefault}',
   colorTextStatusInfo: { dark: '{colorPrimary300}' },
+  colorTextVisualAccentIndigo: { dark: '{colorPrimary300}' },
+  colorTextVisualAccentGrey: { dark: '{colorNeutral300}' },
   colorBoardPlaceholderActive: { light: '{colorNeutral300}', dark: '{colorNeutral600}' },
   colorBoardPlaceholderHover: { light: '{colorPrimary200}', dark: '{colorPrimary600}' },
   colorDragPlaceholderActive: { light: '{colorNeutral300}', dark: '{colorNeutral600}' },
