@@ -198,14 +198,28 @@ describe('filtering input', () => {
         'default = value',
         'stringWithTag = String With Tag Value 1tag1tag2filteringTag1filteringTag2',
       ]);
-      // operator suggestions
+      // operator suggestions, and value suggestions that contain the property label
       act(() => wrapper.setInputValue('string'));
       expect(
         wrapper
           .findDropdown()
           .findOptions()
           .map(optionWrapper => optionWrapper.getElement().textContent)
-      ).toEqual(['string =Equals', 'string !=Does not equal', 'string :Contains', 'string !:Does not contain']);
+      ).toEqual([
+        'string =Equals',
+        'string !=Does not equal',
+        'string :Contains',
+        'string !:Does not contain',
+        'stringWithTag = String With Tag Value 1tag1tag2',
+      ]);
+      // operator suggestions only, once an operator is being typed
+      act(() => wrapper.setInputValue('string !'));
+      expect(
+        wrapper
+          .findDropdown()
+          .findOptions()
+          .map(optionWrapper => optionWrapper.getElement().textContent)
+      ).toEqual(['string !=Does not equal', 'string !:Does not contain']);
       // value suggestions
       act(() => wrapper.setInputValue('string:'));
       expect(
@@ -272,6 +286,44 @@ describe('filtering input', () => {
         'string-other !=Does not equal',
         'string-other :Contains',
         'string-other !:Does not contain',
+      ]);
+    });
+
+    test('keeps value suggestions of other properties, when the text equals a property label', () => {
+      const { propertyFilterWrapper: wrapper } = renderComponent({
+        filteringProperties: [
+          { key: 'type', propertyLabel: 'Workflow type', groupValuesLabel: 'Workflow type values' },
+          { key: 'customer', propertyLabel: 'Customer', groupValuesLabel: 'Customer values' },
+          { key: 'customer-id', propertyLabel: 'Customer ID', groupValuesLabel: 'Customer ID values' },
+        ],
+        filteringOptions: [
+          { propertyKey: 'type', value: 'CustomerOnboarding' },
+          { propertyKey: 'type', value: 'MigrateCustomer' },
+          { propertyKey: 'type', value: 'Backup' },
+          { propertyKey: 'customer', value: 'Acme' },
+        ],
+      });
+      const getOptions = () =>
+        wrapper
+          .findDropdown()
+          .findOptions()
+          .map(optionWrapper => optionWrapper.getElement().textContent);
+
+      act(() => wrapper.setInputValue('custome'));
+      expect(getOptions()).toEqual([
+        'Customer',
+        'Customer ID',
+        'Workflow type = CustomerOnboarding',
+        'Workflow type = MigrateCustomer',
+      ]);
+
+      // The typed property is not suggested again, but properties that contain its label and a space are.
+      act(() => wrapper.setInputValue('customer'));
+      expect(getOptions()).toEqual([
+        'Customer ID',
+        'Customer =Equals',
+        'Workflow type = CustomerOnboarding',
+        'Workflow type = MigrateCustomer',
       ]);
     });
 
