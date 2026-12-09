@@ -590,6 +590,8 @@ describe('Dropdown Component', () => {
         const calls = (calculatePosition as jest.Mock).mock.calls.length;
         rerender(element(changesKey ? 'b' : 'a', { interior: true }));
         expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
+        // An interior dropdown has no drop-up class. One below its trigger is positioned from its top edge.
+        expect(document.querySelector<HTMLElement>(`.${styles.dropdown}`)!.style.insetBlockStart).not.toBe('');
         expect(lastKeepArg()).toBeUndefined();
       });
       test.each([false, true])('mobile breakpoint, content key change=%s', changesKey => {
