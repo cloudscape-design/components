@@ -109,13 +109,13 @@ describe('Date range picker: inline relative options', () => {
     expect(onChange).toHaveBeenCalledWith({ value: { type: 'relative', amount: 1, unit: 'hour' } });
   });
 
-  test('closes the dropdown and moves the focus to the trigger when selecting an option while the dropdown is open', () => {
+  test('closes the dropdown and focuses the option when selecting an option while the dropdown is open', () => {
     const { wrapper } = renderDateRangePicker();
     wrapper.openDropdown();
     expect(wrapper.findDropdown()).not.toBeNull();
     wrapper.findInlineRelativeOptions()[0].click();
     expect(wrapper.findDropdown()).toBeNull();
-    expect(document.activeElement).toBe(wrapper.findTrigger().getElement());
+    expect(document.activeElement).toBe(wrapper.findInlineRelativeOptions()[0].getElement());
   });
   test('keeps the focus on the option when selecting an option while the dropdown is closed', () => {
     const { wrapper } = renderDateRangePicker();

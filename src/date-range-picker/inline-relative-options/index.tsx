@@ -159,7 +159,13 @@ function InlineRelativeOption({
       aria-label={ariaLabel}
       aria-disabled={readOnly ? true : undefined}
       disabled={disabled}
-      onClick={() => !readOnly && onSelect()}
+      onClick={() => {
+        // Some browsers don't focus a button when clicking it, which leaves the focus in the dropdown that closes.
+        ref.current?.focus();
+        if (!readOnly) {
+          onSelect();
+        }
+      }}
     >
       {text}
     </button>

@@ -414,8 +414,7 @@ const DateRangePicker = React.forwardRef(
       );
     };
     const onSelectInlineOption = (option: DateRangePickerProps.InlineRelativeOption) => {
-      // Focus is inside the dropdown while it is open, so it returns to the trigger as for Apply.
-      closeDropdown(isDropDownOpen);
+      setIsDropDownOpen(false);
       fireNonCancelableEvent(onChange, { value: getOptionValue(option) });
     };
     const mergedRef = useMergeRefs(rootRef, __internalRootRef);
