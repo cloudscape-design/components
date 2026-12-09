@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getLogicalBoundingClientRect } from '@cloudscape-design/component-toolkit/internal';
 
-import { BoundingBox, getOverflowParentDimensions, getOverflowParents } from '../internal/utils/scrollable-containers';
+import {
+  BoundingBox,
+  getOverflowParentDimensions,
+  getOverflowParents,
+  getViewportDimensions,
+} from '../internal/utils/scrollable-containers';
 import { LogicalDOMRect } from './dropdown-position';
 import { DropdownWidthConstraint } from './interfaces';
 
@@ -29,20 +34,6 @@ export interface InteriorDropdownPosition extends DropdownPosition {
   insetBlockEnd: string;
   insetBlockStart: string;
 }
-
-const getClosestParentDimensions = (element: HTMLElement): any => {
-  const parents = getOverflowParents(element).map(element => {
-    const { blockSize, inlineSize, insetBlockStart, insetInlineStart } = getLogicalBoundingClientRect(element);
-    return {
-      blockSize,
-      inlineSize,
-      insetBlockStart,
-      insetInlineStart,
-    };
-  });
-
-  return parents.shift();
-};
 
 const getAvailableSpace = ({
   trigger,
@@ -324,8 +315,10 @@ const getInteriorDropdownPosition = (
     insetBlockStart: triggerBlockStart,
     inlineSize: triggerInlineSize,
   } = getLogicalBoundingClientRect(trigger);
-  const { insetBlockStart: parentDropdownBlockStart, blockSize: parentDropdownHeight } =
-    getClosestParentDimensions(trigger);
+  const [closestParent] = getOverflowParents(trigger);
+  const { insetBlockStart: parentDropdownBlockStart, blockSize: parentDropdownHeight } = closestParent
+    ? getLogicalBoundingClientRect(closestParent)
+    : getViewportDimensions(trigger);
 
   let dropInlineStart;
 
