@@ -25,6 +25,12 @@ const suite: TestSuite = {
       screenshotType: 'permutations',
       configuration: { width },
     },
+    {
+      description: `permutations with more than 4 columns at "${breakpoint}"`,
+      path: 'column-layout/permutations-flexible',
+      screenshotType: 'permutations',
+      configuration: { width },
+    },
   ]),
 };
 
