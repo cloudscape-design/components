@@ -36,6 +36,11 @@ const suite: TestSuite = {
       path: 'box/iconography',
       screenshotType: 'screenshotArea',
     },
+    {
+      description: 'visual accent',
+      path: 'box/visual-accent',
+      screenshotType: 'screenshotArea',
+    },
   ],
 };
 
