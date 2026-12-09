@@ -10,8 +10,9 @@
 // The space between a box and its focus ring. It is negative: the ring is 1px inside the box.
 $focus-ring-gutter: -1px;
 
-// The space above and below the box of an option, inside the container. The trigger has the same space around its focus ring.
-$box-inset-block: awsui.$space-static-xxs;
+// The space above and below the box of an option, inside the border of the container. The trigger has the same space
+// around its focus ring.
+$box-inset-block: calc(#{awsui.$space-static-xxs} - #{awsui.$border-width-field});
 
 // The space between two options.
 $option-gap: awsui.$space-static-xxxs;
