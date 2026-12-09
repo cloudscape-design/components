@@ -3,7 +3,7 @@
 import React from 'react';
 
 import { getLimitedValue } from '../../utils/get-limited-value';
-import { SizeControlProps } from './interfaces';
+import { ResizePosition, SizeControlProps } from './interfaces';
 import { useKeyboardEvents } from './use-keyboard-events';
 import { usePointerEvents } from './use-pointer-events';
 
@@ -14,7 +14,7 @@ interface ResizeProps {
   panelRef: React.RefObject<HTMLDivElement>;
   handleRef: React.RefObject<HTMLDivElement>;
   onResize: (newWidth: number) => void;
-  position?: 'side-start' | 'side' | 'bottom';
+  position?: ResizePosition;
 }
 
 export function useResize({ currentWidth, minWidth, maxWidth, panelRef, handleRef, onResize, position }: ResizeProps) {
