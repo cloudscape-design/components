@@ -37,7 +37,7 @@ export interface InternalDropdownProps
     InternalBaseComponentProps {
   onMouseDown?: React.MouseEventHandler;
   contentKey?: string;
-  preserveSideOnContentKeyChange?: boolean;
+  __preserveSideOnContentKeyChange?: boolean;
   dropdownId?: string;
   dropdownContentId?: string;
   stretchHeight?: boolean;
@@ -233,7 +233,7 @@ const InternalDropdown = ({
   onFocusLeave,
   onEscape,
   contentKey,
-  preserveSideOnContentKeyChange = false,
+  __preserveSideOnContentKeyChange = false,
   dropdownContentId,
   ariaRole,
   ariaLabel,
@@ -406,7 +406,7 @@ const InternalDropdown = ({
     const previous = previousLayout.current;
     previousLayout.current = { open: !!open, interior, matchTriggerWidth, isMobile, expandToViewport };
     let keepDropBlockStart =
-      preserveSideOnContentKeyChange &&
+      __preserveSideOnContentKeyChange &&
       open &&
       previous.open &&
       previous.interior === interior &&

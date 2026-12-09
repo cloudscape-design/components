@@ -485,7 +485,7 @@ describe('Dropdown Component', () => {
     });
   });
 
-  describe('preserveSideOnContentKeyChange', () => {
+  describe('keeping the side when the content key changes', () => {
     const KEEP_DROP_BLOCK_START_ARG = 12;
     const upwards = [
       {
@@ -517,7 +517,7 @@ describe('Dropdown Component', () => {
           open={true}
           contentKey={key}
           expandToViewport={props.expandToViewport}
-          preserveSideOnContentKeyChange={props.preserve}
+          __preserveSideOnContentKeyChange={props.preserve}
           {...extra}
         />
       );
@@ -548,7 +548,7 @@ describe('Dropdown Component', () => {
             open={true}
             contentKey="b"
             expandToViewport={!from}
-            preserveSideOnContentKeyChange={true}
+            __preserveSideOnContentKeyChange={true}
           />
         );
         expect(lastKeepArg()).toBeUndefined();
