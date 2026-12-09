@@ -10,6 +10,11 @@ import { KeyCode } from '../../internal/keycode';
 import { i18nStrings } from './i18n-strings';
 import { isValidRange } from './is-valid-range';
 
+jest.mock('../../../lib/components/internal/hooks/use-mobile', () => ({
+  useMobile: jest.fn().mockReturnValue(false),
+}));
+import { useMobile } from '../../../lib/components/internal/hooks/use-mobile';
+
 const defaultProps: DateRangePickerProps = {
   locale: 'en-US',
   i18nStrings,
@@ -66,6 +71,20 @@ describe('Date range picker: relative options grid', () => {
         .getAllByRole('radio')
         .map(radio => radio.getAttribute('aria-label'))
     ).toEqual(['minute5', 'minute30', 'hour1', 'hour6', 'day2']);
+  });
+  describe('layout', () => {
+    afterEach(() => {
+      jest.mocked(useMobile).mockReturnValue(false);
+    });
+    test('shows the unit headings next to the options in wide viewports', () => {
+      renderDateRangePicker();
+      expect(screen.getByRole('radiogroup').className).not.toContain('options-grid-stacked');
+    });
+    test('shows the unit headings above the options in narrow viewports', () => {
+      jest.mocked(useMobile).mockReturnValue(true);
+      renderDateRangePicker();
+      expect(screen.getByRole('radiogroup').className).toContain('options-grid-stacked');
+    });
   });
   test('does not show the custom range option, and always shows the custom range fields', () => {
     const { dropdown } = renderDateRangePicker();

@@ -161,6 +161,7 @@ export default function RelativeRangePicker({
           >
             {isGrid ? (
               <RelativeOptionsGrid
+                stacked={isSingleGrid}
                 ariaLabel={i18n(
                   'i18nStrings.relativeRangeSelectionHeading',
                   i18nStrings?.relativeRangeSelectionHeading

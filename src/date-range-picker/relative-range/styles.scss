@@ -78,6 +78,17 @@ $options-grid-focus-gutter: 2px;
   gap: awsui.$space-xxs;
 }
 
+// In narrow dropdowns the headings are above the rows, and the options take all the width.
+.options-grid-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: awsui.$space-xxs;
+  > .options-grid-heading:not(:first-child) {
+    margin-block-start: awsui.$space-s;
+  }
+  > .options-grid-row {
+    grid-template-columns: repeat(var(#{$options-grid-columns-prop}), minmax(0, 1fr));
+  }
+}
 // The options look like the days of the calendar. The native radio button covers the box, so it receives the clicks.
 .options-grid-option {
   @include styles.styles-reset;

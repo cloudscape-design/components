@@ -18,6 +18,8 @@ import testutilStyles from '../test-classes/styles.css.js';
 import styles from './styles.css.js';
 
 interface RelativeOptionsGridProps {
+  // The unit headings are above the rows of options, instead of next to them.
+  stacked: boolean;
   ariaLabel?: string;
   options: ReadonlyArray<DateRangePickerProps.RelativeOption>;
   units: ReadonlyArray<DateRangePickerProps.TimeUnit>;
@@ -28,6 +30,7 @@ interface RelativeOptionsGridProps {
 }
 
 export function RelativeOptionsGrid({
+  stacked,
   ariaLabel,
   options,
   units,
@@ -102,7 +105,7 @@ export function RelativeOptionsGrid({
         role="radiogroup"
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedby}
-        className={styles['options-grid']}
+        className={clsx(styles['options-grid'], stacked && styles['options-grid-stacked'])}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
       >
