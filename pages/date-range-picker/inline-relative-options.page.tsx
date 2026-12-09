@@ -47,7 +47,7 @@ export default function InlineRelativeOptionsPage() {
     >
       <div style={{ inlineSize: containerWidth, maxInlineSize: '100%', border: '1px dashed #7d8998', padding: 8 }}>
         <FormField label="Time range">
-          <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} />
+          <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} relativeOptions={undefined} />
         </FormField>
       </div>
     </SimplePage>
