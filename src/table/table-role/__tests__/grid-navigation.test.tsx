@@ -231,7 +231,7 @@ test('throws no error when focusing on incorrect target', () => {
 });
 
 test('restores focus when the node gets removed', async () => {
-  // The button must be removed by React so that it unregisters from the navigation context.
+  // Focus is restored when a focused element unregisters, which happens when React unmounts it.
   const withoutEditButton = (removedId: null | string) => ({
     ...valueColumn,
     cell: (item: Item) => (item.id === removedId ? <span>{item.value}</span> : valueColumn.cell(item)),
@@ -247,6 +247,19 @@ test('restores focus when the node gets removed', async () => {
   rerender(<TestTable columns={[idColumn, withoutEditButton('id1')]} items={items} />);
   expect(editButton).not.toBeInTheDocument();
   await waitFor(() => expect(editButtonCell).toHaveFocus());
+});
+
+test('restores focus when the focused row gets removed', async () => {
+  const { container, rerender } = render(<TestTable columns={[idColumn, valueColumn]} items={items} />);
+
+  // Rows are keyed by index, so removing the last item is what unmounts the focused row.
+  const editButton = container.querySelector('button[aria-label="Edit value 4"]') as HTMLElement;
+  editButton.focus();
+  expect(editButton).toHaveFocus();
+
+  rerender(<TestTable columns={[idColumn, valueColumn]} items={items.filter(item => item.id !== 'id4')} />);
+  expect(editButton).not.toBeInTheDocument();
+  await waitFor(() => expect(readActiveElement()).toBe('BUTTON[Edit value 3]'));
 });
 
 test('all elements focus is restored if table changes role after being rendered as grid', async () => {
@@ -343,62 +356,52 @@ test('respects element order when navigating between extremes', () => {
   expect(readActiveElement()).toBe('BUTTON[1]');
 });
 
+function SingleCellTable({ tag, contentType }: { tag: 'td' | 'th'; contentType: 'text' | 'button' }) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  return (
+    <GridNavigationProvider keyboardNavigation={true} pageSize={10} getTable={() => tableRef.current}>
+      <table role="grid" ref={tableRef}>
+        <tbody>
+          <tr aria-rowindex={1}>
+            <Cell tag={tag} aria-colindex={1}>
+              {contentType === 'text' ? 'text' : <Button>action</Button>}
+            </Cell>
+          </tr>
+        </tbody>
+      </table>
+    </GridNavigationProvider>
+  );
+}
+
 test.each(['td', 'th'] as const)('focuses on the element registered inside focused table %s', tag => {
-  function TestTable({ contentType }: { contentType: 'text' | 'button' }) {
-    const tableRef = useRef<HTMLTableElement>(null);
-    return (
-      <GridNavigationProvider keyboardNavigation={true} pageSize={10} getTable={() => tableRef.current}>
-        <table role="grid" ref={tableRef}>
-          <tbody>
-            <tr aria-rowindex={1}>
-              <Cell tag={tag} aria-colindex={1}>
-                {contentType === 'text' ? 'text' : <Button>action</Button>}
-              </Cell>
-            </tr>
-          </tbody>
-        </table>
-      </GridNavigationProvider>
-    );
-  }
-  const { container, rerender } = render(<TestTable contentType="text" />);
+  const { container, rerender } = render(<SingleCellTable tag={tag} contentType="text" />);
   const cell = container.querySelector('td,th') as HTMLElement;
 
   cell.focus();
   expect(readActiveElement()).toEqual(`${tag.toUpperCase()}[text]`);
 
-  rerender(<TestTable contentType="button" />);
+  rerender(<SingleCellTable tag={tag} contentType="button" />);
   expect(readActiveElement()).toEqual('BUTTON[action]');
 });
 
-test('does not focus re-registered element if the focus is not within the table anymore', () => {
-  const { container, rerender } = render(
+test('does not focus element registered inside the last focused cell if the focus is not within the table anymore', () => {
+  const renderWith = (contentType: 'text' | 'button') => (
     <div>
-      <TestTable columns={[idColumn, valueColumn]} items={items} />
+      <SingleCellTable tag="td" contentType={contentType} />
       <button data-testid="outside-focus-target">outside</button>
     </div>
   );
-  const firstCell = container.querySelector('td')!;
+  const { container, rerender } = render(renderWith('text'));
+  const cell = container.querySelector('td')!;
   const outsideButton = container.querySelector('[data-testid="outside-focus-target"]') as HTMLButtonElement;
 
-  firstCell.focus();
-  expect(firstCell).toHaveFocus();
-
-  rerender(
-    <div>
-      <TestTable columns={[idColumn, valueColumn]} items={items} />
-      <button data-testid="outside-focus-target">outside</button>
-    </div>
-  );
-  expect(firstCell).toHaveFocus();
+  cell.focus();
+  expect(readActiveElement()).toEqual('TD[text]');
 
   outsideButton.focus();
   expect(outsideButton).toHaveFocus();
 
-  rerender(
-    <div>
-      <TestTable columns={[idColumn, valueColumn]} items={items} />
-      <button data-testid="outside-focus-target">outside</button>
-    </div>
-  );
+  rerender(renderWith('button'));
+  expect(container.querySelector('td button')).not.toBeNull();
   expect(outsideButton).toHaveFocus();
 });
