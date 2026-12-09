@@ -79,6 +79,56 @@ describe('useKeyboardEvents.onDirectionClick, bottom position', () => {
   });
 });
 
+describe('useKeyboardEvents.onKeyDown, top position', () => {
+  let div: HTMLDivElement;
+
+  beforeEach(() => {
+    const { onKeyDown } = useKeyboardEvents({ ...sizeControlProps, position: 'top' });
+    div = document.createElement('div');
+    div.addEventListener('keydown', event => onKeyDown(event as any));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('top position, up key', () => {
+    fireEvent.keyDown(div, { keyCode: KeyCode.up });
+    expect(sizeControlProps.onResize).toHaveBeenCalledTimes(1);
+    expect(sizeControlProps.onResize).toHaveBeenCalledWith(90);
+  });
+
+  test('top position, down key', () => {
+    fireEvent.keyDown(div, { keyCode: KeyCode.down });
+    expect(sizeControlProps.onResize).toHaveBeenCalledTimes(1);
+    expect(sizeControlProps.onResize).toHaveBeenCalledWith(110);
+  });
+});
+
+describe('useKeyboardEvents.onDirectionClick, top position', () => {
+  let onDirectionClick: (direction: Direction) => void;
+
+  beforeEach(() => {
+    ({ onDirectionClick } = useKeyboardEvents({ ...sizeControlProps, position: 'top' }));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('top position, up button', () => {
+    onDirectionClick('block-start');
+    expect(sizeControlProps.onResize).toHaveBeenCalledTimes(1);
+    expect(sizeControlProps.onResize).toHaveBeenCalledWith(90);
+  });
+
+  test('top position, down button', () => {
+    onDirectionClick('block-end');
+    expect(sizeControlProps.onResize).toHaveBeenCalledTimes(1);
+    expect(sizeControlProps.onResize).toHaveBeenCalledWith(110);
+  });
+});
+
 describe('useKeyboardEvents.onKeyDown, side position', () => {
   let div: HTMLDivElement;
 

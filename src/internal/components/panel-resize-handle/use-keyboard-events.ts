@@ -42,11 +42,11 @@ export const useKeyboardEvents = ({ position, onResize, panelRef }: SizeControlP
       switch (direction) {
         case 'block-start':
         case 'inline-start':
-          position === 'side-start' ? singleStepDown() : singleStepUp();
+          ['side-start', 'top'].includes(position) ? singleStepDown() : singleStepUp();
           break;
         case 'block-end':
         case 'inline-end':
-          position === 'side-start' ? singleStepUp() : singleStepDown();
+          ['side-start', 'top'].includes(position) ? singleStepUp() : singleStepDown();
           break;
       }
     },

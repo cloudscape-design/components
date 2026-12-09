@@ -36,6 +36,14 @@ export const usePointerEvents = ({ position, panelRef, handleRef, onResize }: Si
         const width = mouseClientX + handleOffset - panelBoundingClientRect.insetInlineStart;
 
         onResize(width);
+      } else if (position === 'top') {
+        const mouseClientY = event.clientY || 0;
+
+        // The handle offset aligns the cursor with the middle of the resize handle.
+        const handleOffset = getLogicalBoundingClientRect(handleRef.current).blockSize / 2;
+        const height = mouseClientY + handleOffset - getLogicalBoundingClientRect(panelRef.current).insetBlockStart;
+
+        onResize(height);
       } else {
         const mouseClientY = event.clientY || 0;
 
