@@ -6,6 +6,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import Dropdown from '../../../lib/components/dropdown/internal';
 import customCssProps from '../../../lib/components/internal/generated/custom-css-properties';
+import { useMobile } from '../../../lib/components/internal/hooks/use-mobile';
 import DropdownWrapper from '../../../lib/components/test-utils/dom/internal/dropdown';
 
 const outsideId = 'outside';
@@ -29,6 +30,10 @@ jest.mock('../../../lib/components/dropdown/dropdown-fit-handler', () => {
     calculatePosition: jest.fn(originalModule.calculatePosition),
   };
 });
+
+jest.mock('../../../lib/components/internal/hooks/use-mobile', () => ({
+  useMobile: jest.fn(() => false),
+}));
 
 describe('Dropdown Component', () => {
   describe('Properties', () => {
@@ -506,28 +511,67 @@ describe('Dropdown Component', () => {
     const renderOpened = (props: { expandToViewport: boolean; preserve: boolean }) => {
       (calculatePosition as jest.Mock).mockClear();
       (calculatePosition as jest.Mock).mockImplementationOnce(() => upwards);
-      const element = (key: string) => (
+      const element = (key: string, extra: { minWidth?: 'trigger'; maxWidth?: 'trigger'; interior?: boolean } = {}) => (
         <Dropdown
           trigger={<button />}
           open={true}
           contentKey={key}
           expandToViewport={props.expandToViewport}
           preserveSideOnContentKeyChange={props.preserve}
+          {...extra}
         />
       );
       const { rerender } = render(element('a'));
       expect(lastKeepArg()).toBeUndefined();
-      rerender(element('b'));
+      return { rerender, element };
     };
 
     test.each([false, true])('keeps the side after a content key change when opted in, expandToViewport=%s', etv => {
-      renderOpened({ expandToViewport: etv, preserve: true });
+      const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: true });
+      rerender(element('b'));
       expect(lastKeepArg()).toBe(true);
     });
 
     test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
-      renderOpened({ expandToViewport: etv, preserve: false });
+      const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: false });
+      rerender(element('b'));
       expect(lastKeepArg()).toBeUndefined();
+    });
+
+    describe('does not keep the side when a sizing input changes, with or without a content key change', () => {
+      afterEach(() => (useMobile as jest.Mock).mockReturnValue(false));
+      test.each([false, true])('matchTriggerWidth, content key change=%s', changesKey => {
+        const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
+        const calls = (calculatePosition as jest.Mock).mock.calls.length;
+        rerender(element(changesKey ? 'b' : 'a', { minWidth: 'trigger', maxWidth: 'trigger' }));
+        expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
+        expect(lastKeepArg()).toBeUndefined();
+      });
+      test.each([false, true])('interior, content key change=%s', changesKey => {
+        const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
+        const calls = (calculatePosition as jest.Mock).mock.calls.length;
+        rerender(element(changesKey ? 'b' : 'a', { interior: true }));
+        expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
+        expect(lastKeepArg()).toBeUndefined();
+      });
+      test.each([false, true])('mobile breakpoint, content key change=%s', changesKey => {
+        const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
+        const calls = (calculatePosition as jest.Mock).mock.calls.length;
+        (useMobile as jest.Mock).mockReturnValue(true);
+        rerender(element(changesKey ? 'b' : 'a'));
+        expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
+        expect(lastKeepArg()).toBeUndefined();
+      });
+    });
+
+    test('restores the scroll offset of the content after a content key change', () => {
+      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
+      const scrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(40);
+      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {});
+      rerender(element('b'));
+      expect(setScrollTop).toHaveBeenCalledWith(40);
+      scrollTop.mockRestore();
+      setScrollTop.mockRestore();
     });
   });
 
