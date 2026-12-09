@@ -9,7 +9,9 @@ import ButtonDropdown, { ButtonDropdownProps } from '../../../lib/components/but
 import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import { KeyCode } from '../../../lib/components/internal/keycode';
 import createWrapper from '../../../lib/components/test-utils/dom';
+import { createScrollModel } from '../../__tests__/scroll-model';
 
+import dropdownStyles from '../../../lib/components/dropdown/styles.selectors.js';
 import dropdownFooterStyles from '../../../lib/components/internal/components/dropdown-footer/styles.selectors.js';
 
 jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
@@ -753,13 +755,28 @@ describe('ButtonDropdown async loading with expandable groups', () => {
       });
       wrapper.openDropdown();
       (calculatePosition as jest.Mock).mockClear();
-      (calculatePosition as jest.Mock).mockImplementation((...args) =>
-        args[INTERIOR_ARG] ? flyoutAbove : actualCalculatePosition(...args)
-      );
+      // Only the first position of the fly-out is replaced, to open it above its trigger because jsdom has no geometry
+      // to do so. Every later position comes from the real code.
+      let replaced = false;
+      (calculatePosition as jest.Mock).mockImplementation((...args) => {
+        if (args[INTERIOR_ARG] && !replaced) {
+          replaced = true;
+          return flyoutAbove;
+        }
+        return actualCalculatePosition(...args);
+      });
       wrapper.findExpandableCategoryById('g2')!.click();
       expect(flyoutCalls()).toHaveLength(1);
       expect(flyoutCalls()[0][KEEP_DROP_BLOCK_START_ARG]).toBeUndefined();
-      return { rerender };
+      const flyout = wrapper
+        .findExpandableCategoryById('g2')!
+        .find('[role="menu"]')!
+        .getElement()
+        .closest<HTMLElement>(`.${dropdownStyles.dropdown}`)!;
+      // A fly-out above its trigger is positioned from its bottom edge, one below it from its top edge.
+      const isAboveTrigger = () => flyout.style.insetBlockEnd !== '' && flyout.style.insetBlockStart === '';
+      expect(isAboveTrigger()).toBe(true);
+      return { rerender, isAboveTrigger };
     };
     afterEach(() => (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition));
 
@@ -782,9 +799,10 @@ describe('ButtonDropdown async loading with expandable groups', () => {
         },
       ],
     ])('keeps an expanded group above the trigger when its %s', (_, change) => {
-      const { rerender } = expandGroupAbove();
+      const { rerender, isAboveTrigger } = expandGroupAbove();
       rerender(renderGroups(change));
       expect(flyoutCalls()).toHaveLength(2);
+      expect(isAboveTrigger()).toBe(true);
       expect(flyoutCalls()[1][KEEP_DROP_BLOCK_START_ARG]).toBe(true);
     });
 
@@ -794,14 +812,69 @@ describe('ButtonDropdown async loading with expandable groups', () => {
       expect(flyoutCalls()).toHaveLength(1);
     });
 
-    test('keeps the scroll offset of an expanded group when its content changes', () => {
-      const { rerender } = expandGroupAbove();
-      const getScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(40);
-      const setScrollTop = jest.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(() => {});
-      rerender(renderGroups({ getExpandableItemsAsyncLoadingState: () => 'pending' }));
-      expect(setScrollTop).toHaveBeenCalledWith(40);
-      getScrollTop.mockRestore();
-      setScrollTop.mockRestore();
+    describe('scroll offset of the list of an expanded group', () => {
+      // Wrapped items are three lines high. While the fly-out is measured, every item is forced onto a single line.
+      const LINE = 20;
+      const WRAPPED_LINES = 3;
+      const LIST_HEIGHT = 200;
+      const SCROLLED = 1500;
+      const ITEMS = 40;
+      const groupWithItems = (count: number): ButtonDropdownProps.Items => [
+        groupItems[0],
+        {
+          id: 'g2',
+          text: 'Group 2',
+          items: Array.from({ length: count }, (_, index) => ({ id: `g2i${index}`, text: `Action ${index}` })),
+        },
+      ];
+      let scroll: ReturnType<typeof createScrollModel>;
+      beforeEach(() => {
+        scroll = createScrollModel();
+        // Measuring the fly-out makes a browser lay out its content, which clamps the offsets of lists that shrank.
+        (calculatePosition as jest.Mock).mockImplementation((...args) => {
+          scroll.layout();
+          return actualCalculatePosition(...args);
+        });
+      });
+      afterEach(() => scroll.restore());
+
+      const expandAndScroll = () => {
+        const { wrapper, rerender } = renderDropdown({
+          items: groupWithItems(ITEMS),
+          expandableGroups: true,
+          getExpandableItemsAsyncLoadingState: () => 'finished',
+          onLoadItems: () => {},
+        });
+        wrapper.openDropdown();
+        wrapper.findExpandableCategoryById('g2')!.click();
+        const list = wrapper.findExpandableCategoryById('g2')!.find('[role="menu"]')!.getElement();
+        const singleLine = () => !!list.closest(`.${dropdownStyles.nowrap}`);
+        scroll.makeScrollable(list, 'list', {
+          clientHeight: LIST_HEIGHT,
+          scrollHeight: () => list.children.length * LINE * (singleLine() ? 1 : WRAPPED_LINES),
+        });
+        // Only the wrapped list is long enough to scroll that far: forced onto single lines it cannot be scrolled as far.
+        expect(ITEMS * LINE - LIST_HEIGHT).toBeLessThan(SCROLLED);
+        list.scrollTop = SCROLLED;
+        expect(list.scrollTop).toBe(SCROLLED);
+        scroll.clearWrites();
+        return { list, rerender };
+      };
+
+      test('a scrolled group stays at its offset when an item is added to it', () => {
+        const { list, rerender } = expandAndScroll();
+        rerender(renderGroups({ items: groupWithItems(ITEMS + 1) }));
+        expect(list.children.length).toBe(ITEMS + 1);
+        expect(list.scrollTop).toBe(SCROLLED);
+        expect(scroll.writes()).toEqual([`list=${SCROLLED}`]);
+      });
+
+      test('a scrolled group stays at its offset when its loading status changes', () => {
+        const { list, rerender } = expandAndScroll();
+        rerender(renderGroups({ items: groupWithItems(ITEMS), getExpandableItemsAsyncLoadingState: () => 'pending' }));
+        expect(list.scrollTop).toBe(SCROLLED);
+        expect(scroll.writes()).toEqual([`list=${SCROLLED}`]);
+      });
     });
   });
 
