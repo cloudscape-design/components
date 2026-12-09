@@ -167,6 +167,13 @@ describe('Date range picker: inline relative options', () => {
     wrapper.findInlineRelativeOptions()[0].click();
     expect(document.activeElement).toBe(option);
   });
+  test('closes the dropdown when clicking the trigger while it is open', () => {
+    const { wrapper } = renderDateRangePicker();
+    wrapper.findTrigger().click();
+    expect(wrapper.findDropdown()).not.toBeNull();
+    wrapper.findTrigger().click();
+    expect(wrapper.findDropdown()).toBeNull();
+  });
   test('shows the option matching the value as selected, and "Custom" in the trigger', () => {
     const { wrapper } = renderDateRangePicker({
       value: { type: 'relative', key: 'one-hour', amount: 1, unit: 'hour' },

@@ -377,7 +377,7 @@ const DateRangePicker = React.forwardRef(
           hideCaret={true}
           isInParentBorder={showInlineOptions}
           tabIndex={isGhost ? -1 : tabIndex}
-          onClick={isGhost ? undefined : () => setIsDropDownOpen(true)}
+          onClick={isGhost ? undefined : () => setIsDropDownOpen(open => !open)}
           disabled={disabled}
           readOnly={readOnly}
           ariaHasPopup="dialog"

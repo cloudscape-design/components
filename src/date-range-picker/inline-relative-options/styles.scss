@@ -13,6 +13,10 @@
 .row {
   position: relative;
   inline-size: 100%;
+  // The row can be wider than its content.
+  // Make sure that clicks on the empty space around the content count as clicks outside
+  // and the dropdown closes.
+  pointer-events: none;
 }
 
 // The border of the container, which has a different color and width of the inline-start side for each state.
@@ -25,6 +29,7 @@
 // Draws the border around the options and the trigger, which are fused without a divider.
 .container {
   @include styles.styles-reset;
+  pointer-events: auto;
   display: flex;
   inline-size: fit-content;
   max-inline-size: 100%;
