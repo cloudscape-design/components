@@ -8,7 +8,7 @@ import { useAppContext } from '../app/app-context';
 import { SimplePage } from '../app/templates';
 import { Settings, useDateRangePickerSettings } from './common';
 
-const relativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption> = [
+const customRelativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption> = [
   { key: 'last-5-minutes', amount: 5, unit: 'minute', type: 'relative' },
   { key: 'last-15-minutes', amount: 15, unit: 'minute', type: 'relative' },
   { key: 'last-30-minutes', amount: 30, unit: 'minute', type: 'relative' },
@@ -27,8 +27,6 @@ const relativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption> = [
   { key: 'last-6-months', amount: 6, unit: 'month', type: 'relative' },
 ];
 
-// `default` passes no relative options (the prop is required, so an empty list), and the component provides its own.
-// `custom` passes the ones above.
 const relativeOptionsSources = [{ value: 'default' }, { value: 'custom' }];
 export default function RelativeOptionsGridPage() {
   const { urlParams, setUrlParams } = useAppContext<'relativeOptionsSource'>();
@@ -54,7 +52,10 @@ export default function RelativeOptionsGridPage() {
         </SpaceBetween>
       }
     >
-      <DateRangePicker {...props} relativeOptions={relativeOptionsSource === 'custom' ? relativeOptions : undefined} />
+      <DateRangePicker
+        {...props}
+        relativeOptions={relativeOptionsSource === 'custom' ? customRelativeOptions : undefined}
+      />
     </SimplePage>
   );
 }

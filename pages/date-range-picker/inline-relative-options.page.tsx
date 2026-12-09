@@ -31,9 +31,9 @@ export default function InlineRelativeOptionsPage() {
   return (
     <SimplePage
       title="Date range picker: inline relative options"
-      subtitle="Pick a width to change the space available to the component, inside the dashed box."
       settings={
         <SpaceBetween size="l">
+          <Settings settings={settings} setSettings={setSettings} />
           <FormField label="Container width">
             <SegmentedControl
               selectedId={String(containerWidth)}
@@ -41,7 +41,6 @@ export default function InlineRelativeOptionsPage() {
               onChange={({ detail }) => setUrlParams({ containerWidth: detail.selectedId })}
             />
           </FormField>
-          <Settings settings={settings} setSettings={setSettings} />
         </SpaceBetween>
       }
       screenshotArea={{}}
