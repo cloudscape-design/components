@@ -5,6 +5,7 @@ import { act, render } from '@testing-library/react';
 
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
 
+import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import PropertyFilter from '../../../lib/components/property-filter';
 import {
   FilteringOption,
@@ -14,6 +15,11 @@ import {
 } from '../../../lib/components/property-filter/interfaces';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import { createDefaultProps } from './common';
+
+jest.mock('../../../lib/components/dropdown/dropdown-fit-handler', () => {
+  const originalModule = jest.requireActual('../../../lib/components/dropdown/dropdown-fit-handler');
+  return { ...originalModule, calculatePosition: jest.fn(originalModule.calculatePosition) };
+});
 
 const states: Record<string, string> = {
   0: 'Stopped',
@@ -137,6 +143,31 @@ describe('filtering input', () => {
           detail: { tokens: [{ propertyKey: 'string', value: '123', operator: '!:' }], operation: 'and' },
         })
       );
+    });
+  });
+
+  describe('suggestions dropdown remeasurement', () => {
+    // The dropdown only remeasures when the content key changes, which is the case for a different step of entering a filter.
+    const remeasures = (before: string, after: string) => {
+      const { propertyFilterWrapper: wrapper } = renderComponent();
+      act(() => wrapper.focus());
+      act(() => wrapper.setInputValue(before));
+      expect(wrapper.findDropdown().findOpenDropdown()).not.toBeNull();
+      const calls = (calculatePosition as jest.Mock).mock.calls.length;
+      act(() => wrapper.setInputValue(after));
+      return (calculatePosition as jest.Mock).mock.calls.length > calls;
+    };
+
+    test('when the entered text moves from a free text to an operator step', () => {
+      expect(remeasures('str', 'string')).toBe(true);
+    });
+
+    test('when the entered text moves from an operator to a property value step', () => {
+      expect(remeasures('string', 'string=')).toBe(true);
+    });
+
+    test('not when the entered text stays in the same step', () => {
+      expect(remeasures('str', 'stri')).toBe(false);
     });
   });
 
