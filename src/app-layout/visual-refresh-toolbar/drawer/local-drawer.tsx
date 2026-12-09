@@ -6,12 +6,12 @@ import clsx from 'clsx';
 
 import { InternalButton } from '../../../button/internal';
 import PanelResizeHandle from '../../../internal/components/panel-resize-handle';
+import { useResize } from '../../../internal/components/panel-resize-handle/use-resize';
 import customCssProps from '../../../internal/generated/custom-css-properties';
-import { getLimitedValue } from '../../../split-panel/utils/size-utils';
+import { getLimitedValue } from '../../../internal/utils/get-limited-value';
 import { TOOLS_DRAWER_ID } from '../../utils/use-drawers';
 import { getDrawerStyles } from '../compute-layout';
 import { AppLayoutInternals } from '../interfaces';
-import { useResize } from './use-resize';
 
 import sharedStyles from '../../resize/styles.css.js';
 import testutilStyles from '../../test-classes/styles.css.js';

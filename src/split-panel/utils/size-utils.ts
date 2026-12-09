@@ -25,16 +25,3 @@ export function getSplitPanelDefaultSize(position: 'side' | 'bottom') {
   }
   return position === 'side' ? document.documentElement.clientWidth / 3 : document.documentElement.clientHeight / 2;
 }
-
-export function getLimitedValue(min: number, value: number, max: number) {
-  if (min > max) {
-    return min;
-  }
-  if (value < min) {
-    return min;
-  }
-  if (value > max) {
-    return max;
-  }
-  return value;
-}

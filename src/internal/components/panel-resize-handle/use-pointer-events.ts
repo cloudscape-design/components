@@ -10,7 +10,7 @@ import {
 
 import { SizeControlProps } from './interfaces';
 
-import styles from '../resize/styles.css.js';
+import styles from '../../../app-layout/resize/styles.css.js';
 
 export const usePointerEvents = ({ position, panelRef, handleRef, onResize }: SizeControlProps) => {
   const onDocumentPointerMove = useCallback(

@@ -3,7 +3,7 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 
-import { useResize } from '../../../lib/components/app-layout/visual-refresh-toolbar/drawer/use-resize';
+import { useResize } from '../../../lib/components/internal/components/panel-resize-handle/use-resize';
 import useContainerWidth from '../../../lib/components/internal/utils/use-container-width';
 import PanelLayout, { PanelLayoutProps } from '../../../lib/components/panel-layout';
 import createWrapper from '../../../lib/components/test-utils/dom';
@@ -15,7 +15,7 @@ jest.mock('../../../lib/components/internal/utils/use-container-width', () => ({
 }));
 
 // Mock the useResize hook
-jest.mock('../../../lib/components/app-layout/visual-refresh-toolbar/drawer/use-resize', () => ({
+jest.mock('../../../lib/components/internal/components/panel-resize-handle/use-resize', () => ({
   useResize: jest.fn(),
 }));
 

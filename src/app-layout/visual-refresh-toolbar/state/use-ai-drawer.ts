@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 
 import { fireNonCancelableEvent } from '../../../internal/events';
 import { DrawerPayload as RuntimeAiDrawerConfig, WidgetMessage } from '../../../internal/plugins/widget/interfaces';
-import { getLimitedValue } from '../../../split-panel/utils/size-utils';
+import { getLimitedValue } from '../../../internal/utils/get-limited-value';
 import { mapRuntimeConfigToAiDrawer } from '../../runtime-drawer';
 
 export interface OnChangeParams {
