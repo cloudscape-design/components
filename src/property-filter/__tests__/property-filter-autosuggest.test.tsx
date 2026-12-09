@@ -22,6 +22,9 @@ jest.mock('../../../lib/components/dropdown/dropdown-fit-handler', () => {
   const originalModule = jest.requireActual('../../../lib/components/dropdown/dropdown-fit-handler');
   return { ...originalModule, calculatePosition: jest.fn(originalModule.calculatePosition) };
 });
+const actualCalculatePosition = jest.requireActual(
+  '../../../lib/components/dropdown/dropdown-fit-handler'
+).calculatePosition;
 
 function renderAutosuggest(jsx: React.ReactElement) {
   const { container, rerender } = render(jsx);
@@ -270,6 +273,41 @@ describe('Property filter autosuggest', () => {
       rerender(element(after));
       return (calculatePosition as jest.Mock).mock.calls.length > calls;
     };
+    describe('side of the dropdown', () => {
+      const KEEP_DROP_BLOCK_START_ARG = 12;
+      const above = [
+        {
+          blockSize: '100px',
+          inlineSize: '100px',
+          insetInlineStart: 'auto',
+          dropBlockStart: true,
+          dropInlineStart: false,
+        },
+        {
+          blockSize: 10,
+          inlineSize: 10,
+          insetBlockStart: 500,
+          insetBlockEnd: 510,
+          insetInlineStart: 0,
+          insetInlineEnd: 10,
+        },
+      ];
+      const lastKeepArg = () => {
+        const calls = (calculatePosition as jest.Mock).mock.calls;
+        return calls[calls.length - 1][KEEP_DROP_BLOCK_START_ARG];
+      };
+      afterEach(() => (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition));
+
+      test('is kept when the content of the open dropdown changes', () => {
+        (calculatePosition as jest.Mock).mockImplementation(() => above);
+        const { wrapper, rerender } = renderAutosuggest(element({ parsedStep: 'property' }));
+        wrapper.focus();
+        expect(lastKeepArg()).toBeUndefined();
+        rerender(element({ parsedStep: 'operator' }));
+        expect(lastKeepArg()).toBe(true);
+      });
+    });
+
     test.each([
       ['crossing a multiple of 16', 15, 16, true],
       ['staying in a bucket', 16, 31, false],
