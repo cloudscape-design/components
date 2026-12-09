@@ -131,6 +131,22 @@ export interface I18nFormatArgTypes {
   "cards": {
     "ariaLabels.selectionGroupLabel": never;
   }
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": never;
+    "i18nStrings.itemAriaRoleDescription": never;
+    "i18nStrings.nextButtonAriaLabel": never;
+    "i18nStrings.pageIndicatorAriaLabel": {
+      "pageNumber": string | number;
+    }
+    "i18nStrings.pageIndicatorsAriaLabel": never;
+    "i18nStrings.pagesNumberText": {
+      "currentPage": string | number;
+      "pagesCount": string | number;
+    }
+    "i18nStrings.pauseButtonAriaLabel": never;
+    "i18nStrings.playButtonAriaLabel": never;
+    "i18nStrings.previousButtonAriaLabel": never;
+  }
   "code-editor": {
     "i18nStrings.cursorPosition": {
       "row": string | number;
