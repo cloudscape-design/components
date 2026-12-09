@@ -532,6 +532,16 @@ describe('Dropdown Component', () => {
       expect(lastKeepArg()).toBe(true);
     });
 
+    test('does not keep the side of an earlier opening when the dropdown is opened again', () => {
+      const { rerender } = renderOpened({ expandToViewport: false, preserve: true });
+      const element = (open: boolean) => (
+        <Dropdown trigger={<button />} open={open} contentKey="b" __preserveSideOnContentKeyChange={true} />
+      );
+      rerender(element(false));
+      rerender(element(true));
+      expect(lastKeepArg()).toBeUndefined();
+    });
+
     test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
       const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: false });
       rerender(element('b'));
