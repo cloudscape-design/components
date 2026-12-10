@@ -19,6 +19,7 @@ interface DateRangePickerPageSettings {
   warning?: boolean;
   readOnly?: boolean;
   rangeSelectorMode?: DateRangePickerProps.RangeSelectorMode;
+  relativeOptionsLayout?: DateRangePickerProps.RelativeOptionsLayout;
   absoluteFormat?: DateRangePickerProps.AbsoluteFormat;
   dateInputFormat?: DateRangePickerProps['dateInputFormat'];
   timeInputFormat?: DateRangePickerProps['timeInputFormat'];
@@ -39,6 +40,7 @@ const defaultSettings: Required<DateRangePickerPageSettings> = {
   warning: false,
   readOnly: false,
   rangeSelectorMode: 'default',
+  relativeOptionsLayout: 'default',
   absoluteFormat: 'iso',
   dateInputFormat: 'iso',
   timeInputFormat: 'hh:mm:ss',
@@ -85,6 +87,7 @@ export function useDateRangePickerSettings(
   const warning = parseBoolean(def('warning'), urlParams.warning);
   const readOnly = parseBoolean(def('readOnly'), urlParams.readOnly);
   const rangeSelectorMode = urlParams.rangeSelectorMode ?? def('rangeSelectorMode');
+  const relativeOptionsLayout = urlParams.relativeOptionsLayout ?? def('relativeOptionsLayout');
   const absoluteFormat = urlParams.absoluteFormat ?? def('absoluteFormat');
   const timeInputFormat = urlParams.timeInputFormat ?? def('timeInputFormat');
   const dateInputFormat = urlParams.dateInputFormat ?? def('dateInputFormat');
@@ -103,6 +106,7 @@ export function useDateRangePickerSettings(
     warning,
     readOnly,
     rangeSelectorMode,
+    relativeOptionsLayout,
     absoluteFormat,
     dateInputFormat,
     timeInputFormat,
@@ -210,6 +214,7 @@ export function useDateRangePickerSettings(
     warning,
     readOnly,
     rangeSelectorMode,
+    relativeOptionsLayout,
     absoluteFormat,
     dateInputFormat,
     timeInputFormat,
@@ -258,6 +263,7 @@ export function Settings({
     warning,
     readOnly,
     rangeSelectorMode,
+    relativeOptionsLayout,
     absoluteFormat,
     dateInputFormat,
     timeInputFormat,
@@ -275,6 +281,7 @@ export function Settings({
   setSettings: (settings: Partial<DateRangePickerPageSettings>) => void;
 }) {
   const rangeSelectorOptions = [{ value: 'default' }, { value: 'absolute-only' }, { value: 'relative-only' }];
+  const relativeOptionsLayoutOptions = [{ value: 'default' }, { value: 'grid' }];
   const disabledDatesOptions = [
     { value: 'none' },
     { value: 'only-even' },
@@ -299,6 +306,17 @@ export function Settings({
         />
       </FormField>
 
+      <FormField label="Relative options layout">
+        <Select
+          options={relativeOptionsLayoutOptions}
+          selectedOption={relativeOptionsLayoutOptions.find(o => o.value === relativeOptionsLayout) ?? null}
+          onChange={({ detail }) =>
+            setSettings({
+              relativeOptionsLayout: detail.selectedOption.value as DateRangePickerProps.RelativeOptionsLayout,
+            })
+          }
+        />
+      </FormField>
       <FormField label="Disabled dates">
         <Select
           options={disabledDatesOptions}

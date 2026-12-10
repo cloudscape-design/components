@@ -13286,11 +13286,35 @@ modifying the value. A read-only component can receive focus.",
       "type": "boolean",
     },
     {
-      "defaultValue": "[]",
-      "description": "A list of relative time ranges that are shown as suggestions.",
+      "description": "A list of relative time ranges that are shown as suggestions.
+
+They can be shown as a list (default) or as a grid, by setting \`relativeOptionsLayout\` accordingly.
+
+If \`relativeOptionsLayout\` is \`grid\` and no value is provided for \`relativeOptions\`, a built-in set of relative time ranges will be displayed.",
       "name": "relativeOptions",
-      "optional": false,
+      "optional": true,
       "type": "ReadonlyArray<DateRangePickerProps.RelativeOption>",
+    },
+    {
+      "defaultValue": "'default'",
+      "description": "Determines how the relative range options are displayed in the dropdown.
+
+* \`default\` (default) shows \`relativeOptions\` as a list, followed by the custom range option.
+* \`grid\` shows \`relativeOptions\` grouped by unit, with the custom range fields always visible.
+  When \`relativeOptions\` is not provided, a built-in set of options is used.
+
+Has no effect when \`renderRelativeRangeContent\` is provided.",
+      "inlineType": {
+        "name": "DateRangePickerProps.RelativeOptionsLayout",
+        "type": "union",
+        "values": [
+          "default",
+          "grid",
+        ],
+      },
+      "name": "relativeOptionsLayout",
+      "optional": true,
+      "type": "string",
     },
     {
       "description": "Specifies custom content to fully override the relative range tab.
@@ -43892,6 +43916,22 @@ but the subsequent \`onChange\` handler will contain the value in the "YYYY-MM-D
           },
         },
         {
+          "description": "Returns the options of the relative range grid, in display order.
+
+The options are only rendered as a grid when the \`relativeOptionsLayout\` property is set to \`grid\`.",
+          "name": "findRelativeRangeGridOptions",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "Array",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper<HTMLInputElement>",
+              },
+            ],
+          },
+        },
+        {
           "name": "findRelativeRangeRadioGroup",
           "parameters": [],
           "returnType": {
@@ -56000,6 +56040,22 @@ Returns either the \`textToCopy\` value or the \`textToDisplay\` value if it has
           "returnType": {
             "isNullable": false,
             "name": "ButtonWrapper",
+          },
+        },
+        {
+          "description": "Returns the options of the relative range grid, in display order.
+
+The options are only rendered as a grid when the \`relativeOptionsLayout\` property is set to \`grid\`.",
+          "name": "findRelativeRangeGridOptions",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "MultiElementWrapper",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper",
+              },
+            ],
           },
         },
         {
