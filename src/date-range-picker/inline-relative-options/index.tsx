@@ -3,7 +3,7 @@
 import React, { useRef } from 'react';
 import clsx from 'clsx';
 
-import { useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
+import { useMergeRefs, useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
 
 import InternalNavigableGroup from '../../navigable-group/internal';
 import { DateRangePickerProps } from '../interfaces';
@@ -24,6 +24,10 @@ interface InlineRelativeOptionsProps {
   invalid: boolean;
   warning: boolean;
   navigationLabel?: string;
+  // The measurements of the sensor and of the ghost, from `useFitsInline`. The sensor must be outside of the dropdown.
+  availableWidth: null | number;
+  ghostWidth: null | number;
+  ghostRef: React.Ref<HTMLDivElement>;
   formatShort?: (value: DateRangePickerProps.RelativeValue) => string;
   formatLong?: (value: DateRangePickerProps.RelativeValue) => string;
   onSelect: (option: DateRangePickerProps.InlineRelativeOption) => void;
@@ -41,6 +45,9 @@ export function InlineRelativeOptions({
   invalid,
   warning,
   navigationLabel,
+  availableWidth,
+  ghostWidth,
+  ghostRef,
   formatShort,
   formatLong,
   onSelect,
@@ -52,13 +59,15 @@ export function InlineRelativeOptions({
   const {
     indexes: visibleIndexes,
     triggerCollapsed,
-    sensorRef,
-    ghostRef,
-  } = useVisibleOptions(
-    options.map(option => option.priority ?? 0),
+    ghostElementRef,
+  } = useVisibleOptions({
+    priorities: options.map(option => option.priority ?? 0),
     selectedIndex,
-    collapsibleTrigger
-  );
+    collapsibleTrigger,
+    availableWidth,
+    ghostWidth,
+  });
+  const mergedGhostRef = useMergeRefs(ghostElementRef, ghostRef);
   const getRelativeValue = (option: DateRangePickerProps.InlineRelativeOption): DateRangePickerProps.RelativeValue => ({
     type: 'relative',
     amount: option.amount,
@@ -94,9 +103,8 @@ export function InlineRelativeOptions({
           </div>
         </InternalNavigableGroup>
       </nav>
-      <div ref={sensorRef} className={styles.sensor} aria-hidden="true" />
       <div className={styles['ghost-anchor']}>
-        <div ref={ghostRef} className={styles.ghost} aria-hidden="true">
+        <div ref={mergedGhostRef} className={styles.ghost} aria-hidden="true">
           <div {...{ [MEASURE_ATTRIBUTE]: 'container' }} className={containerClassName}>
             <div {...{ [MEASURE_ATTRIBUTE]: 'box' }} className={styles.box}>
               {options.map((option, index) => (

@@ -10,6 +10,7 @@ import Dropdown from '../dropdown/internal';
 import { useInternalI18n, useLocale } from '../i18n/context';
 import InternalIcon from '../icon/internal';
 import { getBaseProps } from '../internal/base-component';
+import AvailableWidthSensor from '../internal/components/available-width-sensor';
 import ButtonTrigger from '../internal/components/button-trigger';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import ResetContextsForModal from '../internal/context/reset-contexts-for-modal.js';
@@ -17,6 +18,7 @@ import { fireNonCancelableEvent } from '../internal/events';
 import checkControlled from '../internal/hooks/check-controlled';
 import useForwardFocus from '../internal/hooks/forward-focus';
 import useBaseComponent from '../internal/hooks/use-base-component';
+import { useFitsInline } from '../internal/hooks/use-fits-inline';
 import { useFocusTracker } from '../internal/hooks/use-focus-tracker';
 import { useMobile } from '../internal/hooks/use-mobile';
 import { usePrevious } from '../internal/hooks/use-previous';
@@ -174,6 +176,12 @@ const DateRangePicker = React.forwardRef(
     const ariaLabelledby = joinStrings(contextAriaLabelledby, ariaLabelId);
 
     const isSingleGrid = useMobile();
+    const {
+      availableWidth: inlineOptionsAvailableWidth,
+      requiredWidth: inlineOptionsGhostWidth,
+      sensorRef: inlineOptionsSensorRef,
+      ghostRef: inlineOptionsGhostRef,
+    } = useFitsInline<HTMLDivElement>();
 
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     useForwardFocus(ref, triggerRef);
@@ -441,6 +449,7 @@ const DateRangePicker = React.forwardRef(
         )}
         onKeyDown={onWrapperKeyDownHandler}
       >
+        {showInlineOptions && <AvailableWidthSensor ref={inlineOptionsSensorRef} />}
         <Dropdown
           stretchHeight={true}
           scrollable={false}
@@ -455,6 +464,9 @@ const DateRangePicker = React.forwardRef(
                 readOnly={readOnly}
                 invalid={!!invalid}
                 warning={!!warning}
+                availableWidth={inlineOptionsAvailableWidth}
+                ghostWidth={inlineOptionsGhostWidth}
+                ghostRef={inlineOptionsGhostRef}
                 navigationLabel={i18n(
                   'i18nStrings.inlineRelativeOptionsLabel',
                   i18nStrings?.inlineRelativeOptionsLabel

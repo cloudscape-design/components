@@ -9,9 +9,7 @@
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 @use './shared';
 
-// The sensor and the ghost are positioned against the row.
 .row {
-  position: relative;
   inline-size: 100%;
 }
 
@@ -136,12 +134,6 @@
 .option.selected:not(:disabled) {
   background: awsui.$color-background-segment-active;
   color: awsui.$color-text-segment-active;
-}
-
-.sensor {
-  @include styles.measurement-ghost;
-  inset-inline-end: 0;
-  min-inline-size: 0;
 }
 
 .ghost-anchor {
