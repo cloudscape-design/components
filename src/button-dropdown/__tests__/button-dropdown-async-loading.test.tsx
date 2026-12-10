@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 
 import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
@@ -9,6 +9,7 @@ import ButtonDropdown, { ButtonDropdownProps } from '../../../lib/components/but
 import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import { KeyCode } from '../../../lib/components/internal/keycode';
 import createWrapper from '../../../lib/components/test-utils/dom';
+import { createDropdownGeometry } from '../../__tests__/dropdown-geometry-model';
 import { createScrollModel } from '../../__tests__/scroll-model';
 
 import dropdownStyles from '../../../lib/components/dropdown/styles.selectors.js';
@@ -721,20 +722,35 @@ describe('ButtonDropdown async loading with expandable groups', () => {
     const actualCalculatePosition = jest.requireActual(
       '../../../lib/components/dropdown/dropdown-fit-handler'
     ).calculatePosition;
-    const INTERIOR_ARG = 3;
-    const KEEP_DROP_BLOCK_START_ARG = 12;
-    const flyoutAbove = [
-      {
-        blockSize: '100px',
-        inlineSize: '100px',
-        insetInlineStart: '0px',
-        insetBlockEnd: '0px',
-        dropBlockStart: true,
-        dropInlineStart: false,
-      },
-      { blockSize: 10, inlineSize: 10, insetBlockStart: 0, insetBlockEnd: 10, insetInlineStart: 0, insetInlineEnd: 10 },
-    ];
-    const flyoutCalls = () => (calculatePosition as jest.Mock).mock.calls.filter(args => args[INTERIOR_ARG] === true);
+
+    // The real position calculation runs against a modelled geometry. The trigger of the fly-out leaves 150px below it
+    // and 550px above it. A fly-out is as high as its items and its status, which are 31px each, so it is laid out above
+    // its trigger with 5 or more of them, and below it with fewer. It is as wide as 100px + 5px per character of its
+    // widest item or status text.
+    const measureFlyout = (dropdown: HTMLElement) => {
+      if (!dropdown.classList.contains(dropdownStyles.interior)) {
+        // The menu that holds the fly-out covers the viewport.
+        return { width: window.innerWidth, height: window.innerHeight };
+      }
+      const texts = Array.from(dropdown.querySelectorAll('[role="menuitem"]')).map(item => item.textContent!);
+      const status = dropdown.querySelector('[data-awsui-button-dropdown-status]')?.textContent ?? '';
+      return {
+        width: 100 + 5 * Math.max(...texts.map(text => text.length), status.length),
+        height: (texts.length + (status ? 1 : 0)) * 31,
+      };
+    };
+    let geometry: ReturnType<typeof createDropdownGeometry>;
+    beforeEach(() => {
+      geometry = createDropdownGeometry({
+        trigger: { left: 100, top: 568, width: 400, height: 32 },
+        measureContent: measureFlyout,
+      });
+    });
+    afterEach(() => {
+      geometry.restore();
+      (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition);
+    });
+
     const renderGroups = (props: Partial<ButtonDropdownProps>) => (
       <ButtonDropdown
         items={groupItems}
@@ -746,70 +762,75 @@ describe('ButtonDropdown async loading with expandable groups', () => {
         Actions
       </ButtonDropdown>
     );
-    const expandGroupAbove = () => {
-      const { wrapper, rerender } = renderDropdown({
-        items: groupItems,
-        expandableGroups: true,
-        getExpandableItemsAsyncLoadingState: () => 'finished',
-        onLoadItems: () => {},
-      });
+
+    const actions = (count: number, name = 'Action'): ButtonDropdownProps.Items => [
+      groupItems[0],
+      {
+        id: 'g2',
+        text: 'Group 2',
+        items: Array.from({ length: count }, (_, index) => ({ id: `g2i${index}`, text: `${name} ${index}` })),
+      },
+    ];
+    const LOADING_TEXT = 'Loading the actions';
+    const groupProps = (props: Partial<ButtonDropdownProps>): Partial<ButtonDropdownProps> => ({
+      items: actions(4),
+      expandableGroups: true,
+      getExpandableItemsAsyncLoadingState: () => 'finished',
+      asyncLoadingProps: { loadingText: () => LOADING_TEXT },
+      onLoadItems: () => {},
+      ...props,
+    });
+    const expandGroup = (props: Partial<ButtonDropdownProps>) => {
+      const { wrapper, rerender } = renderDropdown(groupProps(props));
       wrapper.openDropdown();
-      (calculatePosition as jest.Mock).mockClear();
-      // Only the first position of the fly-out is replaced, to open it above its trigger because jsdom has no geometry
-      // to do so. Every later position comes from the real code.
-      let replaced = false;
-      (calculatePosition as jest.Mock).mockImplementation((...args) => {
-        if (args[INTERIOR_ARG] && !replaced) {
-          replaced = true;
-          return flyoutAbove;
-        }
-        return actualCalculatePosition(...args);
-      });
       wrapper.findExpandableCategoryById('g2')!.click();
-      expect(flyoutCalls()).toHaveLength(1);
-      expect(flyoutCalls()[0][KEEP_DROP_BLOCK_START_ARG]).toBeUndefined();
       const flyout = wrapper
         .findExpandableCategoryById('g2')!
         .find('[role="menu"]')!
         .getElement()
         .closest<HTMLElement>(`.${dropdownStyles.dropdown}`)!;
-      // A fly-out above its trigger is positioned from its bottom edge, one below it from its top edge.
-      const isAboveTrigger = () => flyout.style.insetBlockEnd !== '' && flyout.style.insetBlockStart === '';
-      expect(isAboveTrigger()).toBe(true);
-      return { rerender, isAboveTrigger };
+      return {
+        layout: () => geometry.appliedLayout(flyout),
+        change: (changes: Partial<ButtonDropdownProps>) =>
+          rerender(
+            <ButtonDropdown {...(groupProps({ ...props, ...changes }) as ButtonDropdownProps)}>Actions</ButtonDropdown>
+          ),
+      };
     };
-    afterEach(() => (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition));
+    // The layout of a fly-out that is laid out for the first time with these props.
+    const laidOutFor = (props: Partial<ButtonDropdownProps>) => {
+      cleanup();
+      return expandGroup(props).layout();
+    };
 
-    test.each([
-      ['status changes', { getExpandableItemsAsyncLoadingState: () => 'pending' as const }],
-      [
-        'item count changes',
-        {
-          items: [
-            groupItems[0],
-            {
-              id: 'g2',
-              text: 'Group 2',
-              items: [
-                { id: 'g2i1', text: 'Action 1' },
-                { id: 'g2i2', text: 'Action 2' },
-              ],
-            },
-          ],
-        },
-      ],
-    ])('keeps an expanded group above the trigger when its %s', (_, change) => {
-      const { rerender, isAboveTrigger } = expandGroupAbove();
-      rerender(renderGroups(change));
-      expect(flyoutCalls()).toHaveLength(2);
-      expect(isAboveTrigger()).toBe(true);
-      expect(flyoutCalls()[1][KEEP_DROP_BLOCK_START_ARG]).toBe(true);
+    // 4 actions and a loading status are 5 rows, which do not fit into the 150px below the trigger: the fly-out opens above.
+    const loading = { getExpandableItemsAsyncLoadingState: () => 'loading' as const };
+    const above = (inlineSize: string) => ({ side: 'above', inlineSize, maxBlockSize: '543px', offset: '168px' });
+    const below = (inlineSize: string) => ({ side: 'below', inlineSize, maxBlockSize: '140px', offset: '568px' });
+
+    test('keeps an expanded group above the trigger when its status changes', () => {
+      const { layout, change } = expandGroup(loading);
+      expect(layout()).toEqual(above('195px'));
+      change({ getExpandableItemsAsyncLoadingState: () => 'finished' });
+      // The status is gone, so the 4 actions would fit below the trigger.
+      expect(layout()).toEqual(above('140px'));
+      expect(laidOutFor({})).toEqual(below('140px'));
     });
 
-    test('does not remeasure an expanded group when nothing about its content changes', () => {
-      const { rerender } = expandGroupAbove();
-      rerender(renderGroups({}));
-      expect(flyoutCalls()).toHaveLength(1);
+    test('keeps an expanded group above the trigger when its item count changes', () => {
+      const { layout, change } = expandGroup({ items: actions(6) });
+      expect(layout()).toEqual(above('140px'));
+      change({ items: actions(2, 'A longer action') });
+      expect(layout()).toEqual(above('185px'));
+      expect(laidOutFor({ items: actions(2, 'A longer action') })).toEqual(below('185px'));
+    });
+
+    test('does not lay out an expanded group again when its status and number of items stay the same', () => {
+      const { layout, change } = expandGroup({ items: actions(6) });
+      expect(layout()).toEqual(above('140px'));
+      change({ items: actions(6, 'A longer action') });
+      expect(layout()).toEqual(above('140px'));
+      expect(laidOutFor({ items: actions(6, 'A longer action') })).toEqual(above('185px'));
     });
 
     describe('scroll offset of the list of an expanded group', () => {
