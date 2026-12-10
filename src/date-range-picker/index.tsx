@@ -99,7 +99,7 @@ const DateRangePicker = React.forwardRef(
       onChange,
       onBlur,
       onFocus,
-      relativeOptions = [],
+      relativeOptions,
       i18nStrings,
       isValidRange = () => ({ valid: true }),
       showClearButton = true,
@@ -116,6 +116,7 @@ const DateRangePicker = React.forwardRef(
       hideTimeOffset,
       customRelativeRangeUnits,
       renderRelativeRangeContent,
+      relativeOptionsLayout = 'default',
       granularity = 'day',
       absoluteMultiGridStartPeriod = 'auto',
       renderTriggerContent,
@@ -129,6 +130,7 @@ const DateRangePicker = React.forwardRef(
         dateOnly,
         expandToViewport,
         rangeSelectorMode,
+        relativeOptionsLayout,
         readOnly,
         showClearButton,
         timeInputFormat,
@@ -379,6 +381,7 @@ const DateRangePicker = React.forwardRef(
                   customAbsoluteRangeControl={customAbsoluteRangeControl}
                   customRelativeRangeUnits={customRelativeRangeUnits}
                   renderRelativeRangeContent={renderRelativeRangeContent}
+                  relativeOptionsLayout={relativeOptionsLayout}
                   granularity={granularity}
                   referrerId={referrerId}
                   absoluteMultiGridStartPeriod={absoluteMultiGridStartPeriod}

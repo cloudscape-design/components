@@ -19,8 +19,12 @@ export interface DateRangePickerBaseProps {
 
   /**
    * A list of relative time ranges that are shown as suggestions.
+   *
+   * They can be shown as a list (default) or as a grid, by setting `relativeOptionsLayout` accordingly.
+   *
+   * If `relativeOptionsLayout` is `grid` and no value is provided for `relativeOptions`, a built-in set of relative time ranges will be displayed.
    */
-  relativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption>;
+  relativeOptions?: ReadonlyArray<DateRangePickerProps.RelativeOption>;
 
   /**
    * A function that defines whether a particular date should be enabled
@@ -197,6 +201,17 @@ export interface DateRangePickerProps
   renderRelativeRangeContent?: DateRangePickerProps.RelativeRangeControl;
 
   /**
+   * Determines how the relative range options are displayed in the dropdown.
+   *
+   * * `default` (default) shows `relativeOptions` as a list, followed by the custom range option.
+   * * `grid` shows `relativeOptions` grouped by unit, with the custom range fields always visible.
+   *   When `relativeOptions` is not provided, a built-in set of options is used.
+   *
+   * Has no effect when `renderRelativeRangeContent` is provided.
+   */
+  relativeOptionsLayout?: DateRangePickerProps.RelativeOptionsLayout;
+
+  /**
    * Specifies the time format to use for displaying the absolute time range.
    *
    * It can take the following values:
@@ -324,6 +339,7 @@ export namespace DateRangePickerProps {
   export type RenderTriggerContent = (props: { formattedDate: JSX.Element }) => React.ReactNode;
 
   export type RangeSelectorMode = 'default' | 'absolute-only' | 'relative-only';
+  export type RelativeOptionsLayout = 'default' | 'grid';
 
   export interface Ref {
     /**

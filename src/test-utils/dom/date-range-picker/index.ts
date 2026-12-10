@@ -84,6 +84,15 @@ export class DrpDropdownWrapper extends ComponentWrapper {
     return this.findComponent(`.${testutilStyles['relative-range-radio-group']}`, RadioGroupWrapper);
   }
 
+  /**
+   * Returns the options of the relative range grid, in display order.
+   *
+   * The options are only rendered as a grid when the `relativeOptionsLayout` property is set to `grid`.
+   */
+  findRelativeRangeGridOptions(): Array<ElementWrapper<HTMLInputElement>> {
+    return this.findAllByClassName(testutilStyles['relative-range-grid-option']);
+  }
+
   findCustomRelativeRangeDuration(): InputWrapper | null {
     return this.findComponent(`.${testutilStyles['custom-range-duration-input']}`, InputWrapper);
   }
