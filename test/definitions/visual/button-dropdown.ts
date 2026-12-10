@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TestDefinition, TestSuite } from '../types';
 
+const viewportHeight = 500;
+
 const suite: TestSuite = {
   description: 'ButtonDropdown',
   componentName: 'button-dropdown',
@@ -49,6 +51,34 @@ const suite: TestSuite = {
         },
       }))
     ),
+    // ── Expandable group that loads while open ────────────────────────────
+    ...[false, true].map<TestDefinition>(expandToViewport => ({
+      description: `expandable group with wrapped items grows when loading finishes, expandToViewport=${expandToViewport}`,
+      path: 'button-dropdown/expandable-wrapped-items',
+      screenshotType: 'viewport',
+      // The group starts empty and loading, and the button dropdown is pushed down towards the bottom of the viewport.
+      queryParams: { expandToViewport: `${expandToViewport}`, loading: 'true', offsetTop: '250' },
+      configuration: { width: 800, height: viewportHeight },
+      setup: async ({ page, wrapper, browser }) => {
+        const buttonDropdown = wrapper.findButtonDropdown('#wrapped-items');
+        await page.click(buttonDropdown.findNativeButton().toSelector());
+        const { width: menuWidth } = await page.getBoundingBox(buttonDropdown.findOpenDropdown().toSelector());
+        await page.click(buttonDropdown.findExpandableCategoryById('group').toSelector());
+        await browser!.execute(() => (window as unknown as { __finishLoading: () => void }).__finishLoading());
+        await page.waitForVisible(buttonDropdown.findItemById('item-40').toSelector());
+        // There is no test-utils finder for the list of an expanded group.
+        const list = '[role="menu"][aria-label="Resources"]';
+        await page.waitForAssertion(async () => {
+          const { width, bottom } = await page.getBoundingBox(list);
+          if (width <= menuWidth) {
+            throw new Error(`Expected the group list to grow beyond ${menuWidth}px, but it is ${width}px wide`);
+          }
+          if (bottom > viewportHeight) {
+            throw new Error(`Expected the group list inside of the viewport, but it ends at ${bottom}px`);
+          }
+        });
+      },
+    })),
     // ── Scrollable / overflow containers ──────────────────────────────────
     {
       description: 'in scrollable container',
