@@ -14,7 +14,7 @@ type DemoContext = React.Context<
     hasHeaderInfo?: boolean;
     headerCounter?: string;
     headerDescription?: string;
-    headerDivider?: ExpandableSectionProps.HeaderDivider;
+    showHeaderDivider?: ExpandableSectionProps.ShowHeaderDivider;
     headerText: string;
     variant?: string;
   }>
@@ -22,7 +22,7 @@ type DemoContext = React.Context<
 
 export default function () {
   const { urlParams } = useContext(AppContext as DemoContext);
-  const { hasHeaderActions, hasHeaderInfo, headerCounter, headerDescription, headerDivider, headerText, variant } =
+  const { hasHeaderActions, hasHeaderInfo, headerCounter, headerDescription, showHeaderDivider, headerText, variant } =
     urlParams;
 
   const isVariantValid = variant && ['container', 'default', 'footer', 'navigation'].indexOf(variant) !== -1;
@@ -39,7 +39,7 @@ export default function () {
           headerActions={hasHeaderActions ? headerActions : undefined}
           headerCounter={headerCounter}
           headerDescription={headerDescription}
-          headerDivider={headerDivider}
+          showHeaderDivider={showHeaderDivider}
           headerInfo={hasHeaderInfo ? headerInfo : undefined}
           headerText={headerText || 'Header text'}
           variant={isVariantValid ? (variant as ExpandableSectionProps.Variant) : undefined}

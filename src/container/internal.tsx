@@ -87,7 +87,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
     disableContentPaddings = false,
     disableFooterPaddings = false,
     fitHeight,
-    headerDivider = false,
+    showHeaderDivider = false,
     media,
     style,
     __stickyOffset,
@@ -163,7 +163,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
 
   const hasMedia = !!media?.content;
   const mediaPosition = media?.position ?? 'top';
-  const hasHeaderDivider = isRefresh && headerDivider && !!header;
+  const hasHeaderDivider = isRefresh && showHeaderDivider && !!header;
 
   return (
     <div

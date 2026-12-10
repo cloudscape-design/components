@@ -49,7 +49,7 @@ const suite: TestSuite = {
       focusTest({ headerText, headerDescription, hasHeaderInfo: 'true', hasHeaderActions: 'true', variant })
     ),
     // Focus tests - with a header divider
-    focusTest({ headerText, headerDivider: 'true', variant: 'container' }),
+    focusTest({ headerText, showHeaderDivider: 'true', variant: 'container' }),
     {
       description: 'stacked variant',
       path: 'expandable-section/stacked-variant.permutations',

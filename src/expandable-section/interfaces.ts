@@ -11,7 +11,7 @@ export namespace ExpandableSectionProps {
   }
 
   export type Variant = 'default' | 'footer' | 'container' | 'navigation' | 'stacked' | 'inline';
-  export type HeaderDivider = boolean | 'always' | 'auto';
+  export type ShowHeaderDivider = boolean | 'always' | 'auto';
   export interface ChangeDetail {
     expanded: boolean;
   }
@@ -62,7 +62,7 @@ export interface ExpandableSectionProps extends BaseComponentProps {
    *
    * Use with the `default`, `inline`, `container`, and `stacked` variants.
    */
-  headerDivider?: ExpandableSectionProps.HeaderDivider;
+  showHeaderDivider?: ExpandableSectionProps.ShowHeaderDivider;
 
   /**
    * Determines whether the default padding around the content section is removed.

@@ -25,7 +25,7 @@ const permutations = createPermutations<ExpandableSectionProps>([
     headerActions: [headerTextActions],
   },
   {
-    headerDivider: [true],
+    showHeaderDivider: [true],
     defaultExpanded: [true, false],
     headerDescription: [undefined, 'Expandable section header description'],
     headerActions: [undefined, headerActions],

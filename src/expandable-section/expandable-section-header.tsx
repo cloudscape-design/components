@@ -538,7 +538,7 @@ export const ExpandableSectionHeader = ({
   const wrapperClassName = clsx(
     styles.wrapper,
     styles[`wrapper-${variant}`],
-    (expanded || showDivider) && styles['wrapper-expanded'],
+    expanded && styles['wrapper-expanded'],
     showDivider && styles['wrapper-divider']
   );
   if (variant === 'navigation') {

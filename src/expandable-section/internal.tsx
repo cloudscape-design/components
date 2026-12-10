@@ -56,7 +56,7 @@ export default function InternalExpandableSection({
   defaultExpanded,
   onChange,
   variant = 'default',
-  headerDivider,
+  showHeaderDivider,
   children,
   header,
   headerText,
@@ -144,7 +144,7 @@ export default function InternalExpandableSection({
   const baseVariant: InternalVariant = variant === 'stacked' ? 'container' : variant;
 
   const headerTextHidden = hideHeaderText && variantSupportsHeaderSecondaryContent(baseVariant);
-  const divider = getHeaderDivider(baseVariant, headerDivider, !!headerActions);
+  const divider = getHeaderDivider(baseVariant, showHeaderDivider, !!headerActions);
   // Container variants draw the divider on the container, which hides it while collapsed.
   const isDivided = isRefresh && baseVariant === 'container' && divider.expanded;
 
@@ -154,7 +154,7 @@ export default function InternalExpandableSection({
       expanded={expanded}
       className={clsx(baseProps.className, styles.root, analyticsSelectors.root)}
       variant={variant}
-      headerDivider={isDivided}
+      showHeaderDivider={isDivided}
       {...(headerTextHidden
         ? {
             role: 'region',

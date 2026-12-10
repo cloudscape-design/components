@@ -85,7 +85,7 @@ export interface ContainerProps extends BaseComponentProps {
    * Adds a divider between the header and the content.
    * @visualrefresh
    */
-  headerDivider?: boolean;
+  showHeaderDivider?: boolean;
 
   /**
    * An object containing CSS properties to customize the container's visual appearance.

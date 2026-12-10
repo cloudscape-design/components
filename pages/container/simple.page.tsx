@@ -115,7 +115,7 @@ export default function SimpleContainers() {
             header={<Header variant="h2">Container Without Content</Header>}
           ></Container>
           <Container
-            headerDivider={true}
+            showHeaderDivider={true}
             header={
               <Header variant="h2" description="Header description" actions={<Button>Action</Button>}>
                 Container with header divider
@@ -125,31 +125,38 @@ export default function SimpleContainers() {
           >
             Content
           </Container>
-          <Container headerDivider={true} header={<Header variant="h2">Header divider without actions</Header>}>
+          <Container showHeaderDivider={true} header={<Header variant="h2">Header divider without actions</Header>}>
             Content
           </Container>
-          <Container headerDivider={true}>Header divider without header</Container>
+          <Container showHeaderDivider={true}>Header divider without header</Container>
           <Container
-            headerDivider={true}
+            showHeaderDivider={true}
             disableContentPaddings={true}
             header={<Header variant="h2">Header divider without content</Header>}
           ></Container>
           <Container
-            headerDivider={true}
+            showHeaderDivider={true}
+            disableHeaderPaddings={true}
+            header={<Header variant="h2">Header divider without header paddings</Header>}
+          >
+            Content
+          </Container>
+          <Container
+            showHeaderDivider={true}
             header={<Header variant="h2">Header divider with top media</Header>}
             media={{ content: <img src={image169} alt="" />, position: 'top', height: 120 }}
           >
             Content
           </Container>
           <Container
-            headerDivider={true}
+            showHeaderDivider={true}
             header={<Header variant="h2">Header divider with side media</Header>}
             media={{ content: <img src={image169} alt="" />, position: 'side', width: 200 }}
           >
             Content
           </Container>
           <div>
-            <Container variant="stacked" headerDivider={true} header="Stacked container with header divider">
+            <Container variant="stacked" showHeaderDivider={true} header="Stacked container with header divider">
               Content
             </Container>
             <Container variant="stacked" header="Stacked container">

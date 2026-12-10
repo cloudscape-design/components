@@ -173,7 +173,7 @@ const permutations = createPermutations<ExpandableSectionProps>([
   {
     defaultExpanded: [false, true],
     variant: ['default', 'inline'],
-    headerDivider: [true, 'always', false],
+    showHeaderDivider: [true, 'always', false],
     headerText: ['With header divider'],
     headerActions: [undefined, <Button variant="inline-link">Some action</Button>],
     children: ['Sample content'],

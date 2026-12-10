@@ -13,7 +13,7 @@ export { ExpandableSectionProps };
 
 export default function ExpandableSection({
   variant = 'default',
-  headerDivider = 'auto',
+  showHeaderDivider = 'auto',
   ...props
 }: ExpandableSectionProps) {
   const analyticsMetadata = getAnalyticsMetadataProps(props as BasePropsWithAnalyticsMetadata);
@@ -24,7 +24,7 @@ export default function ExpandableSection({
         disableContentPaddings: props.disableContentPaddings,
         headingTagOverride: props.headingTagOverride,
         variant,
-        headerDivider,
+        showHeaderDivider,
       },
       metadata: {
         hasInstanceIdentifier: Boolean(analyticsMetadata?.instanceIdentifier),
@@ -37,7 +37,7 @@ export default function ExpandableSection({
   return (
     <InternalExpandableSection
       variant={variant}
-      headerDivider={headerDivider}
+      showHeaderDivider={showHeaderDivider}
       {...props}
       {...baseComponentProps}
       __injectAnalyticsComponentMetadata={true}

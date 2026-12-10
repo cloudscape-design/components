@@ -23,21 +23,21 @@ export function variantSupportsInfoLink(variant: InternalVariant) {
 
 export function getHeaderDivider(
   variant: InternalVariant,
-  headerDivider: ExpandableSectionProps.HeaderDivider = 'auto',
+  showHeaderDivider: ExpandableSectionProps.ShowHeaderDivider = 'auto',
   hasActions: boolean
 ): { expanded: boolean; collapsed: boolean } {
   if (variantIsOneOf(variant, ['default', 'inline'])) {
-    switch (headerDivider) {
+    switch (showHeaderDivider) {
       case 'auto':
         return { expanded: true, collapsed: hasActions };
       case 'always':
         return { expanded: true, collapsed: true };
       default:
-        return { expanded: headerDivider, collapsed: false };
+        return { expanded: showHeaderDivider, collapsed: false };
     }
   }
   if (variant === 'container') {
-    return { expanded: headerDivider === true || headerDivider === 'always', collapsed: false };
+    return { expanded: showHeaderDivider === true || showHeaderDivider === 'always', collapsed: false };
   }
   return { expanded: false, collapsed: false };
 }

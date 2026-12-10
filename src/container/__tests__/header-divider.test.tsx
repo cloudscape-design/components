@@ -23,23 +23,23 @@ afterEach(() => {
 });
 
 test('adds the divider to the header', () => {
-  const wrapper = renderContainer({ headerDivider: true });
+  const wrapper = renderContainer({ showHeaderDivider: true });
   expect(wrapper.findHeader()!.getElement()).toHaveClass(dividerClass);
 });
 
-test.each([undefined, false])('does not add the divider when headerDivider is %s', headerDivider => {
-  const wrapper = renderContainer({ headerDivider });
+test.each([undefined, false])('does not add the divider when showHeaderDivider is %s', showHeaderDivider => {
+  const wrapper = renderContainer({ showHeaderDivider });
   expect(wrapper.findHeader()!.getElement()).not.toHaveClass(dividerClass);
 });
 
 test('does not add the divider in classic', () => {
   jest.mocked(useVisualRefresh).mockReturnValue(false);
-  const wrapper = renderContainer({ headerDivider: true });
+  const wrapper = renderContainer({ showHeaderDivider: true });
   expect(wrapper.findHeader()!.getElement()).not.toHaveClass(dividerClass);
 });
 
-test('does not render the headerDivider prop as a DOM attribute', () => {
-  expect(renderContainer({ headerDivider: true }).getElement()).not.toHaveAttribute('headerdivider');
+test('does not render the showHeaderDivider prop as a DOM attribute', () => {
+  expect(renderContainer({ showHeaderDivider: true }).getElement()).not.toHaveAttribute('showheaderdivider');
 });
 
 describe('balances the header title without actions beside it', () => {
@@ -48,13 +48,13 @@ describe('balances the header title without actions beside it', () => {
     createWrapper(wrapper.findHeader()!.getElement()).findHeader()!.getElement();
 
   test('above a divider', () => {
-    const wrapper = renderContainer({ headerDivider: true, header: <Header>Header</Header> });
+    const wrapper = renderContainer({ showHeaderDivider: true, header: <Header>Header</Header> });
     expect(findHeaderRoot(wrapper)).toHaveClass(balancedClass);
   });
 
   test('with a description beside actions', () => {
     const wrapper = renderContainer({
-      headerDivider: true,
+      showHeaderDivider: true,
       header: (
         <Header description="Description" actions="Actions">
           Header
@@ -65,7 +65,7 @@ describe('balances the header title without actions beside it', () => {
   });
 
   test('not with actions and no description', () => {
-    const wrapper = renderContainer({ headerDivider: true, header: <Header actions="Actions">Header</Header> });
+    const wrapper = renderContainer({ showHeaderDivider: true, header: <Header actions="Actions">Header</Header> });
     expect(findHeaderRoot(wrapper)).not.toHaveClass(balancedClass);
   });
 

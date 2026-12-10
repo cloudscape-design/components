@@ -23,7 +23,7 @@ const Container = React.forwardRef(
       disableHeaderPaddings = false,
       disableContentPaddings = false,
       fitHeight = false,
-      headerDivider = false,
+      showHeaderDivider = false,
       ...props
     }: ContainerProps,
     ref: React.Ref<ContainerProps.Ref>
@@ -37,7 +37,7 @@ const Container = React.forwardRef(
           disableHeaderPaddings,
           fitHeight,
           variant,
-          headerDivider,
+          showHeaderDivider,
         },
         metadata: {
           hasInstanceIdentifier: Boolean(analyticsMetadata?.instanceIdentifier),
@@ -63,7 +63,7 @@ const Container = React.forwardRef(
           disableContentPaddings={disableContentPaddings}
           disableHeaderPaddings={disableHeaderPaddings}
           fitHeight={fitHeight}
-          headerDivider={headerDivider}
+          showHeaderDivider={showHeaderDivider}
           {...props}
           {...externalProps}
           {...baseComponentProps}

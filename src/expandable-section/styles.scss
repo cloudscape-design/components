@@ -162,6 +162,7 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
     }
 
     &.wrapper-divider {
+      padding-block-end: awsui.$space-scaled-xxs;
       border-block-end-color: awsui.$color-border-expandable-section-default;
 
       // SHOW (expanded): border fades in with the same delay as content opacity so both appear together
@@ -200,11 +201,11 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
       padding-block-end: awsui.$space-container-header-vertical;
     }
 
-    // With a divider the header balances its own title offset.
     &.wrapper-not-expanded-without-actions:not(.header-divided) {
       padding-block-end: calc(#{awsui.$space-container-header-vertical} + #{awsui.$space-scaled-xxs});
     }
 
+    // Above a divider, Header adds the title offset below itself, so no extra padding is needed here.
     &.header-divided {
       padding-block-end: awsui.$space-container-header-vertical;
     }
