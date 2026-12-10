@@ -249,6 +249,7 @@ exports[`test-utils selectors 1`] = `
     "awsui_end-date_1afkv",
     "awsui_end-time-input_1afkv",
     "awsui_first-grid_1afkv",
+    "awsui_inline-relative-option_1afkv",
     "awsui_label_1afkv",
     "awsui_mode-switch_1afkv",
     "awsui_relative-range-grid-option_1afkv",

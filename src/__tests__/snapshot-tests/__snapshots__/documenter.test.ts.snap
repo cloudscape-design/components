@@ -12970,6 +12970,11 @@ Defaults to \`false\`.",
             "type": "string",
           },
           {
+            "name": "customRelativeRangeTriggerLabel",
+            "optional": true,
+            "type": "string",
+          },
+          {
             "name": "customRelativeRangeUnitLabel",
             "optional": true,
             "type": "string",
@@ -13022,6 +13027,38 @@ Defaults to \`false\`.",
           },
           {
             "inlineType": {
+              "name": "(value: DateRangePickerProps.RelativeValue) => string",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": "DateRangePickerProps.RelativeValue",
+                },
+              ],
+              "returnType": "string",
+              "type": "function",
+            },
+            "name": "formatRelativeRangeInline",
+            "optional": true,
+            "type": "((value: DateRangePickerProps.RelativeValue) => string)",
+          },
+          {
+            "inlineType": {
+              "name": "(value: DateRangePickerProps.RelativeValue) => string",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": "DateRangePickerProps.RelativeValue",
+                },
+              ],
+              "returnType": "string",
+              "type": "function",
+            },
+            "name": "formatRelativeRangeShort",
+            "optional": true,
+            "type": "((value: DateRangePickerProps.RelativeValue) => string)",
+          },
+          {
+            "inlineType": {
               "name": "(unit: DateRangePickerProps.TimeUnit, value: number) => string",
               "parameters": [
                 {
@@ -13039,6 +13076,11 @@ Defaults to \`false\`.",
             "name": "formatUnit",
             "optional": true,
             "type": "((unit: DateRangePickerProps.TimeUnit, value: number) => string)",
+          },
+          {
+            "name": "inlineRelativeOptionsLabel",
+            "optional": true,
+            "type": "string",
           },
           {
             "name": "isoDateConstraintText",
@@ -13187,6 +13229,21 @@ use the \`id\` attribute, consider setting it on a parent element instead.",
       "type": "string",
     },
     {
+      "defaultValue": "[]",
+      "description": "A list of relative time ranges displayed next to the trigger, so that users can apply one with a single click.
+
+The options are displayed in the given order. When there isn't enough space for all of them, the options are
+hidden in groups, starting with the group with the lowest \`priority\`. At least one group, and the one containing
+the selected option, are always displayed.
+
+Include the options in \`relativeOptions\` too, so that the hidden ones can still be selected in the dropdown.
+
+Has no effect when \`rangeSelectorMode\` is \`absolute-only\`.",
+      "name": "inlineRelativeOptions",
+      "optional": true,
+      "type": "ReadonlyArray<DateRangePickerProps.InlineRelativeOption>",
+    },
+    {
       "description": "Overrides the invalidation state. Usually the invalid state
 comes from the parent \`FormField\`component,
 however sometimes you need to override its
@@ -13250,7 +13307,8 @@ are as-per the [JavaScript Intl API specification](https://developer.mozilla.org
       "type": "string",
     },
     {
-      "description": "Specifies the placeholder text that is rendered when the value is empty.",
+      "description": "Specifies the placeholder text that is rendered when the value is empty.
+It is not used when there are inline relative options.",
       "name": "placeholder",
       "optional": true,
       "type": "string",
@@ -43686,6 +43744,20 @@ but the subsequent \`onChange\` handler will contain the value in the "YYYY-MM-D
           },
         },
         {
+          "description": "Returns the inline relative options displayed next to the trigger, in display order.",
+          "name": "findInlineRelativeOptions",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "Array",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper<HTMLButtonElement>",
+              },
+            ],
+          },
+        },
+        {
           "description": "Alias for \`findTrigger\`",
           "name": "findLabel",
           "parameters": [],
@@ -43695,6 +43767,20 @@ but the subsequent \`onChange\` handler will contain the value in the "YYYY-MM-D
             "typeArguments": [
               {
                 "name": "HTMLElement",
+              },
+            ],
+          },
+        },
+        {
+          "description": "Returns the selected inline relative option, or \`null\` if none is selected.",
+          "name": "findSelectedInlineRelativeOption",
+          "parameters": [],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLButtonElement",
               },
             ],
           },
@@ -55836,8 +55922,31 @@ Returns either the \`textToCopy\` value or the \`textToDisplay\` value if it has
           },
         },
         {
+          "description": "Returns the inline relative options displayed next to the trigger, in display order.",
+          "name": "findInlineRelativeOptions",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "MultiElementWrapper",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper",
+              },
+            ],
+          },
+        },
+        {
           "description": "Alias for \`findTrigger\`",
           "name": "findLabel",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Returns the selected inline relative option, or \`null\` if none is selected.",
+          "name": "findSelectedInlineRelativeOption",
           "parameters": [],
           "returnType": {
             "isNullable": false,

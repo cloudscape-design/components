@@ -8,6 +8,7 @@
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 @use '../internal/styles/typography/index' as typographyConstants;
 @use './motion';
+@use './inline-relative-options/shared' as inline-options;
 
 $calendar-grid-width: awsui.$size-calendar-grid-width;
 $calendar-header-color: awsui.$color-text-body-default;
@@ -28,6 +29,12 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .trigger-flexbox {
   display: flex;
+}
+
+// The icon stays at the inline-end edge, so the trigger text can change without shifting it.
+.trigger-flexbox-end-icon {
+  inline-size: 100%;
+  justify-content: space-between;
 }
 
 .calendar-container {
@@ -114,15 +121,69 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .icon-wrapper {
   color: awsui.$color-text-interactive-default;
+}
+// The icon is before the text, after it, or alone.
+.icon-wrapper:not(.icon-wrapper-end):not(.icon-wrapper-only) {
   margin-inline-end: awsui.$space-xs;
 }
-
+.icon-wrapper-end:not(.icon-wrapper-only) {
+  margin-inline-start: awsui.$space-xs;
+}
+// Makes a relative range that is not one of the inline options more prominent than "Custom".
+.trigger-text-emphasized {
+  font-weight: awsui.$font-weight-heading-s;
+}
+// Hides the text of the trigger visually, as the last resort when there is no space for it.
+.trigger-text-collapsed {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .label {
   cursor: default;
 }
 
-.label.label-enabled:hover > .trigger-flexbox > .icon-wrapper {
+.label-in-inline-options {
+  white-space: nowrap;
+  @include focus-visible.when-visible {
+    @include styles.segment-focus-highlight(
+      (
+        vertical: calc(#{inline-options.$focus-ring-gutter} - #{inline-options.$box-inset-block}),
+        horizontal: (
+          left: inline-options.$focus-ring-gutter,
+          right: calc(#{inline-options.$focus-ring-gutter} - #{inline-options.$box-inset-inline}),
+        ),
+      )
+    );
+  }
+}
+.label.label-enabled:not(.label-in-inline-options):hover > .trigger-flexbox > .icon-wrapper {
   color: awsui.$color-text-interactive-hover;
+}
+// The trigger has the hover style of the inline options: a box like the one of an option, behind the content of the
+// trigger. As for the options, a focused trigger has no hover style.
+.label-in-inline-options > .trigger-flexbox {
+  position: relative;
+  z-index: 1;
+}
+.label-in-inline-options.label-enabled:not(:focus):hover {
+  color: inline-options.$hover-color;
+  > .trigger-flexbox > .icon-wrapper {
+    color: inline-options.$hover-color;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block: inline-options.$box-inset-block;
+    inset-inline-start: 0;
+    inset-inline-end: inline-options.$box-inset-inline;
+    @include inline-options.hover-box;
+    @include inline-options.box-radius;
+  }
 }
 
 .label-text {
@@ -164,5 +225,6 @@ $calendar-header-color: awsui.$color-text-body-default;
 
   &.one-grid {
     inline-size: calc(#{$calendar-grid-width} + 2 * #{awsui.$space-l});
+    max-inline-size: 100%;
   }
 }

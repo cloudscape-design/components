@@ -10,6 +10,7 @@ import Dropdown from '../dropdown/internal';
 import { useInternalI18n, useLocale } from '../i18n/context';
 import InternalIcon from '../icon/internal';
 import { getBaseProps } from '../internal/base-component';
+import AvailableWidthSensor from '../internal/components/available-width-sensor';
 import ButtonTrigger from '../internal/components/button-trigger';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import ResetContextsForModal from '../internal/context/reset-contexts-for-modal.js';
@@ -17,6 +18,7 @@ import { fireNonCancelableEvent } from '../internal/events';
 import checkControlled from '../internal/hooks/check-controlled';
 import useForwardFocus from '../internal/hooks/forward-focus';
 import useBaseComponent from '../internal/hooks/use-base-component';
+import { useFitsInline } from '../internal/hooks/use-fits-inline';
 import { useFocusTracker } from '../internal/hooks/use-focus-tracker';
 import { useMobile } from '../internal/hooks/use-mobile';
 import { usePrevious } from '../internal/hooks/use-previous';
@@ -27,6 +29,8 @@ import { formatDateTimeWithOffset } from '../internal/utils/date-time/format-dat
 import { normalizeLocale } from '../internal/utils/locale';
 import { joinStrings } from '../internal/utils/strings/join-strings';
 import { DateRangePickerDropdown } from './dropdown';
+import { InlineRelativeOptions } from './inline-relative-options';
+import { getOptionValue, isOptionSelected } from './inline-relative-options/utils';
 import { DateRangePickerProps } from './interfaces';
 import { normalizeTimeOffset } from './time-offset';
 import { formatInitialValue, formatValue } from './utils';
@@ -40,6 +44,7 @@ function renderDateRange({
   locale,
   range,
   placeholder = '',
+  customLabel,
   formatRelativeRange,
   absoluteFormat,
   hideTimeOffset,
@@ -48,6 +53,8 @@ function renderDateRange({
   locale?: string;
   range: null | DateRangePickerProps.Value;
   placeholder?: string;
+  // Regular text shown when there is no range, instead of the placeholder. For example the "Custom" label.
+  customLabel?: string;
   formatRelativeRange: DateRangePickerProps.I18nStrings['formatRelativeRange'];
   absoluteFormat: DateRangePickerProps.AbsoluteFormat;
   hideTimeOffset?: boolean;
@@ -63,8 +70,7 @@ function renderDateRange({
           format: absoluteFormat,
           locale,
         })
-    : placeholder;
-
+    : (customLabel ?? placeholder);
   const secondPart =
     range?.type === 'absolute'
       ? formatDateTimeWithOffset({
@@ -76,8 +82,9 @@ function renderDateRange({
         })
       : '';
 
+  const isPlaceholder = !range && customLabel === undefined;
   return (
-    <span className={(!range && styles['label-text']) || undefined} aria-disabled={!range}>
+    <span className={(isPlaceholder && styles['label-text']) || undefined} aria-disabled={isPlaceholder}>
       <span className={range?.type === 'absolute' ? styles['label-token-nowrap'] : undefined}>{firstPart}</span>
       <span>{secondPart && ' — '}</span>
       <span className={styles['label-token-nowrap']}>{secondPart}</span>
@@ -100,6 +107,7 @@ const DateRangePicker = React.forwardRef(
       onBlur,
       onFocus,
       relativeOptions,
+      inlineRelativeOptions = [],
       i18nStrings,
       isValidRange = () => ({ valid: true }),
       showClearButton = true,
@@ -138,7 +146,10 @@ const DateRangePicker = React.forwardRef(
         hideTimeOffset,
         granularity,
       },
-      metadata: { hasDisabledReasons: Boolean(dateDisabledReason) },
+      metadata: {
+        hasDisabledReasons: Boolean(dateDisabledReason),
+        hasInlineRelativeOptions: inlineRelativeOptions.length > 0,
+      },
     });
     const isMonthOnly = granularity === 'month';
     const hideTime = dateOnly || isMonthOnly;
@@ -165,6 +176,12 @@ const DateRangePicker = React.forwardRef(
     const ariaLabelledby = joinStrings(contextAriaLabelledby, ariaLabelId);
 
     const isSingleGrid = useMobile();
+    const {
+      availableWidth: inlineOptionsAvailableWidth,
+      requiredWidth: inlineOptionsGhostWidth,
+      sensorRef: inlineOptionsSensorRef,
+      ghostRef: inlineOptionsGhostRef,
+    } = useFitsInline<HTMLDivElement>();
 
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     useForwardFocus(ref, triggerRef);
@@ -281,58 +298,148 @@ const DateRangePicker = React.forwardRef(
       }
     }
 
+    const hasInlineOptions = rangeSelectorMode !== 'absolute-only' && inlineRelativeOptions.length > 0;
+    const showInlineOptions = hasInlineOptions && value?.type !== 'absolute';
+    const formatRelativeRangeInline = i18n(
+      'i18nStrings.formatRelativeRangeInline',
+      i18nStrings?.formatRelativeRangeInline,
+      format =>
+        ({ amount, unit }) =>
+          format({ amount, unit })
+    );
+    const formatRelativeRangeShort = i18n(
+      'i18nStrings.formatRelativeRangeShort',
+      i18nStrings?.formatRelativeRangeShort,
+      format => range =>
+        format({ unit: range.unit, amount: range.amount, range: formatRelativeRangeInline?.(range) ?? '' })
+    );
+    const customTriggerLabel = i18n(
+      'i18nStrings.customRelativeRangeTriggerLabel',
+      i18nStrings?.customRelativeRangeTriggerLabel
+    );
+    if (isDevelopment) {
+      if (!formatRelativeRangeInline && hasInlineOptions) {
+        warnOnce(
+          'DateRangePicker',
+          'A function for i18nStrings.formatRelativeRangeInline was not provided. Inline relative options will not be correctly rendered.'
+        );
+      }
+    }
+    const isInlineOptionSelected =
+      hasInlineOptions && inlineRelativeOptions.some(option => isOptionSelected(option, value));
+    // The "Custom" label is regular text, not a placeholder: it is shown when an inline option is selected, and when
+    // there is no value. The placeholder is not used with inline options.
+    const isCustomLabelShown = hasInlineOptions && (isInlineOptionSelected || !value);
+    // A relative range that is not one of the inline options is shown in the trigger as "Last 7d" in bold.
+    const isRelativeRangeOutsideInlineOptions =
+      hasInlineOptions && value?.type === 'relative' && !isInlineOptionSelected;
     const formattedDate: string | JSX.Element = renderDateRange({
       locale: normalizedLocale,
-      range: value,
+      range: isInlineOptionSelected ? null : value,
       placeholder,
-      formatRelativeRange,
+      customLabel: isCustomLabelShown ? customTriggerLabel : undefined,
+      formatRelativeRange: hasInlineOptions ? formatRelativeRangeShort : formatRelativeRange,
       absoluteFormat,
       hideTimeOffset: hideTime || hideTimeOffset,
       timeOffset: normalizedTimeOffset,
     });
-
-    const trigger = (
-      <ButtonTrigger
-        ref={triggerRef}
-        id={controlId}
-        invalid={invalid}
-        warning={warning}
-        ariaLabelledby={joinStrings(ariaLabelledby, triggerContentId)}
-        ariaDescribedby={ariaDescribedby}
-        className={clsx(testutilStyles.label, styles.label, {
-          [styles['label-enabled']]: !readOnly && !disabled,
-        })}
-        hideCaret={true}
-        onClick={() => {
-          setIsDropDownOpen(true);
-        }}
-        disabled={disabled}
-        readOnly={readOnly}
-        ariaHasPopup="dialog"
-      >
-        {renderTriggerContent ? (
-          <div id={triggerContentId}>
-            {renderTriggerContent({
-              formattedDate,
-            })}
-          </div>
-        ) : (
-          <span className={styles['trigger-flexbox']}>
-            <span className={styles['icon-wrapper']}>
-              <InternalIcon name="calendar" variant={disabled || readOnly ? 'disabled' : 'normal'} />
+    // The ghost copy is only used for measuring, so it carries no ids, refs, handlers or test-util classes.
+    const renderTrigger = (isGhost: boolean, tabIndex?: number, collapsed = false) => {
+      // The text stays in the DOM, so it still names the trigger.
+      const text = (
+        <span
+          id={isGhost ? undefined : triggerContentId}
+          className={clsx(
+            collapsed && styles['trigger-text-collapsed'],
+            isRelativeRangeOutsideInlineOptions && styles['trigger-text-emphasized']
+          )}
+        >
+          {formattedDate}
+        </span>
+      );
+      const icon = (
+        <span
+          className={clsx(
+            styles['icon-wrapper'],
+            hasInlineOptions && styles['icon-wrapper-end'],
+            collapsed && styles['icon-wrapper-only']
+          )}
+        >
+          <InternalIcon name="calendar" variant={disabled || readOnly ? 'disabled' : 'normal'} />
+        </span>
+      );
+      return (
+        <ButtonTrigger
+          ref={isGhost ? undefined : triggerRef}
+          id={isGhost || showInlineOptions ? undefined : controlId}
+          invalid={invalid}
+          warning={warning}
+          ariaLabelledby={
+            isGhost ? undefined : showInlineOptions ? triggerContentId : joinStrings(ariaLabelledby, triggerContentId)
+          }
+          ariaDescribedby={isGhost || showInlineOptions ? undefined : ariaDescribedby}
+          className={clsx(!isGhost && testutilStyles.label, styles.label, {
+            [styles['label-enabled']]: !readOnly && !disabled,
+            [styles['label-in-inline-options']]: showInlineOptions,
+          })}
+          hideCaret={true}
+          isInParentBorder={showInlineOptions}
+          tabIndex={isGhost ? -1 : tabIndex}
+          onClick={isGhost ? undefined : () => setIsDropDownOpen(open => !open)}
+          disabled={disabled}
+          readOnly={readOnly}
+          ariaHasPopup="dialog"
+          groupedControlProps={
+            showInlineOptions
+              ? {
+                  position: 'last',
+                  direction: 'horizontal',
+                  validation: invalid ? 'error' : warning ? 'warning' : null,
+                }
+              : undefined
+          }
+        >
+          {renderTriggerContent ? (
+            <div id={isGhost ? undefined : triggerContentId}>
+              {renderTriggerContent({
+                formattedDate,
+              })}
+            </div>
+          ) : (
+            <span className={clsx(styles['trigger-flexbox'], hasInlineOptions && styles['trigger-flexbox-end-icon'])}>
+              {hasInlineOptions ? (
+                <>
+                  {text}
+                  {icon}
+                </>
+              ) : (
+                <>
+                  {icon}
+                  {text}
+                </>
+              )}
             </span>
-            <span id={triggerContentId}>{formattedDate}</span>
-          </span>
-        )}
-      </ButtonTrigger>
-    );
-
+          )}
+        </ButtonTrigger>
+      );
+    };
+    const onSelectInlineOption = (option: DateRangePickerProps.InlineRelativeOption) => {
+      setIsDropDownOpen(false);
+      fireNonCancelableEvent(onChange, { value: getOptionValue(option) });
+    };
     const mergedRef = useMergeRefs(rootRef, __internalRootRef);
     const referrerId = useUniqueId();
 
     return (
       <div
         {...baseProps}
+        // While the inline relative options are visible, the label names the whole component instead of the trigger.
+        {...(showInlineOptions && {
+          id: controlId,
+          role: 'group',
+          'aria-labelledby': ariaLabelledby,
+          'aria-describedby': ariaDescribedby,
+        })}
         ref={mergedRef}
         className={clsx(
           baseProps.className,
@@ -342,12 +449,39 @@ const DateRangePicker = React.forwardRef(
         )}
         onKeyDown={onWrapperKeyDownHandler}
       >
+        {showInlineOptions && <AvailableWidthSensor ref={inlineOptionsSensorRef} />}
         <Dropdown
           stretchHeight={true}
           scrollable={false}
           open={isDropDownOpen}
           onOutsideClick={() => closeDropdown()}
-          trigger={trigger}
+          trigger={
+            showInlineOptions ? (
+              <InlineRelativeOptions
+                options={inlineRelativeOptions}
+                value={value}
+                disabled={disabled}
+                readOnly={readOnly}
+                invalid={!!invalid}
+                warning={!!warning}
+                availableWidth={inlineOptionsAvailableWidth}
+                ghostWidth={inlineOptionsGhostWidth}
+                ghostRef={inlineOptionsGhostRef}
+                navigationLabel={i18n(
+                  'i18nStrings.inlineRelativeOptionsLabel',
+                  i18nStrings?.inlineRelativeOptionsLabel
+                )}
+                formatShort={formatRelativeRangeInline}
+                formatLong={formatRelativeRange}
+                onSelect={onSelectInlineOption}
+                collapsibleTrigger={!renderTriggerContent && (value === null || isInlineOptionSelected)}
+                triggerRef={triggerRef}
+                renderTrigger={renderTrigger}
+              />
+            ) : (
+              renderTrigger(false)
+            )
+          }
           expandToViewport={expandToViewport}
           dropdownId={dropdownId}
           triggerId={referrerId}
