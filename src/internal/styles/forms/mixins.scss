@@ -104,6 +104,17 @@
   }
 }
 
+// The focus ring of a segment of the segmented control. It extends outside of the segment, over the component that
+// contains it.
+@mixin segment-focus-highlight(
+  $gutter: awsui.$space-segmented-control-focus-outline-gutter,
+  $border-radius: awsui.$border-radius-control-default-focus-ring,
+  $box-shadow: foundation.$box-shadow-focused
+) {
+  // The z-index prevents adjacent segments from overlapping the focus ring.
+  @include focus-highlight($gutter, $border-radius, $box-shadow, $z-index: 1);
+}
+
 // Use for elements that have inline buttons without borders
 // like pagination, token list and expandable section
 @mixin focus-element-without-border($border-radius: constants.$control-border-radius) {

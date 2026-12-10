@@ -146,20 +146,17 @@ $calendar-header-color: awsui.$color-text-body-default;
   cursor: default;
 }
 
-// The border is drawn by the parent around the inline relative options and the trigger together (see `isInParentBorder`).
-// The focus ring has the shape of the one of the inline options, around the area of the selected trigger.
 .label-in-inline-options {
   white-space: nowrap;
   @include focus-visible.when-visible {
-    @include styles.focus-highlight(
+    @include styles.segment-focus-highlight(
       (
         vertical: calc(#{inline-options.$focus-ring-gutter} - #{inline-options.$box-inset-block}),
         horizontal: (
           left: inline-options.$focus-ring-gutter,
           right: calc(#{inline-options.$focus-ring-gutter} - #{inline-options.$box-inset-inline}),
         ),
-      ),
-      inline-options.$focus-ring-radius
+      )
     );
   }
 }

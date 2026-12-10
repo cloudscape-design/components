@@ -95,8 +95,7 @@
   }
 
   @include focus-visible.when-visible {
-    // The focus ring is above the next option and the trigger, which have their own background.
-    @include styles.focus-highlight(shared.$focus-ring-gutter, shared.$focus-ring-radius, $z-index: 1);
+    @include styles.segment-focus-highlight;
   }
 }
 

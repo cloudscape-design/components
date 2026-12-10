@@ -7,8 +7,8 @@
 // The inline relative options and the trigger share the look of the segments of the segmented control: the same box and
 // the same focus ring.
 
-// The space between a box and its focus ring. It is negative: the ring is 1px inside the box.
-$focus-ring-gutter: -1px;
+// The space between a box and its focus ring, which is the one of the segments of the segmented control.
+$focus-ring-gutter: awsui.$space-segmented-control-focus-outline-gutter;
 
 // The space above and below the box of an option, inside the border of the container. The trigger has the same space
 // around its focus ring.
@@ -22,9 +22,6 @@ $box-inset-inline: awsui.$space-xxs;
 
 // The radius of a segment of the segmented control.
 $box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field} + #{awsui.$border-width-button}));
-
-// The radius of the focus ring, which is concentric with the box.
-$focus-ring-radius: calc(#{$box-radius} + #{$focus-ring-gutter});
 
 @mixin box-radius {
   border-start-start-radius: $box-radius;
