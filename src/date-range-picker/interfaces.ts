@@ -272,15 +272,7 @@ export namespace DateRangePickerProps {
     unit: TimeUnit;
     type: 'relative';
   }
-  export interface RelativeOption {
-    /**
-     * Used to uniquely identify this relative option.
-     */
-    key: string;
-    amount: number;
-    unit: TimeUnit;
-    type: 'relative';
-  }
+  export type RelativeOption = RelativeValue;
 
   export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
 

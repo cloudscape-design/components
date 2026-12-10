@@ -15,6 +15,7 @@ import InternalRadioGroup from '../../radio-group/internal';
 import InternalSelect from '../../select/internal';
 import InternalSpaceBetween from '../../space-between/internal';
 import { DateRangePickerProps } from '../interfaces';
+import { getOptionKey } from './option-key';
 import { RelativeOptionsGrid } from './options-grid';
 
 import testutilStyles from '../test-classes/styles.css.js';
@@ -70,7 +71,7 @@ export default function RelativeRangePicker({
   );
 
   const radioOptions: RadioGroupProps.RadioButtonDefinition[] = clientOptions.map(option => ({
-    value: option.key,
+    value: getOptionKey(option),
     label: formatRelativeRange?.(option),
   }));
   radioOptions.push({
@@ -129,7 +130,7 @@ export default function RelativeRangePicker({
   const showCustomControls = clientOptions.length === 0 || isGrid || selectedRadio === CUSTOM_OPTION_SELECT_KEY;
   const isCustomRangeAlignedWithRadios = showRadioControl && !isGrid;
   const onSelectGridOption = (option: DateRangePickerProps.RelativeOption) => {
-    setSelectedRadio(option.key);
+    setSelectedRadio(getOptionKey(option));
     setCustomDuration(option.amount);
     setCustomUnitOfTime(option.unit);
     onChangeRangeSize(option);
@@ -188,7 +189,7 @@ export default function RelativeRangePicker({
                       type: 'relative',
                     });
                   } else {
-                    const option = clientOptions.filter(o => o.key === detail.value)[0];
+                    const option = clientOptions.filter(o => getOptionKey(o) === detail.value)[0];
                     onChangeRangeSize(option);
                   }
                 }}
