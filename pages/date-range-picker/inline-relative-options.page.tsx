@@ -46,9 +46,7 @@ export default function InlineRelativeOptionsPage() {
   });
 
   const dateRangePicker = (
-    <FormField label="Time range">
-      <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} relativeOptions={undefined} />
-    </FormField>
+    <DateRangePicker {...props} inlineRelativeOptions={inlineRelativeOptions} relativeOptions={undefined} />
   );
 
   return (
@@ -68,24 +66,30 @@ export default function InlineRelativeOptionsPage() {
             checked={timeZoneSelector}
             onChange={({ detail }) => setUrlParams({ timeZoneSelector: detail.checked })}
           >
-            Time zone selector
+            Show time zone selector
           </Toggle>
         </SpaceBetween>
       }
       screenshotArea={{}}
     >
-      <div style={{ inlineSize: containerWidth, maxInlineSize: '100%', border: '1px dashed #7d8998', padding: 8 }}>
+      <div
+        style={{
+          position: 'relative',
+          inlineSize: containerWidth,
+          maxInlineSize: '100%',
+          border: '1px dashed #7d8998',
+        }}
+      >
         {timeZoneSelector ? (
           <SpaceBetween direction="horizontal" size="xs">
             {dateRangePicker}
-            <FormField label="Time zone">
-              <Select
-                options={timeZoneOptions}
-                selectedOption={timeZoneOptions.find(option => option.value === String(settings.timeOffset)) ?? null}
-                placeholder="Custom offset"
-                onChange={({ detail }) => setSettings({ timeOffset: Number(detail.selectedOption.value) })}
-              />
-            </FormField>
+            <Select
+              ariaLabel="Time zone"
+              options={timeZoneOptions}
+              selectedOption={timeZoneOptions.find(option => option.value === String(settings.timeOffset)) ?? null}
+              placeholder="Custom offset"
+              onChange={({ detail }) => setSettings({ timeOffset: Number(detail.selectedOption.value) })}
+            />
           </SpaceBetween>
         ) : (
           dateRangePicker
