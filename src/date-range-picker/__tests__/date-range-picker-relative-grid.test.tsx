@@ -118,6 +118,20 @@ describe('Date range picker: relative options grid', () => {
     });
   });
 
+  test('applies an option without key, and applies its value without key', () => {
+    const onChange = jest.fn();
+    const { dropdown } = renderDateRangePicker({
+      onChange: event => onChange(event.detail),
+      relativeOptions: [
+        { amount: 5, unit: 'minute', type: 'relative' },
+        { amount: 1, unit: 'hour', type: 'relative' },
+      ],
+    });
+    dropdown.findRelativeRangeGridOptions()[1].click();
+    expect(getCheckedStates(dropdown)).toEqual([false, true]);
+    dropdown.findApplyButton().click();
+    expect(onChange).toHaveBeenCalledWith({ value: { type: 'relative', amount: 1, unit: 'hour' } });
+  });
   test('selects the option that matches the value', () => {
     const { dropdown } = renderDateRangePicker({
       value: { type: 'relative', amount: 6, unit: 'hour', key: 'previous-6-hours' },

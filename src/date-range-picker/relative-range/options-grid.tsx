@@ -13,6 +13,7 @@ import {
 import { useFormFieldContext } from '../../contexts/form-field';
 import handleKey, { isEventLike } from '../../internal/utils/handle-key';
 import { DateRangePickerProps } from '../interfaces';
+import { getOptionKey } from './option-key';
 
 import testutilStyles from '../test-classes/styles.css.js';
 import styles from './styles.css.js';
@@ -156,11 +157,11 @@ function RelativeOptionsGridRow({
       >
         {options.map(option => (
           <RelativeOptionsGridOption
-            key={option.key}
+            key={getOptionKey(option)}
             name={name}
             amount={option.amount}
             ariaLabel={formatRelativeRange?.(option)}
-            selected={option.key === selectedKey}
+            selected={getOptionKey(option) === selectedKey}
             onSelect={() => onSelect(option)}
           />
         ))}
