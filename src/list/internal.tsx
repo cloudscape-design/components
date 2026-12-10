@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { ReactNode } from 'react';
+import React from 'react';
 import clsx from 'clsx';
 
 import { useInternalI18n } from '../i18n/context';
@@ -15,7 +15,7 @@ import InternalStructuredItem from '../internal/components/structured-item';
 import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { ListProps } from './interfaces';
-import { extractValidStructuredItemProps, ListRoot, PlainListItems } from './plain-list';
+import InternalPlainList, { extractValidStructuredItemProps, ListRoot } from './plain-list';
 
 import styles from './styles.css.js';
 import testClasses from './test-classes/styles.css.js';
@@ -36,9 +36,21 @@ export default function InternalList<T = any>({
 }: InternalListProps<T>) {
   const i18n = useInternalI18n('list');
 
-  let contents: ReactNode;
-  if (sortable) {
-    contents = (
+  if (!sortable) {
+    return (
+      <InternalPlainList
+        items={items}
+        renderItem={renderItem}
+        tagOverride={tagOverride}
+        disablePaddings={disablePaddings}
+        disableItemPaddings={disableItemPaddings}
+        {...rest}
+      />
+    );
+  }
+
+  return (
+    <ListRoot tagOverride={tagOverride} {...rest}>
       <SortableArea
         items={items}
         disableReorder={sortDisabled}
@@ -99,21 +111,6 @@ export default function InternalList<T = any>({
           );
         }}
       />
-    );
-  } else {
-    contents = (
-      <PlainListItems
-        items={items}
-        renderItem={renderItem}
-        disablePaddings={disablePaddings}
-        disableItemPaddings={disableItemPaddings}
-      />
-    );
-  }
-
-  return (
-    <ListRoot tagOverride={tagOverride} {...rest}>
-      {contents}
     </ListRoot>
   );
 }

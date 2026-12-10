@@ -19,8 +19,6 @@ type ListRootProps = InternalBaseComponentProps &
     children: ReactNode;
   };
 
-type PlainListItemsProps<T> = Pick<ListProps<T>, 'items' | 'renderItem' | 'disablePaddings' | 'disableItemPaddings'>;
-
 export const extractValidStructuredItemProps = ({ content, secondaryContent, icon, actions }: StructuredItemProps) => ({
   content,
   secondaryContent,
@@ -52,9 +50,16 @@ export function ListRoot({
   );
 }
 
-export function PlainListItems<T>({ items, renderItem, disablePaddings, disableItemPaddings }: PlainListItemsProps<T>) {
+// A List without sortable support. Use it where sorting is never needed: InternalList imports @dnd-kit.
+export default function InternalPlainList<T = any>({
+  items,
+  renderItem,
+  disablePaddings,
+  disableItemPaddings,
+  ...rest
+}: InternalPlainListProps<T>) {
   return (
-    <>
+    <ListRoot {...rest}>
       {items?.map(item => {
         const { id, ...structuredItemProps } = renderItem(item);
         return (
@@ -75,26 +80,6 @@ export function PlainListItems<T>({ items, renderItem, disablePaddings, disableI
           </li>
         );
       })}
-    </>
-  );
-}
-
-// A List without sortable support. Use it where sorting is never needed: InternalList imports @dnd-kit.
-export default function InternalPlainList<T = any>({
-  items,
-  renderItem,
-  disablePaddings,
-  disableItemPaddings,
-  ...rest
-}: InternalPlainListProps<T>) {
-  return (
-    <ListRoot {...rest}>
-      <PlainListItems
-        items={items}
-        renderItem={renderItem}
-        disablePaddings={disablePaddings}
-        disableItemPaddings={disableItemPaddings}
-      />
     </ListRoot>
   );
 }
