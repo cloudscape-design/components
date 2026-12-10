@@ -23,6 +23,11 @@ export function getDefaultRelativeOptions(
   granularity: CalendarProps.Granularity
 ): DateRangePickerProps.RelativeOption[] {
   return getUnits(dateOnly, granularity).flatMap(unit =>
-    (defaultAmounts[unit] ?? []).map(amount => ({ key: `default-${amount}-${unit}`, amount, unit, type: 'relative' }))
+    (defaultAmounts[unit] ?? []).map(amount => ({
+      key: `last-${amount}-${amount === 1 ? unit : `${unit}s`}`,
+      amount,
+      unit,
+      type: 'relative',
+    }))
   );
 }

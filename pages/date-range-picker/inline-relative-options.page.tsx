@@ -17,13 +17,13 @@ import { SimplePage } from '../app/templates';
 import { Settings, useDateRangePickerSettings } from './common';
 
 const inlineRelativeOptions: ReadonlyArray<DateRangePickerProps.InlineRelativeOption> = [
-  { key: 'last-5-minutes', amount: 5, unit: 'minute' },
-  { key: 'last-30-minutes', amount: 30, unit: 'minute' },
-  { key: 'last-1-hour', amount: 1, unit: 'hour', priority: 1 },
-  { key: 'last-3-hours', amount: 3, unit: 'hour' },
-  { key: 'last-12-hours', amount: 12, unit: 'hour' },
-  { key: 'last-1-day', amount: 1, unit: 'day', priority: 1 },
-  { key: 'last-1-week', amount: 1, unit: 'week', priority: 1 },
+  { amount: 5, unit: 'minute' },
+  { amount: 30, unit: 'minute' },
+  { amount: 1, unit: 'hour', priority: 1 },
+  { amount: 3, unit: 'hour' },
+  { amount: 12, unit: 'hour' },
+  { amount: 1, unit: 'day', priority: 1 },
+  { amount: 1, unit: 'week', priority: 1 },
 ];
 
 const widthOptions = [320, 480, 640, 800, 1200].map(width => ({ id: String(width), text: `${width}px` }));

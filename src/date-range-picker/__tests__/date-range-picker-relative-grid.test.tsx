@@ -200,7 +200,7 @@ describe('Date range picker: relative options grid', () => {
       dropdown.findApplyButton().click();
 
       expect(onChange).toHaveBeenCalledWith({
-        value: { type: 'relative', amount: 30, unit: 'minute', key: 'default-30-minute' },
+        value: { type: 'relative', amount: 30, unit: 'minute', key: 'last-30-minutes' },
       });
     });
 
