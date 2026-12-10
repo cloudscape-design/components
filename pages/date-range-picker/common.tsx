@@ -18,6 +18,7 @@ interface DateRangePickerPageSettings {
   invalid?: boolean;
   warning?: boolean;
   readOnly?: boolean;
+  disabled?: boolean;
   rangeSelectorMode?: DateRangePickerProps.RangeSelectorMode;
   absoluteFormat?: DateRangePickerProps.AbsoluteFormat;
   dateInputFormat?: DateRangePickerProps['dateInputFormat'];
@@ -38,6 +39,7 @@ const defaultSettings: Required<DateRangePickerPageSettings> = {
   invalid: false,
   warning: false,
   readOnly: false,
+  disabled: false,
   rangeSelectorMode: 'default',
   absoluteFormat: 'iso',
   dateInputFormat: 'iso',
@@ -84,6 +86,7 @@ export function useDateRangePickerSettings(
   const invalid = parseBoolean(def('invalid'), urlParams.invalid);
   const warning = parseBoolean(def('warning'), urlParams.warning);
   const readOnly = parseBoolean(def('readOnly'), urlParams.readOnly);
+  const disabled = parseBoolean(def('disabled'), urlParams.disabled);
   const rangeSelectorMode = urlParams.rangeSelectorMode ?? def('rangeSelectorMode');
   const absoluteFormat = urlParams.absoluteFormat ?? def('absoluteFormat');
   const timeInputFormat = urlParams.timeInputFormat ?? def('timeInputFormat');
@@ -102,6 +105,7 @@ export function useDateRangePickerSettings(
     invalid,
     warning,
     readOnly,
+    disabled,
     rangeSelectorMode,
     absoluteFormat,
     dateInputFormat,
@@ -178,6 +182,10 @@ export function useDateRangePickerSettings(
       return `Last ${range.amount} ${unit}`;
     },
     formatUnit: (unit, value) => (value === 1 ? unit : `${unit}s`),
+    formatRelativeRangeInline,
+    formatRelativeRangeShort: range => `Last ${formatRelativeRangeInline(range)}`,
+    customRelativeRangeTriggerLabel: 'Custom',
+    inlineRelativeOptionsLabel: 'Quick ranges',
     dateConstraintText: 'Range must be between 6 and 30 days.',
     dateTimeConstraintText: 'Range must be between 6 and 30 days. Use 24 hour format.',
     monthConstraintText: 'For month use YYYY/MM.',
@@ -209,6 +217,7 @@ export function useDateRangePickerSettings(
     invalid,
     warning,
     readOnly,
+    disabled,
     rangeSelectorMode,
     absoluteFormat,
     dateInputFormat,
@@ -225,6 +234,10 @@ export function useDateRangePickerSettings(
   };
 
   return { props, settings, setSettings };
+}
+
+function formatRelativeRangeInline(range: DateRangePickerProps.RelativeValue) {
+  return `${range.amount}${range.unit === 'month' ? 'mo' : range.unit[0]}`;
 }
 
 export const placeholders = {
@@ -257,6 +270,7 @@ export function Settings({
     invalid,
     warning,
     readOnly,
+    disabled,
     rangeSelectorMode,
     absoluteFormat,
     dateInputFormat,
@@ -358,7 +372,6 @@ export function Settings({
           }
         />
       </FormField>
-
       <SpaceBetween direction="horizontal" size="s">
         <Checkbox checked={hasValue} onChange={({ detail }) => setSettings({ hasValue: detail.checked })}>
           Has initial value
@@ -389,6 +402,9 @@ export function Settings({
         </Checkbox>
         <Checkbox checked={readOnly} onChange={({ detail }) => setSettings({ readOnly: detail.checked })}>
           Read-only
+        </Checkbox>
+        <Checkbox checked={disabled} onChange={({ detail }) => setSettings({ disabled: detail.checked })}>
+          Disabled
         </Checkbox>
         <Checkbox
           checked={expandToViewport}

@@ -34,6 +34,20 @@ export default class DateRangePickerWrapper extends ComponentWrapper {
     return this.findByClassName(testutilStyles.label)!;
   }
   /**
+   * Returns the inline relative options displayed next to the trigger, in display order.
+   */
+  findInlineRelativeOptions(): Array<ElementWrapper<HTMLButtonElement>> {
+    return this.findAllByClassName(testutilStyles['inline-relative-option']);
+  }
+
+  /**
+   * Returns the selected inline relative option, or `null` if none is selected.
+   */
+  findSelectedInlineRelativeOption(): ElementWrapper<HTMLButtonElement> | null {
+    return this.find(`.${testutilStyles['inline-relative-option']}[aria-pressed="true"]`);
+  }
+
+  /**
    * @param options
    * * expandToViewport (boolean) - Use this when the component under test is rendered with an `expandToViewport` flag.
    */

@@ -1,0 +1,12 @@
+/*
+ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+*/
+
+@use '../../styles' as styles;
+
+.sensor {
+  @include styles.measurement-ghost;
+  inset-inline-end: 0;
+  min-inline-size: 0;
+}
