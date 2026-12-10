@@ -23,6 +23,10 @@ $calendar-header-color: awsui.$color-text-body-default;
   }
 }
 
+.root-inline-options {
+  inline-size: fit-content;
+}
+
 .focus-lock {
   display: contents;
 }
