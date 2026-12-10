@@ -26,12 +26,15 @@ const filteringOptions: PropertyFilterProps['filteringOptions'] = [
 ];
 
 export default function PropertyFilterLongValuesPage() {
-  const { urlParams } = useContext(AppContext as React.Context<AppContextType<{ expandToViewport?: boolean }>>);
+  const { urlParams } = useContext(
+    AppContext as React.Context<AppContextType<{ expandToViewport?: boolean; offsetTop?: string }>>
+  );
   const expandToViewport = String(urlParams.expandToViewport) === 'true';
   const [query, setQuery] = useState<PropertyFilterProps.Query>({ tokens: [], operation: 'and' });
   return (
     <SimplePage title="Property filter with long values" screenshotArea={{}}>
-      <div style={{ maxInlineSize: 600 }}>
+      {/* offsetTop pushes the property filter down so that its dropdown opens above it in a short viewport. */}
+      <div style={{ maxInlineSize: 600, paddingBlockStart: Number(urlParams.offsetTop ?? 0) }}>
         <PropertyFilter
           query={query}
           onChange={event => setQuery(event.detail)}
