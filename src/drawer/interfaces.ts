@@ -33,6 +33,8 @@ export interface DrawerProps extends BaseComponentProps {
   /**
    * An object containing all the necessary localized strings required by the component.
    * - `loadingText` - The text that's displayed when the drawer is in a loading state.
+   * - `resizeHandleAriaLabel` - Aria label for the resize handle.
+   * - `resizeHandleTooltipText` - Tooltip text for the resize handle.
    * @i18n
    */
   i18nStrings?: DrawerProps.I18nStrings;
@@ -119,11 +121,46 @@ export interface DrawerProps extends BaseComponentProps {
    * Sets the drawer size in pixels: the width when `placement` is `"start"` or `"end"`, and the height
    * when `placement` is `"top"` or `"bottom"`. The drawer scrolls when its content doesn't fit.
    * If not set, the drawer is sized by its content.
-   * Applicable when using `position="absolute"` or `position="fixed"`.
+   * Applicable when using `position="absolute"` or `position="fixed"`, or with any position when `resizable` is set.
+   *
+   * When `resizable` is set, handle the `onResize` event to update this value. If not set, a resizable
+   * drawer is 290 pixels.
    *
    * Do not use this property when using drawers inside app layout.
    */
   size?: number;
+
+  /**
+   * Makes the drawer resizable by showing a resize handle. The resize handle position is
+   * determined by the `placement` prop - it appears on the edge opposite to the anchored edge.
+   *
+   * Do not use this property when using drawers inside app layout.
+   */
+  resizable?: boolean;
+
+  /**
+   * Minimum size in pixels when resizing. The drawer cannot be resized smaller than this value.
+   * Applicable when `resizable` is set.
+   *
+   * Do not use this property when using drawers inside app layout.
+   */
+  minSize?: number;
+
+  /**
+   * Maximum size in pixels when resizing. The drawer cannot be resized larger than this value.
+   * If not provided, a default maximum based on viewport/container size is used.
+   * Applicable when `resizable` is set.
+   *
+   * Do not use this property when using drawers inside app layout.
+   */
+  maxSize?: number;
+
+  /**
+   * Called continuously while the drawer is being resized. Use this to update the `size` property.
+   *
+   * Do not use this property when using drawers inside app layout.
+   */
+  onResize?: NonCancelableEventHandler<DrawerProps.ResizeDetail>;
 
   /**
    * Specifies the distance in pixels from the top or bottom edge of the scrolling container
@@ -221,6 +258,8 @@ export interface DrawerProps extends BaseComponentProps {
 export namespace DrawerProps {
   export interface I18nStrings {
     loadingText?: string;
+    resizeHandleAriaLabel?: string;
+    resizeHandleTooltipText?: string;
   }
 
   export type Position = 'static' | 'sticky' | 'absolute' | 'fixed';
@@ -253,6 +292,10 @@ export namespace DrawerProps {
     method: 'close-action' | 'backdrop-click' | 'escape';
   }
 
+  export interface ResizeDetail {
+    size: number;
+  }
+
   export interface FocusBehavior {
     autoFocus?: boolean;
     trapFocus?: boolean;
@@ -266,5 +309,10 @@ export namespace DrawerProps {
      * with `open=true`. The drawer with `role="presentation"` cannot be focused.
      */
     focus(): void;
+
+    /**
+     * Sets the drawer size programmatically. Fires the `onResize` event.
+     */
+    setSize(size: number): void;
   }
 }

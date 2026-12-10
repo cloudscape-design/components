@@ -10,6 +10,7 @@ import { colorBackgroundCellShaded as contentBackgroundColor } from '~design-tok
 
 import AppContext, { AppContextType } from '../app/app-context';
 import { SimplePage } from '../app/templates';
+import { useResizableDrawerProps } from './use-resizable-drawer-props';
 
 type PageContext = React.Context<
   AppContextType<{
@@ -18,6 +19,7 @@ type PageContext = React.Context<
     tallContent?: boolean;
     footer?: boolean;
     placement?: DrawerProps.Placement;
+    resizable?: boolean;
   }>
 >;
 
@@ -25,7 +27,14 @@ const placementOptions = [{ value: 'top' }, { value: 'bottom' }, { value: 'start
 
 export default function () {
   const {
-    urlParams: { offsets = false, backdrop = false, tallContent = false, footer = false, placement = 'bottom' },
+    urlParams: {
+      offsets = false,
+      backdrop = false,
+      tallContent = false,
+      footer = false,
+      placement = 'bottom',
+      resizable = false,
+    },
     setUrlParams,
   } = useContext(AppContext as PageContext);
   const [open, setOpen] = useState(true);
@@ -33,6 +42,7 @@ export default function () {
   const drawerRef = useRef<DrawerProps.Ref>(null);
   const offset = offsets ? { start: 50, end: 50, top: 50, bottom: 50 } : {};
   const size = placement === 'top' || placement === 'bottom' ? 400 : 300;
+  const sizeProps = useResizableDrawerProps(resizable, size);
   const formatOffset = (offset?: DrawerProps.Offset) => JSON.stringify(offset, null, 2).replace(/"/g, '');
   return (
     <SimplePage
@@ -70,7 +80,7 @@ export default function () {
           openButtonRef.current?.focus();
         }}
         backdrop={backdrop}
-        size={size}
+        {...sizeProps}
         header="Header"
         footer={footer ? <Button>Footer action</Button> : undefined}
       >
@@ -90,6 +100,9 @@ export default function () {
             </Checkbox>
             <Checkbox checked={footer} onChange={({ detail }) => setUrlParams({ footer: detail.checked })}>
               Show footer
+            </Checkbox>
+            <Checkbox checked={resizable} onChange={({ detail }) => setUrlParams({ resizable: detail.checked })}>
+              Resizable
             </Checkbox>
             <Select
               inlineLabelText="Placement"

@@ -10,6 +10,9 @@ import { DrawerProps } from './interfaces';
 
 import styles from './styles.css.js';
 
+export const DEFAULT_SIZE = 290;
+export const DEFAULT_MIN_SIZE = 200;
+
 type PositionProps = Pick<DrawerProps, 'position' | 'placement' | 'offset' | 'stickyOffset' | 'zIndex' | 'size'>;
 
 export function getPositionStyles({ position, zIndex, ...props }: PositionProps): {
@@ -85,7 +88,7 @@ function computeAbsoluteOffsets({
   return style;
 }
 
-function computeSize({ placement, size }: Pick<DrawerProps, 'placement' | 'size'>): React.CSSProperties {
+export function computeSize({ placement, size }: Pick<DrawerProps, 'placement' | 'size'>): React.CSSProperties {
   if (size === undefined) {
     return {};
   }

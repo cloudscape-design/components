@@ -3,17 +3,19 @@
 
 import React, { useContext } from 'react';
 
-import { Box, Button, ColumnLayout, SpaceBetween, Tabs } from '~components';
+import { Box, Button, Checkbox, ColumnLayout, SpaceBetween, Tabs } from '~components';
 import Drawer, { DrawerProps } from '~components/drawer';
 
 import AppContext, { AppContextType } from '../app/app-context';
 import { SimplePage } from '../app/templates';
+import { useResizableDrawerProps } from './use-resizable-drawer-props';
 
 const accentColor = '#6237a7';
 
 type PageContext = React.Context<
   AppContextType<{
     tabId?: string;
+    resizable?: boolean;
   }>
 >;
 
@@ -23,7 +25,7 @@ function createTab(label: string, content: React.ReactNode) {
 
 export default function () {
   const {
-    urlParams: { tabId = 'Features' },
+    urlParams: { tabId = 'Features', resizable = false },
     setUrlParams,
   } = useContext(AppContext as PageContext);
   return (
@@ -32,11 +34,19 @@ export default function () {
       subtitle="This page demonstrates drawers with static (default) position."
       i18n={{}}
       screenshotArea={{}}
+      settings={
+        <Checkbox checked={resizable} onChange={({ detail }) => setUrlParams({ resizable: detail.checked })}>
+          Resizable custom placement drawers
+        </Checkbox>
+      }
     >
       <Tabs
         activeTabId={tabId}
         onChange={({ detail }) => setUrlParams({ tabId: detail.activeTabId })}
-        tabs={[createTab('Features', <DrawerFeaturesTab />), createTab('Custom placement', <CustomPlacementTab />)]}
+        tabs={[
+          createTab('Features', <DrawerFeaturesTab />),
+          createTab('Custom placement', <CustomPlacementTab resizable={resizable} />),
+        ]}
       />
     </SimplePage>
   );
@@ -71,7 +81,10 @@ function DrawerFeaturesTab() {
   );
 }
 
-function CustomPlacementTab() {
+function CustomPlacementTab({ resizable }: { resizable: boolean }) {
+  const leftSizeProps = useResizableDrawerProps(resizable);
+  const rightSizeProps = useResizableDrawerProps(resizable);
+  const bottomSizeProps = useResizableDrawerProps(resizable, 150);
   return (
     <SpaceBetween size="s">
       <Box>
@@ -84,17 +97,23 @@ function CustomPlacementTab() {
         <div style={{ border: `2px solid ${accentColor}` }}>
           <div style={{ display: 'flex' }}>
             <div style={{ border: `2px solid ${accentColor}`, margin: `-2px 0 -2px -2px` }}>
-              <Drawer header="Left">Left content</Drawer>
+              <Drawer header="Left" placement="start" {...leftSizeProps}>
+                Left content
+              </Drawer>
             </div>
             <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
               Container content
             </div>
             <div style={{ border: `2px solid ${accentColor}`, margin: '-2px -2px -2px 0' }}>
-              <Drawer header="Right">Right content</Drawer>
+              <Drawer header="Right" placement="end" {...rightSizeProps}>
+                Right content
+              </Drawer>
             </div>
           </div>
           <div style={{ border: `2px solid ${accentColor}`, margin: '0 -2px -2px -2px' }}>
-            <Drawer header="Bottom">Bottom content</Drawer>
+            <Drawer header="Bottom" placement="bottom" {...bottomSizeProps}>
+              Bottom content
+            </Drawer>
           </div>
         </div>
 

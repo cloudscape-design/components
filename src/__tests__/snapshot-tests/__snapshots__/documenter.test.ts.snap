@@ -13634,6 +13634,25 @@ Do not use this property when using drawers inside app layout.",
       "detailType": "DrawerProps.CloseDetail",
       "name": "onClose",
     },
+    {
+      "cancelable": false,
+      "description": "Called continuously while the drawer is being resized. Use this to update the \`size\` property.
+
+Do not use this property when using drawers inside app layout.",
+      "detailInlineType": {
+        "name": "DrawerProps.ResizeDetail",
+        "properties": [
+          {
+            "name": "size",
+            "optional": false,
+            "type": "number",
+          },
+        ],
+        "type": "object",
+      },
+      "detailType": "DrawerProps.ResizeDetail",
+      "name": "onResize",
+    },
   ],
   "functions": [
     {
@@ -13642,6 +13661,17 @@ is disabled and you need to manage focus manually, or to focus a drawer, initial
 with \`open=true\`. The drawer with \`role="presentation"\` cannot be focused.",
       "name": "focus",
       "parameters": [],
+      "returnType": "void",
+    },
+    {
+      "description": "Sets the drawer size programmatically. Fires the \`onResize\` event.",
+      "name": "setSize",
+      "parameters": [
+        {
+          "name": "size",
+          "type": "number",
+        },
+      ],
       "returnType": "void",
     },
   ],
@@ -13960,13 +13990,25 @@ Do not use this property when using drawers inside app layout.",
     },
     {
       "description": "An object containing all the necessary localized strings required by the component.
-- \`loadingText\` - The text that's displayed when the drawer is in a loading state.",
+- \`loadingText\` - The text that's displayed when the drawer is in a loading state.
+- \`resizeHandleAriaLabel\` - Aria label for the resize handle.
+- \`resizeHandleTooltipText\` - Tooltip text for the resize handle.",
       "i18nTag": true,
       "inlineType": {
         "name": "DrawerProps.I18nStrings",
         "properties": [
           {
             "name": "loadingText",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "name": "resizeHandleAriaLabel",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "name": "resizeHandleTooltipText",
             "optional": true,
             "type": "string",
           },
@@ -13992,6 +14034,25 @@ use the \`id\` attribute, consider setting it on a parent element instead.",
       "name": "loading",
       "optional": true,
       "type": "boolean",
+    },
+    {
+      "description": "Maximum size in pixels when resizing. The drawer cannot be resized larger than this value.
+If not provided, a default maximum based on viewport/container size is used.
+Applicable when \`resizable\` is set.
+
+Do not use this property when using drawers inside app layout.",
+      "name": "maxSize",
+      "optional": true,
+      "type": "number",
+    },
+    {
+      "description": "Minimum size in pixels when resizing. The drawer cannot be resized smaller than this value.
+Applicable when \`resizable\` is set.
+
+Do not use this property when using drawers inside app layout.",
+      "name": "minSize",
+      "optional": true,
+      "type": "number",
     },
     {
       "description": "Specifies the distance in pixels between the drawer and the edges of its container.
@@ -14094,6 +14155,16 @@ Do not use this property when using drawers inside app layout.",
       "type": "string",
     },
     {
+      "defaultValue": "false",
+      "description": "Makes the drawer resizable by showing a resize handle. The resize handle position is
+determined by the \`placement\` prop - it appears on the edge opposite to the anchored edge.
+
+Do not use this property when using drawers inside app layout.",
+      "name": "resizable",
+      "optional": true,
+      "type": "boolean",
+    },
+    {
       "description": "Sets the ARIA role of the drawer.
 - \`"region"\` (default for non-\`static\` positions) — exposes the drawer as a
 landmark region. The drawer receives focus when opened.
@@ -14117,7 +14188,10 @@ receive focus when opened.",
       "description": "Sets the drawer size in pixels: the width when \`placement\` is \`"start"\` or \`"end"\`, and the height
 when \`placement\` is \`"top"\` or \`"bottom"\`. The drawer scrolls when its content doesn't fit.
 If not set, the drawer is sized by its content.
-Applicable when using \`position="absolute"\` or \`position="fixed"\`.
+Applicable when using \`position="absolute"\` or \`position="fixed"\`, or with any position when \`resizable\` is set.
+
+When \`resizable\` is set, handle the \`onResize\` event to update this value. If not set, a resizable
+drawer is 290 pixels.
 
 Do not use this property when using drawers inside app layout.",
       "name": "size",
@@ -44553,6 +44627,20 @@ wrapper.selectOptionByValue('option_1');
             ],
           },
         },
+        {
+          "description": "Returns the resize handle of a resizable drawer.",
+          "name": "findResizeHandle",
+          "parameters": [],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLElement",
+              },
+            ],
+          },
+        },
       ],
       "name": "DrawerWrapper",
     },
@@ -56407,6 +56495,15 @@ The mode selector is only rendered as a Select on narrow viewports. On wide view
         },
         {
           "name": "findHeaderActions",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Returns the resize handle of a resizable drawer.",
+          "name": "findResizeHandle",
           "parameters": [],
           "returnType": {
             "isNullable": false,

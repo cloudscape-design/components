@@ -14,15 +14,18 @@ import { useInternalI18n } from '../i18n/context';
 import { getBaseProps } from '../internal/base-component';
 import FocusLock from '../internal/components/focus-lock';
 import { getAllFocusables, isFocusable } from '../internal/components/focus-lock/utils';
+import PanelResizeHandle from '../internal/components/panel-resize-handle';
 import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useEffectOnUpdate } from '../internal/hooks/use-effect-on-update';
+import { getMinMaxValue } from '../internal/utils/get-min-max-value';
 import { createWidgetizedComponent } from '../internal/widgets';
 import InternalLiveRegion from '../live-region/internal';
 import InternalStatusIndicator from '../status-indicator/internal';
 import { DrawerProps } from './interfaces';
+import { getVisualHandlePosition, useContainerSize, useDrawerResize } from './use-drawer-resize';
 import { useStickyFooter } from './use-sticky-footer';
-import { getPositionStyles } from './utils';
+import { computeSize, DEFAULT_MIN_SIZE, DEFAULT_SIZE, getPositionStyles } from './utils';
 
 import styles from './styles.css.js';
 import testClasses from './test-classes/styles.css.js';
@@ -46,6 +49,10 @@ export function DrawerImplementation({
   placement = 'end',
   offset,
   size,
+  resizable = false,
+  minSize = DEFAULT_MIN_SIZE,
+  maxSize,
+  onResize,
   stickyOffset,
   zIndex,
   closeAction,
@@ -60,13 +67,51 @@ export function DrawerImplementation({
   ...restProps
 }: DrawerInternalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const returnFocusTargetRef = useRef<HTMLElement | null>(null);
 
   const baseProps = getBaseProps(restProps);
   const isToolbar = useAppLayoutToolbarDesignEnabled();
   const i18n = useInternalI18n('drawer');
-  const positionStyles = getPositionStyles({ position, placement, offset, stickyOffset, zIndex, size });
+
+  const containerSize = useContainerSize({
+    enabled: resizable,
+    position,
+    placement,
+    panelRef: frameRef,
+  });
+  const effectiveMaxSize = maxSize ?? containerSize ?? Number.POSITIVE_INFINITY;
+  const effectiveSize = getMinMaxValue(minSize, size ?? DEFAULT_SIZE, effectiveMaxSize);
+  const handleResize = useStableCallback((newSize: number) =>
+    fireNonCancelableEvent(onResize, { size: getMinMaxValue(minSize, newSize, effectiveMaxSize) })
+  );
+  const resizeHandlers = useDrawerResize({
+    placement,
+    currentSize: effectiveSize,
+    minSize,
+    maxSize: effectiveMaxSize,
+    panelRef: frameRef,
+    onResize: handleResize,
+  });
+
+  const positionStyles = getPositionStyles({
+    position,
+    placement,
+    offset,
+    stickyOffset,
+    zIndex,
+    size: resizable ? effectiveSize : size,
+  });
+  // The resize handle must stay on the drawer's edge while a positioned drawer scrolls its content, so a
+  // resizable drawer is laid out by a frame that holds the handle and the drawer container.
+  // Static and sticky drawers aren't sized by the position styles.
+  const frameStyle = resizable
+    ? {
+        ...positionStyles.style,
+        ...(position === 'absolute' || position === 'fixed' ? {} : computeSize({ placement, size: effectiveSize })),
+      }
+    : undefined;
   const headerId = useUniqueId('drawer-header');
   const defaultRegionLabelledBy = header ? headerId : undefined;
   ariaLabelledby = ariaLabelledby ?? (ariaLabel ? undefined : defaultRegionLabelledBy);
@@ -78,7 +123,7 @@ export function DrawerImplementation({
   const containerProps = {
     ref: containerRef,
     ...roleProps,
-    style: positionStyles.style,
+    style: resizable ? undefined : positionStyles.style,
     className: clsx(
       styles.drawer,
       loading && styles['content-with-paddings'],
@@ -128,7 +173,11 @@ export function DrawerImplementation({
     fireNonCancelableEvent(onClose, { method })
   );
 
-  useImperativeHandle(__ref, () => ({ focus: () => containerRef.current?.focus() }), []);
+  useImperativeHandle(
+    __ref,
+    () => ({ focus: () => containerRef.current?.focus(), setSize: (size: number) => handleResize(size) }),
+    [handleResize]
+  );
 
   const runtimeDrawerContext = useRuntimeDrawerContext({ rootRef: __internalRootRef as RefObject<HTMLElement> });
   const hasAdditionalDrawerAction = !!runtimeDrawerContext?.isExpandable;
@@ -141,6 +190,27 @@ export function DrawerImplementation({
     footerRef,
     isPositioned,
   });
+
+  const wrapResizableFrame = (content: React.ReactNode) =>
+    resizable ? (
+      <div ref={frameRef} className={styles['resizable-frame']} style={frameStyle}>
+        <div className={clsx(styles['resize-handle-container'], styles[`handle-${placement}`])}>
+          <PanelResizeHandle
+            className={testClasses['resize-handle']}
+            position={getVisualHandlePosition(placement)}
+            ariaLabel={i18nStrings?.resizeHandleAriaLabel}
+            tooltipText={i18nStrings?.resizeHandleTooltipText}
+            ariaValuenow={resizeHandlers.relativeSize}
+            onKeyDown={resizeHandlers.onKeyDown}
+            onDirectionClick={resizeHandlers.onDirectionClick}
+            onPointerDown={resizeHandlers.onPointerDown}
+          />
+        </div>
+        {content}
+      </div>
+    ) : (
+      content
+    );
 
   const showBackdrop = backdrop && (position === 'fixed' || position === 'absolute');
   const trapFocus = focusBehavior?.trapFocus ?? showBackdrop;
@@ -172,63 +242,65 @@ export function DrawerImplementation({
         />
       )}
       <FocusLock disabled={!trapFocus} className={styles['focus-trap']}>
-        <div {...containerProps}>
-          {wrapPositionedBody(
-            loading ? (
-              <InternalStatusIndicator type="loading">
-                <InternalLiveRegion tagName="span">
-                  {i18n('i18nStrings.loadingText', i18nStrings?.loadingText)}
-                </InternalLiveRegion>
-              </InternalStatusIndicator>
-            ) : (
-              <>
-                {header && (
+        {wrapResizableFrame(
+          <div {...containerProps}>
+            {wrapPositionedBody(
+              loading ? (
+                <InternalStatusIndicator type="loading">
+                  <InternalLiveRegion tagName="span">
+                    {i18n('i18nStrings.loadingText', i18nStrings?.loadingText)}
+                  </InternalLiveRegion>
+                </InternalStatusIndicator>
+              ) : (
+                <>
+                  {header && (
+                    <div
+                      className={clsx(
+                        styles.header,
+                        runtimeDrawerContext && styles['with-runtime-context'],
+                        hasAdditionalDrawerAction && styles['with-additional-action'],
+                        hideCloseAction && styles['hide-close-action']
+                      )}
+                    >
+                      <span id={headerId}>{header}</span>
+                      {headerActions && <div className={styles['header-actions']}>{headerActions}</div>}
+                    </div>
+                  )}
+                  {closeAction && !hideCloseAction && (
+                    <div className={styles['close-action']}>
+                      <InternalButton
+                        variant="icon"
+                        iconName="close"
+                        {...closeAction}
+                        className={testClasses['close-action']}
+                        onClick={() => handleClose('close-action')}
+                      />
+                    </div>
+                  )}
                   <div
                     className={clsx(
-                      styles.header,
-                      runtimeDrawerContext && styles['with-runtime-context'],
-                      hasAdditionalDrawerAction && styles['with-additional-action'],
-                      hideCloseAction && styles['hide-close-action']
+                      styles['test-utils-drawer-content'],
+                      styles.content,
+                      !disableContentPaddings && styles['content-with-paddings']
                     )}
                   >
-                    <span id={headerId}>{header}</span>
-                    {headerActions && <div className={styles['header-actions']}>{headerActions}</div>}
+                    <BuiltInErrorBoundary>{children}</BuiltInErrorBoundary>
                   </div>
-                )}
-                {closeAction && !hideCloseAction && (
-                  <div className={styles['close-action']}>
-                    <InternalButton
-                      variant="icon"
-                      iconName="close"
-                      {...closeAction}
-                      className={testClasses['close-action']}
-                      onClick={() => handleClose('close-action')}
-                    />
-                  </div>
-                )}
-                <div
-                  className={clsx(
-                    styles['test-utils-drawer-content'],
-                    styles.content,
-                    !disableContentPaddings && styles['content-with-paddings']
+                  {footer && (
+                    <div
+                      ref={footerRef}
+                      className={clsx(styles.footer, {
+                        [styles['is-sticky']]: isFooterSticky,
+                      })}
+                    >
+                      {footer}
+                    </div>
                   )}
-                >
-                  <BuiltInErrorBoundary>{children}</BuiltInErrorBoundary>
-                </div>
-                {footer && (
-                  <div
-                    ref={footerRef}
-                    className={clsx(styles.footer, {
-                      [styles['is-sticky']]: isFooterSticky,
-                    })}
-                  >
-                    {footer}
-                  </div>
-                )}
-              </>
-            )
-          )}
-        </div>
+                </>
+              )
+            )}
+          </div>
+        )}
       </FocusLock>
     </div>
   );

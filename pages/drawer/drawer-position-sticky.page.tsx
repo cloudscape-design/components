@@ -9,6 +9,7 @@ import Drawer from '~components/drawer';
 
 import AppContext, { AppContextType } from '../app/app-context';
 import { SimplePage } from '../app/templates';
+import { useResizableDrawerProps } from './use-resizable-drawer-props';
 
 const accentColor = '#6237a7';
 
@@ -16,17 +17,20 @@ type PageContext = React.Context<
   AppContextType<{
     offsets?: boolean;
     stickyOffsets?: boolean;
+    resizable?: boolean;
   }>
 >;
 
 export default function () {
   const {
-    urlParams: { offsets = false, stickyOffsets = false },
+    urlParams: { offsets = false, stickyOffsets = false, resizable = false },
     setUrlParams,
   } = useContext(AppContext as PageContext);
   const offset = offsets ? { start: 50, end: 50, top: 20, bottom: 20 } : undefined;
   const stickyOffset = stickyOffsets ? { top: 50, bottom: 50 } : undefined;
   const offsetProps = { offset, stickyOffset };
+  const topSizeProps = useResizableDrawerProps(resizable);
+  const bottomSizeProps = useResizableDrawerProps(resizable);
   return (
     <SimplePage
       title="Drawer position: sticky"
@@ -42,11 +46,21 @@ export default function () {
             Use sticky offsets{' '}
             {stickyOffset && <Box variant="awsui-inline-code">{JSON.stringify(stickyOffset, null, 2)}</Box>}
           </Checkbox>
+          <Checkbox checked={resizable} onChange={({ detail }) => setUrlParams({ resizable: detail.checked })}>
+            Resizable
+          </Checkbox>
         </SpaceBetween>
       }
     >
       <div style={{ border: `1px solid ${accentColor}` }}>
-        <Drawer header="Sticky top drawer" footer="Footer" position="sticky" placement="top" {...offsetProps}>
+        <Drawer
+          header="Sticky top drawer"
+          footer="Footer"
+          position="sticky"
+          placement="top"
+          {...offsetProps}
+          {...topSizeProps}
+        >
           Content
         </Drawer>
         <div style={{ flex: 1, padding: 16 }}>
@@ -54,7 +68,14 @@ export default function () {
             <div key={i}>Line {i + 1}</div>
           ))}
         </div>
-        <Drawer header="Sticky bottom drawer" footer="Footer" position="sticky" placement="bottom" {...offsetProps}>
+        <Drawer
+          header="Sticky bottom drawer"
+          footer="Footer"
+          position="sticky"
+          placement="bottom"
+          {...offsetProps}
+          {...bottomSizeProps}
+        >
           Content
         </Drawer>
       </div>

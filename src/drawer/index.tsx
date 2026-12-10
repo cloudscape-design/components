@@ -36,12 +36,19 @@ const Drawer = forwardRef(function Drawer(
     onClose,
     focusBehavior,
     role,
+    resizable = false,
     ...props
   }: DrawerProps,
   ref: React.Ref<DrawerProps.Ref>
 ) {
   if (backdrop && position !== 'fixed' && position !== 'absolute') {
     warnOnce('Drawer', `\`backdrop\` is not supported with position="${position}" and will be ignored.`);
+  }
+  if (resizable && !props.onResize) {
+    warnOnce(
+      'Drawer',
+      'You provided `resizable` without an `onResize` handler. The drawer will not respond to resize actions.'
+    );
   }
   if (open !== undefined && !onClose) {
     warnOnce(
@@ -51,7 +58,7 @@ const Drawer = forwardRef(function Drawer(
   }
 
   const baseComponentProps = useBaseComponent('Drawer', {
-    props: { disableContentPaddings, loading, placement, position, zIndex, hideCloseAction, backdrop, role },
+    props: { disableContentPaddings, loading, placement, position, zIndex, hideCloseAction, backdrop, role, resizable },
     metadata: {
       hasHeader: !!header,
       hasHeaderActions: !!headerActions,
@@ -87,6 +94,7 @@ const Drawer = forwardRef(function Drawer(
       onClose={onClose}
       focusBehavior={focusBehavior}
       role={role}
+      resizable={resizable}
     />
   );
 });

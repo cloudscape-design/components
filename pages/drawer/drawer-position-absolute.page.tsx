@@ -9,6 +9,7 @@ import Drawer, { DrawerProps } from '~components/drawer';
 
 import AppContext, { AppContextType } from '../app/app-context';
 import { SimplePage } from '../app/templates';
+import { useResizableDrawerProps } from './use-resizable-drawer-props';
 
 const accentColor = '#6237a7';
 const bottomDrawerSize = 260;
@@ -17,12 +18,13 @@ type PageContext = React.Context<
   AppContextType<{
     backdrops?: string;
     tallContent?: boolean;
+    resizable?: boolean;
   }>
 >;
 
 export default function () {
   const {
-    urlParams: { backdrops: backdropsStr = 'top', tallContent = false },
+    urlParams: { backdrops: backdropsStr = 'top', tallContent = false, resizable = false },
     setUrlParams,
   } = useContext(AppContext as PageContext);
   const backdrops = backdropsStr.split(',').map(id => id.trim());
@@ -50,6 +52,9 @@ export default function () {
           <Checkbox checked={tallContent} onChange={({ detail }) => setUrlParams({ tallContent: detail.checked })}>
             Tall content
           </Checkbox>
+          <Checkbox checked={resizable} onChange={({ detail }) => setUrlParams({ resizable: detail.checked })}>
+            Resizable
+          </Checkbox>
         </SpaceBetween>
       }
     >
@@ -67,6 +72,7 @@ export default function () {
           size={260}
           backdrop={hasBackdrop('top')}
           tallContent={tallContent}
+          resizable={resizable}
         />
         <AbsoluteDrawer
           header="Start"
@@ -76,6 +82,7 @@ export default function () {
           size={200}
           backdrop={hasBackdrop('start')}
           tallContent={tallContent}
+          resizable={resizable}
         />
         <AbsoluteDrawer
           header="End"
@@ -85,6 +92,7 @@ export default function () {
           size={200}
           backdrop={hasBackdrop('end')}
           tallContent={tallContent}
+          resizable={resizable}
         />
         <AbsoluteDrawer
           header="Bottom 1"
@@ -94,6 +102,7 @@ export default function () {
           size={bottomDrawerSize}
           backdrop={hasBackdrop('bottom-1')}
           tallContent={false}
+          resizable={resizable}
         />
         <AbsoluteDrawer
           header="Bottom 2"
@@ -103,6 +112,7 @@ export default function () {
           size={200}
           backdrop={hasBackdrop('bottom-2')}
           tallContent={tallContent}
+          resizable={resizable}
         />
       </div>
     </SimplePage>
@@ -117,8 +127,10 @@ function AbsoluteDrawer({
   size,
   backdrop,
   tallContent,
+  resizable,
 }: DrawerProps & { tallContent: boolean }) {
   const formatOffset = (offset?: DrawerProps.Offset) => JSON.stringify(offset, null, 2).replace(/"/g, '');
+  const sizeProps = useResizableDrawerProps(!!resizable, size);
   return (
     <Drawer
       header={header}
@@ -128,7 +140,7 @@ function AbsoluteDrawer({
       offset={offset}
       zIndex={zIndex}
       backdrop={backdrop}
-      size={size}
+      {...sizeProps}
     >
       <div style={{ padding: 16 }}>
         {capitalize(placement)} drawer with size={size}px, {`offset=${formatOffset(offset)}`}, and zIndex={zIndex}

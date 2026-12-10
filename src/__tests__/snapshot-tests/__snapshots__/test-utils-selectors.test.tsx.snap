@@ -279,6 +279,7 @@ exports[`test-utils selectors 1`] = `
     "awsui_footer_1sxt8",
     "awsui_header-actions_1sxt8",
     "awsui_header_1sxt8",
+    "awsui_resize-handle_1sr4m",
     "awsui_root_1sr4m",
     "awsui_test-utils-drawer-content_1sxt8",
   ],

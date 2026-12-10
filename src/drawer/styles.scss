@@ -212,3 +212,74 @@
     position: absolute;
   }
 }
+
+// Lays out a resizable drawer: holds the position styles and the size, and keeps the resize handle on the
+// drawer's edge while the drawer container scrolls its content.
+.resizable-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  > .drawer {
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+  }
+}
+
+/* stylelint-disable selector-combinator-disallowed-list, selector-max-type, selector-max-universal */
+.resize {
+  &-active * {
+    user-select: none;
+  }
+  &-active iframe {
+    pointer-events: none;
+  }
+  &-side * {
+    cursor: ew-resize;
+  }
+  &-bottom * {
+    cursor: ns-resize;
+  }
+}
+/* stylelint-enable selector-combinator-disallowed-list, selector-max-type, selector-max-universal */
+
+// Handle offset from drawer edge (positive = further inside, negative = overlapping edge)
+$resize-handle-offset: -2px;
+
+.resize-handle-container {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 812; // one above the drawer's focus ring
+
+  // For start placement: handle is on the end edge (right in LTR)
+  &.handle-start {
+    inset-block: 0;
+    inline-size: 16px;
+    inset-inline-end: $resize-handle-offset;
+  }
+
+  // For end placement: handle is on the start edge (left in LTR)
+  &.handle-end {
+    inset-block: 0;
+    inline-size: 16px;
+    inset-inline-start: $resize-handle-offset;
+  }
+
+  // For top placement: handle is at the bottom edge
+  &.handle-top {
+    inset-inline: 0;
+    block-size: 16px;
+    inset-block-end: $resize-handle-offset;
+  }
+
+  // For bottom placement: handle is at the top edge
+  &.handle-bottom {
+    inset-inline: 0;
+    block-size: 16px;
+    inset-block-start: $resize-handle-offset;
+  }
+}
