@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { act, fireEvent, render } from '@testing-library/react';
 
 import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
@@ -111,6 +111,34 @@ describe('items and pages', () => {
     const { wrapper } = renderCarousel();
     expect(wrapper.findItemById('item-1')!.getElement().closest('[inert]')).toBeNull();
     expect(wrapper.findItemById('item-2')!.getElement().closest('[inert]')).not.toBeNull();
+  });
+});
+
+describe('item state', () => {
+  test('keeps item state and focus when the number of items per page changes', () => {
+    const mounts: Record<string, number> = {};
+    function Stateful({ id }: { id: string }) {
+      const [value, setValue] = useState('');
+      useEffect(() => {
+        mounts[id] = (mounts[id] ?? 0) + 1;
+      }, [id]);
+      return <input aria-label={id} value={value} onChange={event => setValue(event.target.value)} />;
+    }
+    const items = createItems(4).map(item => ({ ...item, content: <Stateful id={item.id} /> }));
+    const itemsPerPage = [{ items: 1 }, { minWidth: 600, items: 2 }];
+    mockContainerWidth = 300;
+    const { container, wrapper, rerender } = renderCarousel({ items, itemsPerPage });
+    const input = () => container.querySelector('input[aria-label="item-2"]') as HTMLInputElement;
+    wrapper.findNextButton().click();
+    input().focus();
+    fireEvent.change(input(), { target: { value: 'typed text' } });
+
+    mockContainerWidth = 800;
+    rerender(<Carousel ariaLabel="Featured" items={items} itemsPerPage={itemsPerPage} i18nStrings={i18nStrings} />);
+    expect(mounts['item-2']).toBe(1);
+    expect(input().value).toBe('typed text');
+    expect(document.activeElement).toBe(input());
+    expect(activeItemIds(wrapper)).toEqual(['item-1', 'item-2']);
   });
 });
 
@@ -361,6 +389,15 @@ describe('auto-rotation', () => {
     expect(activeItemIds(wrapper)).toEqual(['item-2']);
   });
 
+  test('play on the last page without loop starts again without announcing a page', () => {
+    const { wrapper } = renderCarousel({ items: createItems(2), autoRotate: true, loop: false });
+    act(() => jest.advanceTimersByTime(5000));
+    wrapper.findPlayPauseButton()!.click();
+    expect(activeItemIds(wrapper)).toEqual(['item-1']);
+    expect(wrapper.findPlayPauseButton()!.getElement()).toHaveAttribute('aria-label', 'Pause');
+    expect(liveRegionText(wrapper)).toBe('');
+  });
+
   test('pause and play toggle rotation and the button label', () => {
     const { wrapper } = renderCarousel({ autoRotate: true });
     const button = wrapper.findPlayPauseButton()!;
@@ -465,6 +502,75 @@ describe('announcements', () => {
     expect(liveRegionText(wrapper)).toBe('Item 4, Item 5, Item 6, 2 of 2');
   });
 
+  test('announces each page the user moves to', () => {
+    const { wrapper } = renderCarousel({ items: createItems(3) });
+    wrapper.findNextButton().click();
+    expect(liveRegionText(wrapper)).toBe('Item 2, 2 of 3');
+    wrapper.findNextButton().click();
+    expect(liveRegionText(wrapper)).toBe('Item 3, 3 of 3');
+    wrapper.findIndicatorByIndex(2)!.click();
+    expect(liveRegionText(wrapper)).toBe('Item 2, 2 of 3');
+  });
+
+  test('does not announce a page in controlled mode when the parent does not change activeItemId', () => {
+    const { wrapper } = renderCarousel({ activeItemId: 'item-1', onChange: () => {} });
+    wrapper.findNextButton().click();
+    expect(activeItemIds(wrapper)).toEqual(['item-1']);
+    expect(liveRegionText(wrapper)).toBe('');
+  });
+
+  test('announces the new page in controlled mode once the parent applies it', () => {
+    const onChange = () => {};
+    const { wrapper, rerender } = renderCarousel({ activeItemId: 'item-1', onChange });
+    wrapper.findNextButton().click();
+    expect(liveRegionText(wrapper)).toBe('');
+    rerender(
+      <Carousel
+        ariaLabel="Featured"
+        items={createItems(4)}
+        i18nStrings={i18nStrings}
+        activeItemId="item-2"
+        onChange={onChange}
+      />
+    );
+    expect(liveRegionText(wrapper)).toBe('Item 2, 2 of 4');
+  });
+
+  test('does not announce a page that the parent shows again in code', () => {
+    const onChange = () => {};
+    const renderWith = (activeItemId: string) => (
+      <Carousel
+        ariaLabel="Featured"
+        items={createItems(4)}
+        i18nStrings={i18nStrings}
+        activeItemId={activeItemId}
+        onChange={onChange}
+      />
+    );
+    const { wrapper, rerender } = renderCarousel({ activeItemId: 'item-1', onChange });
+    wrapper.findNextButton().click();
+    rerender(renderWith('item-2'));
+    expect(liveRegionText(wrapper)).toBe('Item 2, 2 of 4');
+    rerender(renderWith('item-4'));
+    expect(liveRegionText(wrapper)).toBe('');
+    rerender(renderWith('item-2'));
+    expect(liveRegionText(wrapper)).toBe('');
+  });
+
+  test('does not announce a page after a resize', () => {
+    const itemsPerPage = [{ items: 1 }, { minWidth: 600, items: 2 }];
+    mockContainerWidth = 300;
+    const { wrapper, rerender } = renderCarousel({ itemsPerPage });
+    wrapper.findNextButton().click();
+    wrapper.findPreviousButton().click();
+    expect(liveRegionText(wrapper)).toBe('Item 1, 1 of 4');
+    mockContainerWidth = 800;
+    rerender(
+      <Carousel ariaLabel="Featured" items={createItems(4)} itemsPerPage={itemsPerPage} i18nStrings={i18nStrings} />
+    );
+    expect(liveRegionText(wrapper)).toBe('');
+  });
+
   test('does not put aria-live on the items', () => {
     const { wrapper } = renderCarousel();
     expect(wrapper.getElement().querySelector(`[aria-live]:not(.${liveRegionStyles.root} *)`)).toBeNull();
@@ -481,6 +587,13 @@ describe('announcements', () => {
     expect(renderAriaLive).toHaveBeenLastCalledWith({ firstIndex: 3, lastIndex: 4, totalItemsCount: 5 });
     wrapper.findNextButton().click();
     expect(renderAriaLive).toHaveBeenLastCalledWith({ firstIndex: 5, lastIndex: 5, totalItemsCount: 5 });
+  });
+});
+
+describe('test utils', () => {
+  test('findItemById finds an item whose id contains a quote', () => {
+    const { wrapper } = renderCarousel({ items: [{ id: 'item"1', label: 'Quoted', content: 'Quoted content' }] });
+    expect(wrapper.findItemById('item"1')!.getElement()).toHaveTextContent('Quoted content');
   });
 });
 

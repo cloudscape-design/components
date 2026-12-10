@@ -79,6 +79,7 @@
   grid-area: next;
 }
 
+// With dots, the viewport is the tab panel and takes keyboard focus.
 .viewport {
   grid-area: viewport;
   align-self: stretch;
@@ -87,6 +88,25 @@
 
   &.fit-height {
     min-block-size: 0;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  @include focus-visible.when-visible {
+    // The viewport clips anything outside it, so the ring is drawn inside its edges.
+    @include styles.focus-highlight($gutter: -2px, $z-index: 1);
+  }
+}
+
+// Wider than the viewport by one gap, so a page is exactly as wide as the slider and the gap after
+// the last item of a page is clipped.
+.slider {
+  inline-size: calc(100% + #{awsui.$space-m});
+
+  &.fit-height {
+    block-size: 100%;
   }
 }
 
@@ -103,31 +123,25 @@
   }
 }
 
-// Pages stretch to the tallest page, so the height doesn't change when the page changes.
-.page {
+// Every item keeps the same parent (the track) whatever the number of items per page, so its state survives
+// a change of `itemsPerPage`. Slots stretch to the tallest item, so the height doesn't change with the page.
+.item-slot {
   flex: 0 0 100%;
+  box-sizing: border-box;
   min-inline-size: 0;
+  padding-inline-end: awsui.$space-m;
   display: grid;
-  gap: awsui.$space-m;
+  grid-template-columns: minmax(0, 1fr);
 
   &.fit-height {
     grid-template-rows: minmax(0, 1fr);
   }
-
-  &:focus {
-    outline: none;
-  }
-
-  @include focus-visible.when-visible {
-    // The viewport clips anything outside the page, so the ring is drawn inside its edges.
-    @include styles.focus-highlight($gutter: -2px, $z-index: 1);
-  }
 }
 
-.page-inactive {
+.item-slot-inactive {
   visibility: hidden;
   @include styles.with-motion {
-    // Keeps the outgoing page visible until the track transition finishes.
+    // Keeps the outgoing items visible until the track transition finishes.
     transition: visibility 0s linear awsui.$motion-duration-slow;
   }
 }
@@ -155,12 +169,13 @@
   display: flex;
   align-items: center;
   background: transparent;
-  border-block: 0;
-  border-inline: 0;
+  // The focus style adds a border of this width. Reserving it keeps the size the same with and without focus.
+  border-block: awsui.$border-width-button solid transparent;
+  border-inline: awsui.$border-width-button solid transparent;
   cursor: pointer;
-  // The padding brings the click target to 24px by 24px while the visible dot stays small.
-  padding-block: awsui.$space-xs;
-  padding-inline: awsui.$space-xs;
+  // The border and padding bring the click target to 24px by 24px while the visible dot stays small.
+  padding-block: calc(#{awsui.$space-xs} - #{awsui.$border-width-button});
+  padding-inline: calc(#{awsui.$space-xs} - #{awsui.$border-width-button});
 
   &:focus {
     outline: none;
@@ -193,6 +208,15 @@
     background-color: awsui.$color-text-interactive-active;
   }
 
+  // While rotating, the pill is an outline that fills up. The outline and the fill use the same color, so the
+  // pill keeps its contrast against the other dots for the whole time.
+  .indicator-rotating > & {
+    box-sizing: border-box;
+    background-color: transparent;
+    border-block: awsui.$border-width-field solid awsui.$color-text-interactive-active;
+    border-inline: awsui.$border-width-field solid awsui.$color-text-interactive-active;
+  }
+
   .indicator:not(.indicator-active):hover > & {
     background-color: awsui.$color-text-interactive-default;
   }
@@ -203,7 +227,7 @@
   inset-block: 0;
   inset-inline-start: 0;
   inline-size: 100%;
-  background-color: awsui.$color-background-control-checked;
+  background-color: awsui.$color-text-interactive-active;
   // The fill shows the time until the next page. It is small and gradual, so it keeps moving when the user
   // prefers reduced motion, as the spinner does. It stops when rotation stops.
   /* stylelint-disable-next-line @cloudscape-design/no-motion-outside-of-mixin */

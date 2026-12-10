@@ -1,6 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import { ComponentWrapper, ElementWrapper } from '@cloudscape-design/test-utils-core/dom';
+import { escapeSelector } from '@cloudscape-design/test-utils-core/utils';
 
 import ButtonWrapper from '../button';
 
@@ -64,7 +65,7 @@ export default class CarouselWrapper extends ComponentWrapper {
    * @param id ID of the item to return.
    */
   findItemById(id: string): ElementWrapper<HTMLDivElement> | null {
-    return this.find<HTMLDivElement>(`.${testStyles.item}[data-testid="${id}"]`);
+    return this.find<HTMLDivElement>(`.${testStyles.item}[data-testid="${escapeSelector(id)}"]`);
   }
 
   /**
