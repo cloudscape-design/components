@@ -1,13 +1,14 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useRef, useState } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import Dropdown from '../../../lib/components/dropdown/internal';
 import customCssProps from '../../../lib/components/internal/generated/custom-css-properties';
 import { useMobile } from '../../../lib/components/internal/hooks/use-mobile';
 import DropdownWrapper from '../../../lib/components/test-utils/dom/internal/dropdown';
+import { createDropdownGeometry, measureOptionsList } from '../../__tests__/dropdown-geometry-model';
 import { createScrollModel } from '../../__tests__/scroll-model';
 
 import styles from '../../../lib/components/dropdown/styles.selectors.js';
@@ -489,130 +490,124 @@ describe('Dropdown Component', () => {
   });
 
   describe('keeping the side when the content key changes', () => {
-    const KEEP_DROP_BLOCK_START_ARG = 12;
-    const upwards = [
-      {
-        blockSize: '100px',
-        inlineSize: '100px',
-        insetInlineStart: 'auto',
-        dropBlockStart: true,
-        dropInlineStart: false,
-      },
-      {
-        blockSize: 10,
-        inlineSize: 10,
-        insetBlockStart: 500,
-        insetBlockEnd: 510,
-        insetInlineStart: 0,
-        insetInlineEnd: 10,
-      },
-    ];
-    const lastKeepArg = () => {
-      const calls = (calculatePosition as jest.Mock).mock.calls;
-      return calls[calls.length - 1][KEEP_DROP_BLOCK_START_ARG];
-    };
-    // The class a dropdown above its trigger has. Positions come from the real code, apart from the first one of each
-    // test, which is replaced to open the dropdown above its trigger because jsdom has no geometry to do so.
-    const isAboveTrigger = () => !!document.querySelector(`.${styles['dropdown-drop-up']}`);
-    const renderOpened = (props: { expandToViewport: boolean; preserve: boolean }) => {
-      (calculatePosition as jest.Mock).mockClear();
-      (calculatePosition as jest.Mock).mockImplementationOnce(() => upwards);
-      const element = (key: string, extra: { minWidth?: 'trigger'; maxWidth?: 'trigger'; interior?: boolean } = {}) => (
+    // The real position calculation runs against a modelled geometry (see `measureOptionsList`). The trigger leaves 118px
+    // below it and 518px above it, and a row is 31px high. A dropdown with at least 4 rows is therefore laid out above
+    // the trigger, and one with fewer rows below it. A dropdown laid out above has a scroll area of 512px.
+    const rows = (count: number) => (
+      <>
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} role="option">
+            Row {index}
+          </div>
+        ))}
+      </>
+    );
+    const element = (props: {
+      key: string;
+      rows: number;
+      open?: boolean;
+      expandToViewport?: boolean;
+      preserve?: boolean;
+      minWidth?: 'trigger';
+      maxWidth?: 'trigger';
+      interior?: boolean;
+    }) => {
+      const { key, rows: count, open = true, expandToViewport = false, preserve = true, ...extra } = props;
+      return (
         <Dropdown
           trigger={<button />}
-          open={true}
+          open={open}
           contentKey={key}
-          expandToViewport={props.expandToViewport}
-          __preserveSideOnContentKeyChange={props.preserve}
+          content={rows(count)}
+          expandToViewport={expandToViewport}
+          __preserveSideOnContentKeyChange={preserve}
           {...extra}
         />
       );
-      const { rerender } = render(element('a'));
-      expect(lastKeepArg()).toBeUndefined();
-      return { rerender, element };
+    };
+    let geometry: ReturnType<typeof createDropdownGeometry>;
+    beforeEach(() => {
+      geometry = createDropdownGeometry({
+        trigger: { left: 100, top: 568, width: 400, height: 32 },
+        measureContent: measureOptionsList,
+      });
+    });
+    afterEach(() => {
+      geometry.restore();
+      (useMobile as jest.Mock).mockReturnValue(false);
+    });
+
+    const above = { side: 'above', maxBlockSize: '512px' };
+    const below = { side: 'below', maxBlockSize: '109px' };
+    // The layout of a dropdown that is laid out for the first time with these props.
+    const laidOutFor = (jsx: React.ReactElement) => {
+      cleanup();
+      render(jsx);
+      return geometry.appliedLayout();
+    };
+    const renderTall = (props: { expandToViewport?: boolean; preserve?: boolean } = {}) => {
+      const result = render(element({ key: 'a', rows: 5, ...props }));
+      expect(geometry.appliedLayout()).toMatchObject(above);
+      return result;
     };
 
     test.each([false, true])('keeps the side after a content key change when opted in, expandToViewport=%s', etv => {
-      const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: true });
-      rerender(element('b'));
-      expect(isAboveTrigger()).toBe(true);
-      expect(lastKeepArg()).toBe(true);
+      const { rerender } = renderTall({ expandToViewport: etv });
+      rerender(element({ key: 'b', rows: 1, expandToViewport: etv }));
+      expect(geometry.appliedLayout()).toMatchObject(above);
+      expect(laidOutFor(element({ key: 'b', rows: 1, expandToViewport: etv }))).toMatchObject(below);
     });
 
     test('does not keep the side of an earlier opening when the dropdown is opened again', () => {
-      const { rerender } = renderOpened({ expandToViewport: false, preserve: true });
-      const element = (open: boolean) => (
-        <Dropdown trigger={<button />} open={open} contentKey="b" __preserveSideOnContentKeyChange={true} />
-      );
-      rerender(element(false));
-      rerender(element(true));
-      expect(isAboveTrigger()).toBe(false);
-      expect(lastKeepArg()).toBeUndefined();
+      const { rerender } = renderTall();
+      rerender(element({ key: 'b', rows: 1, open: false }));
+      rerender(element({ key: 'b', rows: 1 }));
+      expect(geometry.appliedLayout()).toMatchObject(below);
     });
 
     test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
-      const { rerender, element } = renderOpened({ expandToViewport: etv, preserve: false });
-      rerender(element('b'));
-      expect(isAboveTrigger()).toBe(false);
-      expect(lastKeepArg()).toBeUndefined();
+      const { rerender } = renderTall({ expandToViewport: etv, preserve: false });
+      rerender(element({ key: 'b', rows: 1, expandToViewport: etv, preserve: false }));
+      expect(geometry.appliedLayout()).toMatchObject(below);
     });
 
     test.each([false, true])(
       'does not keep the side when expandToViewport changes together with the content key, from %s',
       from => {
-        const { rerender } = renderOpened({ expandToViewport: from, preserve: true });
-        rerender(
-          <Dropdown
-            trigger={<button />}
-            open={true}
-            contentKey="b"
-            expandToViewport={!from}
-            __preserveSideOnContentKeyChange={true}
-          />
-        );
-        expect(isAboveTrigger()).toBe(false);
-        expect(lastKeepArg()).toBeUndefined();
+        const { rerender } = renderTall({ expandToViewport: from });
+        rerender(element({ key: 'b', rows: 1, expandToViewport: !from }));
+        expect(geometry.appliedLayout()).toMatchObject(below);
       }
     );
 
     describe('does not keep the side when a sizing input changes, with or without a content key change', () => {
-      afterEach(() => (useMobile as jest.Mock).mockReturnValue(false));
       test.each([false, true])('matchTriggerWidth, content key change=%s', changesKey => {
-        const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-        const calls = (calculatePosition as jest.Mock).mock.calls.length;
-        rerender(element(changesKey ? 'b' : 'a', { minWidth: 'trigger', maxWidth: 'trigger' }));
-        expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
-        expect(isAboveTrigger()).toBe(false);
-        expect(lastKeepArg()).toBeUndefined();
+        const { rerender } = renderTall();
+        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1, minWidth: 'trigger', maxWidth: 'trigger' }));
+        expect(geometry.appliedLayout()).toMatchObject(below);
       });
       test.each([false, true])('interior, content key change=%s', changesKey => {
-        const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-        const calls = (calculatePosition as jest.Mock).mock.calls.length;
-        rerender(element(changesKey ? 'b' : 'a', { interior: true }));
-        expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
-        // An interior dropdown has no drop-up class. One below its trigger is positioned from its top edge.
-        expect(document.querySelector<HTMLElement>(`.${styles.dropdown}`)!.style.insetBlockStart).not.toBe('');
-        expect(lastKeepArg()).toBeUndefined();
+        const { rerender } = renderTall();
+        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1, interior: true }));
+        // An interior dropdown has no drop-up class. One below its trigger is positioned from its top edge, which is at the
+        // top of the trigger.
+        expect(geometry.appliedLayout()).toMatchObject({ side: 'below', offset: '568px' });
       });
       test.each([false, true])('mobile breakpoint, content key change=%s', changesKey => {
-        const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-        const calls = (calculatePosition as jest.Mock).mock.calls.length;
+        const { rerender } = renderTall();
         (useMobile as jest.Mock).mockReturnValue(true);
-        rerender(element(changesKey ? 'b' : 'a'));
-        expect((calculatePosition as jest.Mock).mock.calls.length).toBeGreaterThan(calls);
-        expect(isAboveTrigger()).toBe(false);
-        expect(lastKeepArg()).toBeUndefined();
+        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1 }));
+        // On mobile less space is reserved around the dropdown: 149px below the trigger instead of 118px.
+        expect(geometry.appliedLayout()).toMatchObject({ side: 'below', maxBlockSize: '140px' });
       });
     });
 
     test('lets a window scroll after a content key change choose the side again', () => {
-      const { rerender, element } = renderOpened({ expandToViewport: false, preserve: true });
-      rerender(element('b'));
-      expect(isAboveTrigger()).toBe(true);
-      expect(lastKeepArg()).toBe(true);
+      const { rerender } = renderTall();
+      rerender(element({ key: 'b', rows: 1 }));
+      expect(geometry.appliedLayout()).toMatchObject(above);
       fireEvent.scroll(window);
-      expect(isAboveTrigger()).toBe(false);
-      expect(lastKeepArg()).toBeUndefined();
+      expect(geometry.appliedLayout()).toMatchObject(below);
     });
   });
 
