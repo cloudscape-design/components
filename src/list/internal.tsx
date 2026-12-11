@@ -1,10 +1,9 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { ReactNode } from 'react';
+import React from 'react';
 import clsx from 'clsx';
 
 import { useInternalI18n } from '../i18n/context';
-import { getBaseProps } from '../internal/base-component';
 import InternalDragHandle from '../internal/components/drag-handle';
 import SortableArea from '../internal/components/sortable-area';
 import {
@@ -12,45 +11,46 @@ import {
   formatDndItemReordered,
   formatDndStarted,
 } from '../internal/components/sortable-area/use-live-announcements';
-import InternalStructuredItem, { StructuredItemProps } from '../internal/components/structured-item';
+import InternalStructuredItem from '../internal/components/structured-item';
 import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { ListProps } from './interfaces';
+import InternalPlainList, { extractValidStructuredItemProps, ListRoot } from './plain-list';
 
 import styles from './styles.css.js';
 import testClasses from './test-classes/styles.css.js';
 
 type InternalListProps<T = any> = InternalBaseComponentProps & ListProps<T>;
 
-const extractValidStructuredItemProps = ({ content, secondaryContent, icon, actions }: StructuredItemProps) => ({
-  content,
-  secondaryContent,
-  icon,
-  actions,
-});
-
 export default function InternalList<T = any>({
   items,
   renderItem,
   sortable = false,
   sortDisabled = false,
-  tagOverride: Tag = sortable ? 'ol' : 'ul',
-  ariaLabel,
-  ariaLabelledby,
-  ariaDescribedby,
+  tagOverride = sortable ? 'ol' : 'ul',
   onSortingChange,
   i18nStrings,
   disablePaddings,
   disableItemPaddings,
-  __internalRootRef,
   ...rest
 }: InternalListProps<T>) {
-  const baseProps = getBaseProps(rest);
   const i18n = useInternalI18n('list');
 
-  let contents: ReactNode;
-  if (sortable) {
-    contents = (
+  if (!sortable) {
+    return (
+      <InternalPlainList
+        items={items}
+        renderItem={renderItem}
+        tagOverride={tagOverride}
+        disablePaddings={disablePaddings}
+        disableItemPaddings={disableItemPaddings}
+        {...rest}
+      />
+    );
+  }
+
+  return (
+    <ListRoot tagOverride={tagOverride} {...rest}>
       <SortableArea
         items={items}
         disableReorder={sortDisabled}
@@ -111,40 +111,6 @@ export default function InternalList<T = any>({
           );
         }}
       />
-    );
-  } else {
-    contents = items?.map(item => {
-      const { id, ...structuredItemProps } = renderItem(item);
-      return (
-        <li
-          key={id}
-          data-testid={id}
-          className={clsx(
-            styles.item,
-            testClasses.item,
-            disablePaddings && styles['disable-paddings'],
-            disableItemPaddings && styles['disable-item-paddings']
-          )}
-        >
-          <InternalStructuredItem
-            {...extractValidStructuredItemProps(structuredItemProps)}
-            disablePaddings={disableItemPaddings}
-          />
-        </li>
-      );
-    });
-  }
-
-  return (
-    <Tag
-      ref={__internalRootRef}
-      {...baseProps}
-      className={clsx(baseProps.className, styles.root, testClasses.root)}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-describedby={ariaDescribedby}
-    >
-      {contents}
-    </Tag>
+    </ListRoot>
   );
 }
