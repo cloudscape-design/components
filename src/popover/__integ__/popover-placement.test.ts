@@ -5,7 +5,6 @@ import { BasePageObject, ElementRect } from '@cloudscape-design/browser-test-too
 import useBrowser from '@cloudscape-design/browser-test-tools/use-browser';
 
 import createWrapper from '../../../lib/components/test-utils/selectors';
-import { isReact18OrNewer } from '../../__integ__/utils';
 
 import styles from '../../../lib/components/popover/styles.selectors.js';
 
@@ -101,6 +100,22 @@ const topLeft: Expectation = (trigger, container) => {
   expect(trigger.right).toBeGreaterThan(container.right);
 };
 
+// The popover is positioned again once its content is measured, so wait until its geometry stops changing.
+async function waitForSettledPopover(page: BasePageObject) {
+  let previous = '';
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const current = JSON.stringify([
+      await page.getBoundingBox(containerSelector),
+      await page.getBoundingBox(arrowSelector),
+    ]);
+    if (current === previous) {
+      return;
+    }
+    previous = current;
+    await page.pause(100);
+  }
+}
+
 const setupTest = (
   { position, placement, viewport: [width, height], scrollLeft = 0, scrollTop = 0 }: SetupProps,
   testFn: (page: BasePageObject) => Promise<void>
@@ -109,6 +124,8 @@ const setupTest = (
     const page = new BasePageObject(browser);
     await page.setWindowSize({ width, height });
     await browser.url(`#/popover/placement-test?position=${position}&placement=${placement}`);
+    // The page is loaded lazily: scrolling before it is committed is clamped to 0 because the document is still short.
+    await page.waitForVisible('#popover-trigger');
     await page.windowScrollTo({ left: scrollLeft, top: scrollTop });
     await testFn(page);
   });
@@ -125,10 +142,11 @@ describe('Default placement', () => {
   ];
 
   for (const [props, expectation] of scenarios) {
-    (isReact18OrNewer ? test.skip : test)(
+    test(
       `Scenario: ${props.position}, ${props.placement}, ${props.viewport}`,
       setupTest(props, async page => {
         await page.click('#popover-trigger');
+        await waitForSettledPopover(page);
         const trigger = await page.getBoundingBox(triggerSelector);
         const container = await page.getBoundingBox(containerSelector);
         const arrow = await page.getBoundingBox(arrowSelector);
