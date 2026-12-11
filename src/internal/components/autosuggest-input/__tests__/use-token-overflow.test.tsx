@@ -52,7 +52,7 @@ function Harness({ tokenCount, fieldWidth, enabled = true, layoutKey = '' }: Har
   const measureTriggerRef = React.useRef<HTMLSpanElement>(null);
   const tokensRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const visibleCount = useTokenOverflow({
+  const { visibleCount } = useTokenOverflow({
     enabled,
     tokenCount,
     tokenContentKey: String(tokenCount),
@@ -154,7 +154,7 @@ describe('useTokenOverflow', () => {
   });
 
   test('reserves the input minimum width defined in CSS', () => {
-    setGeometry({ available: 399, token: 100, trigger: 30, inputMinWidth: '25%' });
+    setGeometry({ available: 399, token: 100, trigger: 30, inputMinWidth: '100px' });
     expect(visibleCountFor({ tokenCount: 3, fieldWidth: 399 })).toBe(2);
   });
 });

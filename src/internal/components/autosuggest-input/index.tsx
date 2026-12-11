@@ -158,7 +158,7 @@ const AutosuggestInput = React.forwardRef(
     const [tokensOverflowOpen, setTokensOverflowOpen] = useState(false);
     const [announcement, setAnnouncement] = useState('');
 
-    const visibleCount = useTokenOverflow({
+    const { visibleCount, reservedFieldWidth } = useTokenOverflow({
       enabled: isTokenMode,
       tokenCount: tokenList.length,
       tokenContentKey: tokenList.map(token => `${token.value}::${token.icon ? 'icon' : 'no-icon'}`).join('\n'),
@@ -516,6 +516,12 @@ const AutosuggestInput = React.forwardRef(
                 {`+${tokenList.length}`}
               </ButtonTrigger>
             </div>
+            {reservedFieldWidth !== null && (
+              <div
+                className={styles['field-width-reserve']}
+                style={{ gridTemplateColumns: `minmax(0, ${reservedFieldWidth}px)` }}
+              />
+            )}
             {dropdown}
           </>
         ) : (
