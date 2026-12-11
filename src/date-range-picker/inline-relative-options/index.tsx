@@ -23,7 +23,7 @@ interface InlineRelativeOptionsProps {
   readOnly: boolean;
   invalid: boolean;
   warning: boolean;
-  navigationLabel?: string;
+  toolbarLabel?: string;
   // The measurements of the sensor and of the ghost, from `useFitsInline`. The sensor must be outside of the dropdown.
   availableWidth: null | number;
   ghostWidth: null | number;
@@ -44,7 +44,7 @@ export function InlineRelativeOptions({
   readOnly,
   invalid,
   warning,
-  navigationLabel,
+  toolbarLabel,
   availableWidth,
   ghostWidth,
   ghostRef,
@@ -84,7 +84,7 @@ export function InlineRelativeOptions({
 
   return (
     <div className={styles.row}>
-      <nav aria-label={navigationLabel} className={containerClassName}>
+      <div role="toolbar" aria-label={toolbarLabel} className={containerClassName}>
         <InternalNavigableGroup getItemKey={element => element.getAttribute(INDEX_ATTRIBUTE) ?? TRIGGER_KEY}>
           {visibleIndexes.map(index => (
             <InlineRelativeOption
@@ -102,7 +102,7 @@ export function InlineRelativeOptions({
             <NavigableTrigger triggerRef={triggerRef} collapsed={triggerCollapsed} renderTrigger={renderTrigger} />
           </div>
         </InternalNavigableGroup>
-      </nav>
+      </div>
       <div className={styles['ghost-anchor']}>
         <div ref={mergedGhostRef} className={styles.ghost} aria-hidden="true">
           <div {...{ [MEASURE_ATTRIBUTE]: 'container' }} className={containerClassName}>

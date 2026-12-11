@@ -67,17 +67,17 @@ describe('Date range picker: inline relative options', () => {
     ]);
   });
 
-  test('exposes the options in a navigation landmark, as toggle buttons', () => {
+  test('exposes the options in a toolbar, as toggle buttons', () => {
     const { wrapper } = renderDateRangePicker({
       value: { type: 'relative', key: 'one-hour', amount: 1, unit: 'hour' },
     });
-    const navigation = screen.getByRole('navigation', { name: 'Quick ranges' });
+    const toolbar = screen.getByRole('toolbar', { name: 'Quick ranges' });
     expect(
-      within(navigation)
+      within(toolbar)
         .getAllByRole('button')
         .map(button => button.getAttribute('aria-pressed'))
     ).toEqual(['false', 'true', 'false', null]);
-    expect(within(navigation).getAllByRole('button')[3]).toBe(wrapper.findTrigger().getElement());
+    expect(within(toolbar).getAllByRole('button')[3]).toBe(wrapper.findTrigger().getElement());
     expect(wrapper.findInlineRelativeOptions()).toHaveLength(3);
   });
 

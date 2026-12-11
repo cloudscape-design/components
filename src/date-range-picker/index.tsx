@@ -466,10 +466,7 @@ const DateRangePicker = React.forwardRef(
                 availableWidth={inlineOptionsAvailableWidth}
                 ghostWidth={inlineOptionsGhostWidth}
                 ghostRef={inlineOptionsGhostRef}
-                navigationLabel={i18n(
-                  'i18nStrings.inlineRelativeOptionsLabel',
-                  i18nStrings?.inlineRelativeOptionsLabel
-                )}
+                toolbarLabel={i18n('i18nStrings.inlineRelativeOptionsLabel', i18nStrings?.inlineRelativeOptionsLabel)}
                 formatShort={formatRelativeRangeInline}
                 formatLong={formatRelativeRange}
                 onSelect={onSelectInlineOption}
