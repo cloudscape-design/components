@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import useBrowser from '@cloudscape-design/browser-test-tools/use-browser';
 
-import { isReact18OrNewer } from '../../__integ__/utils';
 import AutosuggestPage from './page-objects/autosuggest-page';
 
 interface ExtendedWindow extends Window {
@@ -25,12 +24,15 @@ function setupTest(testFn: (page: ResizeAutosuggestPage) => Promise<void>) {
   return useBrowser(async browser => {
     const page = new ResizeAutosuggestPage(browser);
     await browser.url('/#/autosuggest/virtual-resize');
+    // The page is loaded lazily and `__shrinkComponent` is set while rendering, which can happen long before
+    // the commit. Calling it earlier would be dropped by React.
+    await page.waitForVisible(page.wrapper.toSelector());
     await testFn(page);
   });
 }
 
 describe(`Resizing virtual autosuggest`, () => {
-  (isReact18OrNewer ? test.skip : test)(
+  test(
     'Should place second option lower, when the autosuggest becomes narrower',
     setupTest(async page => {
       await page.focusInput();
@@ -41,7 +43,7 @@ describe(`Resizing virtual autosuggest`, () => {
       expect(topBefore).toBeLessThan(topAfter);
     })
   );
-  (isReact18OrNewer ? test.skip : test)(
+  test(
     'Should place second option higher, when the autosuggest becomes wider',
     setupTest(async page => {
       await page.shrinkAutosuggest(true);

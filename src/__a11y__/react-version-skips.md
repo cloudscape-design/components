@@ -21,10 +21,9 @@ Verified on the dev pages in visual refresh (default) and with `theme=one-theme`
 
 These were already skipped on React 18 and fail the same way on React 19.
 
-| Test                                                                                                                         | React versions | Component                            | What breaks                                                        |
-| ---------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------ | ------------------------------------------------------------------ |
-| `src/autosuggest/__integ__/virtual-resize.test.ts`, `src/select/__integ__/virtual-resize.test.ts`                            | 18, 19         | Autosuggest, select (virtual scroll) | Option positions are not remeasured after the dropdown gets wider. |
-| `src/collection-preferences/content-display/__integ__/content-reordering.test.ts`, "cancels reordering when pressing Escape" | 18, 19         | Collection preferences               | "Reordering canceled" is not announced.                            |
-| `src/internal/analytics/__integ__/static-single-page-flow.test.ts`, `static-multi-page-create.test.ts`                       | 18, 19         | Funnel analytics                     | Substep numbers are `null` and extra step events are emitted.      |
-| `src/mixed-line-bar-chart/__integ__/announcements.test.ts`, "with expandable sub-items"                                      | 18, 19         | Mixed line/bar chart                 | Expanded sub-items are missing from the popover announcement.      |
-| `src/popover/__integ__/popover-placement.test.ts`, right/left placement at 768x1024                                          | 18, 19         | Popover                              | The popover is placed on the wrong side at this viewport.          |
+| Test                                                                                                                         | React versions | Component              | What breaks                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------- | ------------------------------------------------------------- |
+| `src/collection-preferences/content-display/__integ__/content-reordering.test.ts`, "cancels reordering when pressing Escape" | 18, 19         | Collection preferences | "Reordering canceled" is not announced.                       |
+| `src/internal/analytics/__integ__/static-single-page-flow.test.ts`, `static-multi-page-create.test.ts`                       | 18, 19         | Funnel analytics       | Substep numbers are `null` and extra step events are emitted. |
+| `src/mixed-line-bar-chart/__integ__/announcements.test.ts`, "with expandable sub-items"                                      | 18, 19         | Mixed line/bar chart   | Expanded sub-items are missing from the popover announcement. |
+| `src/popover/__integ__/popover-placement.test.ts`, right/left placement at 768x1024                                          | 18, 19         | Popover                | The popover is placed on the wrong side at this viewport.     |

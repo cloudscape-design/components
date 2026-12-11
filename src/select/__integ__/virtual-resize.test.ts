@@ -3,7 +3,6 @@
 import useBrowser from '@cloudscape-design/browser-test-tools/use-browser';
 
 import createWrapper from '../../../lib/components/test-utils/selectors';
-import { isReact18OrNewer } from '../../__integ__/utils';
 import SelectPage from './page-objects/select-page';
 
 interface ExtendedWindow extends Window {
@@ -27,12 +26,15 @@ function setupTest(testFn: (page: ResizeSelectPage) => Promise<void>) {
     const wrapper = createWrapper().findSelect();
     const page = new ResizeSelectPage(browser, wrapper);
     await browser.url('/#/select/virtual-resize');
+    // The page is loaded lazily and `__shrinkComponent` is set while rendering, which can happen long before
+    // the commit. Calling it earlier would be dropped by React.
+    await page.waitForVisible(wrapper.toSelector());
     await testFn(page);
   });
 }
 
 describe(`Resizing virtual select`, () => {
-  (isReact18OrNewer ? test.skip : test)(
+  test(
     'Should place second option lower, when the select becomes narrower',
     setupTest(async page => {
       await page.clickSelect();
@@ -43,7 +45,7 @@ describe(`Resizing virtual select`, () => {
       expect(topBefore).toBeLessThan(topAfter);
     })
   );
-  (isReact18OrNewer ? test.skip : test)(
+  test(
     'Should place second option higher, when the select becomes wider',
     setupTest(async page => {
       await page.shrinkSelect(true);
