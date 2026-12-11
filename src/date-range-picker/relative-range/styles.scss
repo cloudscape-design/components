@@ -96,6 +96,7 @@ $options-grid-border-width: awsui.$border-width-field;
     margin-block-start: awsui.$space-s;
   }
 }
+
 // The options look like the days of the calendar. The native radio button covers the box, so it receives the clicks.
 .options-grid-option {
   @include styles.styles-reset;
@@ -103,7 +104,6 @@ $options-grid-border-width: awsui.$border-width-field;
   box-sizing: border-box;
   inline-size: $options-grid-option-size;
   padding-block: awsui.$space-xxs;
-  // As the days of the calendar, there is no inline padding, so that the numbers fit in the width of a day.
   padding-inline: 0;
   text-align: center;
   white-space: nowrap;
@@ -112,8 +112,7 @@ $options-grid-border-width: awsui.$border-width-field;
   background-color: transparent;
   color: calendar.$grid-date-color;
   // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
-  border-block: $options-grid-border-width solid transparent;
-  border-inline: $options-grid-border-width solid transparent;
+  @include calendar.grid-item-border($options-grid-border-width, transparent);
   @include styles.logical-radius(awsui.$border-radius-item);
   // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
   &:focus-within {
@@ -123,6 +122,7 @@ $options-grid-border-width: awsui.$border-width-field;
     }
   }
 }
+
 .options-grid-input {
   // The input also covers the border of the option, which is part of the area that reacts to the hover.
   position: absolute;
@@ -135,15 +135,15 @@ $options-grid-border-width: awsui.$border-width-field;
   opacity: 0;
   cursor: pointer;
 }
+
 // The colors of the states. The selected option has no hover style.
 .options-grid-option:not(.options-grid-option-selected):hover {
-  background-color: calendar.$grid-hover-background-color;
+  @include calendar.grid-item-hover;
   border-color: calendar.$grid-hover-border-color;
-  color: awsui.$color-text-calendar-date-hover;
 }
+
 .options-grid-option-selected {
-  background-color: calendar.$grid-selected-background-color;
-  border-color: calendar.$grid-selected-border-color;
+  @include calendar.grid-item-selected($options-grid-border-width);
   color: calendar.$grid-selected-text-color;
   font-weight: styles.$font-weight-bold;
 }
