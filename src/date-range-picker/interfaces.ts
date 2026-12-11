@@ -272,7 +272,11 @@ export namespace DateRangePickerProps {
     unit: TimeUnit;
     type: 'relative';
   }
-  export type RelativeOption = RelativeValue;
+
+  /* eslint-disable-next-line @typescript-eslint/no-empty-object-type --
+   * Required to create a distinct named type for the documenter.
+   **/
+  export interface RelativeOption extends RelativeValue {}
 
   export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
 
