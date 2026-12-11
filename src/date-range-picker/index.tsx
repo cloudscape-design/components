@@ -4,7 +4,12 @@
 import React, { Ref, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 
-import { useMergeRefs, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
+import {
+  useMergeRefs,
+  useSingleTabStopNavigation,
+  useUniqueId,
+  warnOnce,
+} from '@cloudscape-design/component-toolkit/internal';
 
 import Dropdown from '../dropdown/internal';
 import { useInternalI18n, useLocale } from '../i18n/context';
@@ -166,6 +171,7 @@ const DateRangePicker = React.forwardRef(
 
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     useForwardFocus(ref, triggerRef);
+    const { tabIndex: triggerTabIndex } = useSingleTabStopNavigation(triggerRef);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const dropdownId = useUniqueId('date-range-picker-dropdown');
@@ -292,6 +298,7 @@ const DateRangePicker = React.forwardRef(
     const trigger = (
       <ButtonTrigger
         ref={triggerRef}
+        tabIndex={triggerTabIndex}
         id={controlId}
         invalid={invalid}
         warning={warning}
