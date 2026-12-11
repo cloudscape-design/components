@@ -21,8 +21,12 @@
 
 .token-list {
   @include styles.styles-reset-ul;
-  display: flex;
-  flex-wrap: nowrap;
+  // Columns with a zero minimum add nothing to the minimum content width.
+  // Firefox otherwise keeps the field wide enough for the visible tokens,
+  // so the last one never collapses.
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   align-items: center;
   column-gap: awsui.$space-xxs;
   flex-shrink: 1;
@@ -66,11 +70,11 @@
   column-gap: awsui.$space-xxs;
 }
 
-// Sizes a shrink-to-fit field as if all tokens were visible, so collapsing tokens cannot shrink the field.
-// The percentage max size applies only to the actual layout, so a field with a set width is unaffected.
+// Sizes a shrink-to-fit field as if all tokens were visible.
+// The track has a zero minimum, so the reserve adds to the maximum content width only and the field can still shrink.
 .field-width-reserve {
+  display: grid;
   block-size: 0;
-  max-inline-size: 100%;
 }
 
 .measurement-token {

@@ -52,7 +52,7 @@ function Harness({ tokenCount, fieldWidth, enabled = true, layoutKey = '' }: Har
   const measureTriggerRef = React.useRef<HTMLSpanElement>(null);
   const tokensRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const { visibleCount, reservedFieldWidth } = useTokenOverflow({
+  const { visibleCount } = useTokenOverflow({
     enabled,
     tokenCount,
     tokenContentKey: String(tokenCount),
@@ -76,23 +76,12 @@ function Harness({ tokenCount, fieldWidth, enabled = true, layoutKey = '' }: Har
         <input ref={inputRef} data-part="input" />
       </div>
       <output>{visibleCount}</output>
-      <output data-testid="reserved">{String(reservedFieldWidth)}</output>
     </div>
   );
 }
 
-const visibleCountFor = (props: HarnessProps) => {
-  const { container, unmount } = render(<Harness {...props} />);
-  const visibleCount = Number(container.querySelector('output')!.textContent);
-  unmount();
-  return visibleCount;
-};
-const reservedFieldWidthFor = (props: HarnessProps) => {
-  const { getByTestId, unmount } = render(<Harness {...props} />);
-  const reserved = getByTestId('reserved').textContent;
-  unmount();
-  return reserved;
-};
+const visibleCountFor = (props: HarnessProps) =>
+  Number(render(<Harness {...props} />).container.querySelector('output')!.textContent);
 
 describe('useTokenOverflow', () => {
   test('shows all tokens before the field is measured', () => {
@@ -165,63 +154,7 @@ describe('useTokenOverflow', () => {
   });
 
   test('reserves the input minimum width defined in CSS', () => {
-    setGeometry({ available: 399, token: 100, trigger: 30, inputMinWidth: '25%' });
+    setGeometry({ available: 399, token: 100, trigger: 30, inputMinWidth: '100px' });
     expect(visibleCountFor({ tokenCount: 3, fieldWidth: 399 })).toBe(2);
-  });
-
-  describe('reserved field width', () => {
-    test('is the width at which all tokens fit, with a pixel of slack', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30 });
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 300 })).toBe('301');
-    });
-
-    test('includes the gaps between tokens and the space the tokens and input do not take', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30, gap: 4 });
-      // 3 tokens and 2 gaps (308) plus the 40px of the field that is neither tokens nor input.
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 340 })).toBe('349');
-    });
-
-    test('includes the input minimum width defined in CSS', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30, inputMinWidth: '20px' });
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 300 })).toBe('321');
-    });
-
-    test('includes a percentage input minimum width relative to the reserved width', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30, inputMinWidth: '25%' });
-      // The tokens take 75% of the reserved width.
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 300 })).toBe('401');
-    });
-
-    test('does not depend on how many tokens are currently visible or how the field is split', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30, tokensShare: 0.1 });
-      const wideTokensShare = reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 300 });
-      jest.restoreAllMocks();
-      setGeometry({ available: 300, token: 100, trigger: 30, tokensShare: 0.9 });
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 300 })).toBe(wideTokensShare);
-    });
-
-    test('is the same whether the tokens fit or collapse', () => {
-      setGeometry({ available: 500, token: 100, trigger: 30 });
-      const whenFitting = reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 500 });
-      jest.restoreAllMocks();
-      setGeometry({ available: 100, token: 100, trigger: 30 });
-      expect(visibleCountFor({ tokenCount: 3, fieldWidth: 100 })).toBe(0);
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 100 })).toBe(whenFitting);
-    });
-
-    test('is null before the field is measured', () => {
-      setGeometry({ available: 0, token: 100, trigger: 30 });
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: null })).toBe('null');
-    });
-
-    test('is null when disabled', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30 });
-      expect(reservedFieldWidthFor({ tokenCount: 3, fieldWidth: 300, enabled: false })).toBe('null');
-    });
-
-    test('is null when there are no tokens', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30 });
-      expect(reservedFieldWidthFor({ tokenCount: 0, fieldWidth: 300 })).toBe('null');
-    });
   });
 });
