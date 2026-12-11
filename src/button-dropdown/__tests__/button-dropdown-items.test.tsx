@@ -519,6 +519,18 @@ describe('Internal ButtonDropdown badge property', () => {
   });
 });
 
+test('opens an expandable group when all ancestors have visible overflow', () => {
+  render(<style>{'* { overflow: visible; }'}</style>);
+  const wrapper = renderButtonDropdown({
+    expandableGroups: true,
+    items: [{ id: 'group', text: 'Group', items: [{ id: 'child', text: 'Child' }] }],
+  });
+  wrapper.openDropdown();
+  expect(wrapper.findItemById('child')).toBeNull();
+  wrapper.findExpandableCategoryById('group')!.click();
+  expect(wrapper.findItemById('child')!.getElement()).toHaveTextContent('Child');
+});
+
 test('findItems and findItemById support disabled filter', () => {
   const items: ButtonDropdownProps.Items = [
     { id: 'e1', text: 'Enabled' },

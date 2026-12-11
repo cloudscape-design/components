@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import { getDropdownPosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
+import { calculatePosition, getDropdownPosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 
 const windowSize = {
   insetBlockStart: 0,
@@ -310,4 +310,13 @@ describe('getDropdownPosition', () => {
       });
     });
   });
+});
+
+test('positions an interior dropdown above its trigger near the viewport bottom without an overflow parent', () => {
+  const trigger = getSizedElement(100, 30, window.innerHeight - 50, 100);
+  const dropdown = getSizedElement(150, 200);
+  const container = document.createElement('div');
+  const [position] = calculatePosition(dropdown, trigger, container, true, false, false, false, false, false);
+
+  expect(position).toMatchObject({ dropBlockStart: true, insetBlockEnd: '20px' });
 });
