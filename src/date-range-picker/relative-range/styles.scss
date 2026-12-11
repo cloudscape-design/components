@@ -11,6 +11,7 @@
 // The options have the width of a day of the calendar, which is a seventh of the calendar grid.
 $options-grid-option-size: calc(#{awsui.$size-calendar-grid-width} / 7);
 
+$options-grid-min-gap: awsui.$space-xxs;
 $options-grid-max-gap: 36px;
 
 // The number of columns of every row, set by the options grid.
@@ -82,9 +83,16 @@ $options-grid-border-width: awsui.$border-width-field;
     var(#{$options-grid-columns-prop}) * #{$options-grid-option-size} + (var(#{$options-grid-columns-prop}) - 1) *
       #{$options-grid-max-gap}
   );
-  grid-template-columns: repeat(var(#{$options-grid-columns-prop}), #{$options-grid-option-size});
+  grid-template-columns: repeat(auto-fill, #{$options-grid-option-size});
   justify-content: space-between;
-  column-gap: awsui.$space-xxs;
+  column-gap: clamp(
+    #{$options-grid-min-gap},
+    calc(
+      (100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) /
+        (var(#{$options-grid-columns-prop}) - 1)
+    ),
+    #{$options-grid-max-gap}
+  );
 }
 
 // In narrow dropdowns the headings are above the rows.
