@@ -62,3 +62,16 @@ test(
     expect(rejectBox.left - (acceptBox.left + acceptBox.width)).toBeGreaterThan(0);
   })
 );
+
+test(
+  'dropdown trigger shows the keyboard focus ring after the dropdown opened with the mouse is closed with Escape',
+  setupTest({}, async page => {
+    const trigger = tableWithDropdownActions.findBodyCell(2, 6).findButtonDropdown().findNativeButton().toSelector();
+
+    await page.click(trigger);
+    await page.keys(['Escape']);
+
+    await expect(page.isFocused(trigger)).resolves.toBe(true);
+    await expect(page.getElementAttribute('body', 'data-awsui-focus-visible')).resolves.toBe('true');
+  })
+);

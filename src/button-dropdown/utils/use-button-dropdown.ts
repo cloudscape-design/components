@@ -6,7 +6,7 @@ import { useOpenState } from '../../internal/components/options-list/utils/use-o
 import { fireCancelableEvent, isPlainLeftClick } from '../../internal/events';
 import { KeyCode } from '../../internal/keycode';
 import { isElement } from '../../internal/utils/dom';
-import { isKeyboardInteraction } from '../../internal/utils/focus-visible';
+import { isKeyboardInteraction, markKeyboardInteraction } from '../../internal/utils/focus-visible';
 import { CancelableEventHandler, NonCancelableCustomEvent } from '../../types/events';
 import { ButtonDropdownProps, ButtonDropdownSettings, GroupToggle, HighlightProps, ItemActivate } from '../interfaces';
 import { RECOVERY_FOOTER_ATTRIBUTE } from '../status-footer';
@@ -343,6 +343,7 @@ export function useButtonDropdown({
         event.preventDefault();
         if (isOpen) {
           event.stopPropagation();
+          markKeyboardInteraction(isElement(event.target) ? event.target : null);
         }
         break;
       }
