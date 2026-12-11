@@ -164,5 +164,6 @@ $calendar-header-color: awsui.$color-text-body-default;
 
   &.one-grid {
     inline-size: calc(#{$calendar-grid-width} + 2 * #{awsui.$space-l});
+    max-inline-size: 100%;
   }
 }
