@@ -5,6 +5,7 @@ export { defaultSplitPanelContextProps } from '../split-panel/__tests__/helpers'
 
 const defaultProps: Record<string, Record<string, any>> = {
   tabs: { tabs: [] },
+  carousel: { items: [] },
   table: { columnDefinitions: [] },
   cards: { cardDefinition: {} },
   autosuggest: { options: [], value: '' },

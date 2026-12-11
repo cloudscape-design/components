@@ -8796,6 +8796,284 @@ The order of \`id\`s doesn't influence the order of display of sections, which i
 }
 `;
 
+exports[`Components definition for carousel matches the snapshot: carousel 1`] = `
+{
+  "dashCaseName": "carousel",
+  "events": [
+    {
+      "cancelable": false,
+      "description": "Called when the page changes, by the user or by automatic rotation.
+The event \`detail\` contains the new \`activeItemId\`.",
+      "detailInlineType": {
+        "name": "CarouselProps.ChangeDetail",
+        "properties": [
+          {
+            "name": "activeItemId",
+            "optional": false,
+            "type": "string",
+          },
+        ],
+        "type": "object",
+      },
+      "detailType": "CarouselProps.ChangeDetail",
+      "name": "onChange",
+    },
+  ],
+  "functions": [],
+  "name": "Carousel",
+  "properties": [
+    {
+      "description": "The id of the first item on the current page.
+If the item isn't the first on its page, the page that contains it is shown.
+If no item has this id, the first page is shown.
+If you set this property, you must also set an \`onChange\` handler to update it.",
+      "name": "activeItemId",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "description": "Adds an \`aria-label\` to the carousel.
+Don't use \`ariaLabel\` and \`ariaLabelledby\` at the same time.",
+      "name": "ariaLabel",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "description": "Sets the \`aria-labelledby\` property on the carousel.
+If there's a visible label element that you can reference, use this instead of \`ariaLabel\`.
+Don't use \`ariaLabel\` and \`ariaLabelledby\` at the same time.",
+      "name": "ariaLabelledby",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "defaultValue": "false",
+      "description": "If set to \`true\`, the carousel moves to the next page automatically and shows a play/pause button.
+Rotation pauses while the pointer is over the carousel, and stops when the user moves
+keyboard focus into it or presses pause.
+Defaults to \`false\`.",
+      "name": "autoRotate",
+      "optional": true,
+      "type": "boolean",
+    },
+    {
+      "description": "Time, in milliseconds, each page is shown during automatic rotation. The minimum is 5000.
+A lower value is raised to 5000 and logs a development warning.
+Defaults to \`5000\`.",
+      "name": "autoRotateInterval",
+      "optional": true,
+      "type": "number",
+    },
+    {
+      "deprecatedTag": "Custom CSS is not supported. For testing and other use cases, use [data attributes](https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes).",
+      "description": "Adds the specified classes to the root element of the component.",
+      "name": "className",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "defaultValue": "'bottom'",
+      "description": "Determines where the controls are displayed:
+* \`bottom\` - Below the items.
+* \`sides\` - Previous and next beside the items; the other controls below the items.
+
+Defaults to \`bottom\`.",
+      "inlineType": {
+        "name": "CarouselProps.ControlsPosition",
+        "type": "union",
+        "values": [
+          "bottom",
+          "sides",
+        ],
+      },
+      "name": "controlsPosition",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "description": "Enabling this property makes the carousel fit the height of its parent element.
+An item taller than the parent scrolls vertically.
+Without this property, the carousel is as tall as its tallest item.",
+      "name": "fitHeight",
+      "optional": true,
+      "type": "boolean",
+    },
+    {
+      "description": "An object containing all the necessary localized strings required by the component.",
+      "i18nTag": true,
+      "inlineType": {
+        "name": "CarouselProps.I18nStrings",
+        "properties": [
+          {
+            "name": "carouselAriaRoleDescription",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "name": "itemAriaRoleDescription",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "name": "nextButtonAriaLabel",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "inlineType": {
+              "name": "(pageNumber: number) => string",
+              "parameters": [
+                {
+                  "name": "pageNumber",
+                  "type": "number",
+                },
+              ],
+              "returnType": "string",
+              "type": "function",
+            },
+            "name": "pageIndicatorAriaLabel",
+            "optional": true,
+            "type": "((pageNumber: number) => string)",
+          },
+          {
+            "name": "pageIndicatorsAriaLabel",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "inlineType": {
+              "name": "(options: { currentPage: number; pagesCount: number; }) => string",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": "{ currentPage: number; pagesCount: number; }",
+                },
+              ],
+              "returnType": "string",
+              "type": "function",
+            },
+            "name": "pagesNumberText",
+            "optional": true,
+            "type": "((options: { currentPage: number; pagesCount: number; }) => string)",
+          },
+          {
+            "name": "pauseButtonAriaLabel",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "name": "playButtonAriaLabel",
+            "optional": true,
+            "type": "string",
+          },
+          {
+            "name": "previousButtonAriaLabel",
+            "optional": true,
+            "type": "string",
+          },
+        ],
+        "type": "object",
+      },
+      "name": "i18nStrings",
+      "optional": true,
+      "type": "CarouselProps.I18nStrings",
+    },
+    {
+      "deprecatedTag": "The usage of the \`id\` attribute is reserved for internal use cases. For testing and other use cases,
+use [data attributes](https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes). If you must
+use the \`id\` attribute, consider setting it on a parent element instead.",
+      "description": "Adds the specified ID to the root element of the component.",
+      "name": "id",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "description": "Specifies the items to display. Each item has the following properties:
+- \`id\` (string) - The item identifier. Pass it as \`activeItemId\` to show this item.
+- \`label\` (string) - Accessible name of the item.
+- \`content\` (ReactNode) - Main content of the item.",
+      "name": "items",
+      "optional": false,
+      "type": "ReadonlyArray<CarouselProps.Item>",
+    },
+    {
+      "description": "Determines the number of items per page for any interval of carousel width.
+Each entry contains:
+- \`items\` (number) - The number of items shown side by side.
+- \`minWidth\` (number) - (Optional) The minimum carousel width, in pixels, for this entry.
+
+Defaults to \`[{ items: 1 }]\`.",
+      "name": "itemsPerPage",
+      "optional": true,
+      "type": "ReadonlyArray<CarouselProps.ItemsLayout>",
+    },
+    {
+      "defaultValue": "true",
+      "description": "If set to \`true\`, next on the last page shows the first page, and previous on the first
+page shows the last page. Otherwise, previous and next are disabled at the ends.
+Defaults to \`true\`.",
+      "name": "loop",
+      "optional": true,
+      "type": "boolean",
+    },
+    {
+      "defaultValue": "'dots'",
+      "description": "Determines how the pages are shown:
+* \`dots\` - One dot per page.
+* \`numbers\` - The current page and page count, for example "3 of 12".
+
+With more than 7 pages, \`dots\` display as \`numbers\`.
+Defaults to \`dots\`.",
+      "inlineType": {
+        "name": "CarouselProps.PageIndicatorVariant",
+        "type": "union",
+        "values": [
+          "numbers",
+          "dots",
+        ],
+      },
+      "name": "pageIndicatorVariant",
+      "optional": true,
+      "type": "string",
+    },
+    {
+      "description": "Use this function to announce page changes to screen reader users.
+For example "Showing items 4 to 6 of 12" or "Item 2 of 5".
+The function argument takes the following properties:
+* \`firstIndex\` (number) - The index (1-based) of the first item on the page.
+* \`lastIndex\` (number) - The index of the last item on the page.
+* \`totalItemsCount\` (number) - The number of items.
+
+Without this function, the labels of the items on the page and the page position are announced,
+for example "Item 3, 3 of 5". Page changes by automatic rotation aren't announced.",
+      "inlineType": {
+        "name": "(data: CarouselProps.LiveAnnouncement) => string",
+        "parameters": [
+          {
+            "name": "data",
+            "type": "CarouselProps.LiveAnnouncement",
+          },
+        ],
+        "returnType": "string",
+        "type": "function",
+      },
+      "name": "renderAriaLive",
+      "optional": true,
+      "type": "((data: CarouselProps.LiveAnnouncement) => string)",
+    },
+  ],
+  "regions": [
+    {
+      "description": "Heading element of the carousel. Use the [header component](/components/header/).
+The header also provides the accessible name of the carousel, so you don't need \`ariaLabel\` or \`ariaLabelledby\`.",
+      "isDefault": false,
+      "name": "header",
+    },
+  ],
+  "releaseStatus": "stable",
+}
+`;
+
 exports[`Components definition for checkbox matches the snapshot: checkbox 1`] = `
 {
   "dashCaseName": "checkbox",
@@ -43031,6 +43309,162 @@ Note that, despite its typings, this may return null for group items since group
     {
       "methods": [
         {
+          "name": "findActiveIndicator",
+          "parameters": [],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLButtonElement",
+              },
+            ],
+          },
+        },
+        {
+          "description": "Returns the items on the current page.",
+          "name": "findActiveItems",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "Array",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper<HTMLDivElement>",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findHeader",
+          "parameters": [],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLElement",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findIndicatorByIndex",
+          "parameters": [
+            {
+              "description": "1-based index of the indicator to return.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "index",
+              "typeName": "number",
+            },
+          ],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLButtonElement",
+              },
+            ],
+          },
+        },
+        {
+          "description": "Returns an empty array for the numbers variant.",
+          "name": "findIndicators",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "Array",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper<HTMLButtonElement>",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findItemById",
+          "parameters": [
+            {
+              "description": "ID of the item to return.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "id",
+              "typeName": "string",
+            },
+          ],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLDivElement",
+              },
+            ],
+          },
+        },
+        {
+          "description": "Returns all items, including the ones that aren't shown.",
+          "name": "findItems",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "Array",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper<HTMLDivElement>",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findNextButton",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ButtonWrapper",
+          },
+        },
+        {
+          "description": "Returns the visible text for the numbers variant.",
+          "name": "findPagesNumberText",
+          "parameters": [],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLElement",
+              },
+            ],
+          },
+        },
+        {
+          "description": "Finds the button that pauses and resumes automatic rotation. Returns null when \`autoRotate\` is not set.",
+          "name": "findPlayPauseButton",
+          "parameters": [],
+          "returnType": {
+            "isNullable": true,
+            "name": "ButtonWrapper",
+          },
+        },
+        {
+          "name": "findPreviousButton",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ButtonWrapper",
+          },
+        },
+      ],
+      "name": "CarouselWrapper",
+    },
+    {
+      "methods": [
+        {
           "name": "findEditor",
           "parameters": [],
           "returnType": {
@@ -55432,6 +55866,137 @@ Note that, despite its typings, this may return null for group items since group
         },
       ],
       "name": "ContentDisplayOptionWrapper",
+    },
+    {
+      "methods": [
+        {
+          "name": "findActiveIndicator",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Returns the items on the current page.",
+          "name": "findActiveItems",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "MultiElementWrapper",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findHeader",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "name": "findIndicatorByIndex",
+          "parameters": [
+            {
+              "description": "1-based index of the indicator to return.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "index",
+              "typeName": "number",
+            },
+          ],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Returns an empty array for the numbers variant.",
+          "name": "findIndicators",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "MultiElementWrapper",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findItemById",
+          "parameters": [
+            {
+              "description": "ID of the item to return.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "id",
+              "typeName": "string",
+            },
+          ],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Returns all items, including the ones that aren't shown.",
+          "name": "findItems",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "MultiElementWrapper",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper",
+              },
+            ],
+          },
+        },
+        {
+          "name": "findNextButton",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ButtonWrapper",
+          },
+        },
+        {
+          "description": "Returns the visible text for the numbers variant.",
+          "name": "findPagesNumberText",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Finds the button that pauses and resumes automatic rotation. Returns null when \`autoRotate\` is not set.",
+          "name": "findPlayPauseButton",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ButtonWrapper",
+          },
+        },
+        {
+          "name": "findPreviousButton",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ButtonWrapper",
+          },
+        },
+      ],
+      "name": "CarouselWrapper",
     },
     {
       "methods": [
