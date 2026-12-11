@@ -328,7 +328,7 @@ $inline-content-icon-padding: calc(
   // The inline content already clears the start icon; the input keeps room to type.
   + .input {
     padding-inline-start: styles.$control-padding-horizontal;
-    min-inline-size: 20%;
+    min-inline-size: calc(2 * #{styles.$control-padding-horizontal} + 12ch);
   }
 }
 

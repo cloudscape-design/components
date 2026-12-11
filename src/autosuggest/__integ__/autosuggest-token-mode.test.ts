@@ -79,3 +79,30 @@ describe('Autosuggest token mode overflow', () => {
     })
   );
 });
+
+describe('Autosuggest token mode in a resizable container', () => {
+  const containerTokenCount = 4;
+
+  function setupContainerTest(testFn: (page: AutosuggestTokenModePage) => Promise<void>) {
+    return useBrowser(async browser => {
+      const page = new AutosuggestTokenModePage(browser);
+      await page.setWindowSize({ width: 1600, height: 800 });
+      await browser.url('/#/autosuggest/token-mode-resizable?containerWidth=1000');
+      await page.waitForPageReady();
+      await testFn(page);
+    });
+  }
+
+  test(
+    'shows the tokens again when the container grows after they collapsed',
+    setupContainerTest(async page => {
+      await expect(page.getTokenCount()).resolves.toBe(containerTokenCount);
+      await page.selectContainerWidth('500');
+      await page.waitForOverflowTrigger();
+      await expect(page.getTokenCount()).resolves.toBeLessThan(containerTokenCount);
+      await page.selectContainerWidth('1000');
+      await page.waitForOverflowTrigger(false);
+      await expect(page.getTokenCount()).resolves.toBe(containerTokenCount);
+    })
+  );
+});

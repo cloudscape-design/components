@@ -24,6 +24,13 @@ export default class AutosuggestTokenModePage extends AutosuggestPage {
     await this.waitForVisible(this.scopedInputSelector);
   }
 
+  async selectContainerWidth(value: string) {
+    await this.click(
+      createWrapper().findRadioGroup('[data-testid="width-radio"]').findInputByValue(value).toSelector()
+    );
+    await this.waitForJsTimers(50);
+  }
+
   getTokenCount(): Promise<number> {
     return this.getElementsCount(this.scopedWrapper.findVisibleTokens().toSelector());
   }
