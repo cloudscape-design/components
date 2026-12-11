@@ -139,6 +139,63 @@ const suite: TestSuite = {
         }
       },
     },
+    ...[false, true].map<TestDefinition>(expandToViewport => ({
+      description: `dropdown grown to fit long value suggestions, expandToViewport=${expandToViewport}`,
+      path: 'property-filter/long-values',
+      screenshotType: 'viewport',
+      queryParams: { expandToViewport: `${expandToViewport}` },
+      configuration: { width: 1200, height: 800 },
+      setup: async ({ page, wrapper }) => {
+        const propertyFilter = wrapper.findPropertyFilter();
+        const dropdown = propertyFilter.findDropdown({ expandToViewport }).findOpenDropdown().toSelector();
+        await page.click(propertyFilter.findNativeInput().toSelector());
+        await page.waitForVisible(dropdown);
+        const { width: initialWidth } = await page.getBoundingBox(dropdown);
+        await page.keys('Identifier = ');
+        await page.waitForAssertion(async () => {
+          const { width } = await page.getBoundingBox(dropdown);
+          if (width <= initialWidth) {
+            throw new Error(`Expected the dropdown to grow beyond ${initialWidth}px, but it is ${width}px wide`);
+          }
+        });
+      },
+    })),
+    ...[false, true].map<TestDefinition>(expandToViewport => ({
+      description: `dropdown above the input stays above and grows while typing past the content key steps, expandToViewport=${expandToViewport}`,
+      path: 'property-filter/long-values',
+      screenshotType: 'viewport',
+      // The property filter is pushed down so that the dropdown opens above it.
+      queryParams: { expandToViewport: `${expandToViewport}`, offsetTop: '330' },
+      configuration: { width: 1200, height: 500 },
+      setup: async ({ page, wrapper }) => {
+        const propertyFilter = wrapper.findPropertyFilter();
+        const input = propertyFilter.findNativeInput().toSelector();
+        const dropdown = propertyFilter.findDropdown({ expandToViewport }).findOpenDropdown().toSelector();
+        await page.click(input);
+        await page.waitForVisible(dropdown);
+        const { top: inputTop } = await page.getBoundingBox(input);
+        const { width: initialWidth } = await page.getBoundingBox(dropdown);
+        // The dropdown lays out again when the typed text passes 16, 32, 48 and 64 characters.
+        const text = 'Identifier = arn:aws:apprunner:ap-southeast-2:123456789012:autoscalingconfiguration/Default';
+        let typed = 0;
+        for (const length of [16, 32, 48, 64, 80]) {
+          await page.keys(text.slice(typed, length));
+          typed = length;
+          await page.waitForAssertion(async () => {
+            const { top, bottom, width } = await page.getBoundingBox(dropdown);
+            if (width <= initialWidth) {
+              throw new Error(`Expected the dropdown to grow beyond ${initialWidth}px, but it is ${width}px wide`);
+            }
+            if (bottom > inputTop) {
+              throw new Error(`Expected the dropdown above the input (${inputTop}px), but it ends at ${bottom}px`);
+            }
+            if (top < 0) {
+              throw new Error(`Expected the dropdown inside of the viewport, but it starts at ${top}px`);
+            }
+          });
+        }
+      },
+    })),
   ],
 };
 
