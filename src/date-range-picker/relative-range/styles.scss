@@ -69,7 +69,6 @@ $options-grid-border-width: awsui.$border-width-field;
 .options-grid-heading {
   color: awsui.$color-text-form-label;
   font-weight: styles.$font-weight-bold;
-  // Only the first letter, since the unit labels come from `formatUnit` in the builder's casing.
   &::first-letter {
     text-transform: uppercase;
   }
@@ -124,7 +123,6 @@ $options-grid-border-width: awsui.$border-width-field;
 }
 
 .options-grid-input {
-  // The input also covers the border of the option, which is part of the area that reacts to the hover.
   position: absolute;
   inset-block: calc(-1 * #{$options-grid-border-width});
   inset-inline: calc(-1 * #{$options-grid-border-width});
@@ -136,7 +134,6 @@ $options-grid-border-width: awsui.$border-width-field;
   cursor: pointer;
 }
 
-// The colors of the states. The selected option has no hover style.
 .options-grid-option:not(.options-grid-option-selected):hover {
   @include calendar.grid-item-hover;
   border-color: calendar.$grid-hover-border-color;
