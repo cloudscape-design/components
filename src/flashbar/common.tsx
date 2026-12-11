@@ -116,6 +116,9 @@ export function useFlashbar({
       const newFocusItems = newItems.filter(({ ariaRole }) => ariaRole === 'alert');
       if (newFocusItems.length > 0) {
         setNextFocusId(newFocusItems[0].id!);
+      } else if (nextFocusId && removedItems.some(({ id }) => id === nextFocusId)) {
+        // Reset once the focused item is removed, so that re-adding an item with the same ID moves focus to it again.
+        setNextFocusId(null);
       }
     }
   }

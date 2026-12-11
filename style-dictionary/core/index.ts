@@ -11,6 +11,7 @@ import {
   createHeaderAlertContext,
   createHeaderContext,
   createTopNavigationContext,
+  excludeOneTheme,
 } from '../utils/contexts.js';
 import { StyleDictionary } from '../utils/interfaces.js';
 import { createColorMode, createDensityMode, createMotionMode } from '../utils/modes.js';
@@ -46,12 +47,16 @@ async function buildCoreOpenSource(builder: ThemeBuilder) {
   builder.addContext(createCompactTableContext((await import('../visual-refresh/contexts/compact-table.js')).tokens));
   builder.addContext(createTopNavigationContext((await import('../visual-refresh/contexts/top-navigation.js')).tokens));
   builder.addContext(createHeaderContext((await import('../visual-refresh/contexts/header.js')).tokens));
-  builder.addContext(createFlashbarContext((await import('../visual-refresh/contexts/flashbar.js')).tokens));
-  builder.addContext(
-    createFlashbarWarningContext((await import('../visual-refresh/contexts/flashbar-warning.js')).tokens)
-  );
-  builder.addContext(createAlertContext((await import('../visual-refresh/contexts/alert.js')).tokens));
-  builder.addContext(createHeaderAlertContext((await import('../visual-refresh/contexts/header-alert.js')).tokens));
+
+  // Core is bundled with one theme, so these contexts must not apply inside it (see visual-refresh/index.ts).
+  const notificationContexts = [
+    createFlashbarContext((await import('../visual-refresh/contexts/flashbar.js')).tokens),
+    createFlashbarWarningContext((await import('../visual-refresh/contexts/flashbar-warning.js')).tokens),
+    createAlertContext((await import('../visual-refresh/contexts/alert.js')).tokens),
+    createHeaderAlertContext((await import('../visual-refresh/contexts/header-alert.js')).tokens),
+  ];
+  notificationContexts.forEach(context => builder.addContext(excludeOneTheme(context)));
+
   builder.addContext(
     createAppLayoutToolbarContext((await import('../visual-refresh/contexts/app-layout-toolbar.js')).tokens)
   );

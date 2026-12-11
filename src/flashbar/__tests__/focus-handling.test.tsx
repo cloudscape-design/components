@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useEffect } from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 
 import Flashbar, { FlashbarProps } from '../../../lib/components/flashbar';
 import createWrapper from '../../../lib/components/test-utils/dom';
@@ -86,6 +86,32 @@ describe('Flashbar focus handling on add', () => {
 
     const wrapper = createWrapper(container).findFlashbar()!;
     expect(wrapper.findItems()[1]!.find('[role=group]')!.getElement()).toHaveFocus();
+  });
+
+  test('moves focus again when an alert item with the same ID is removed and added again', () => {
+    const baseItem: FlashbarProps.MessageDefinition = { id: 'a', content: 'Item 1', type: 'info' };
+    const alertItem: FlashbarProps.MessageDefinition = {
+      id: 'save-error',
+      content: 'Save failed',
+      type: 'error',
+      ariaRole: 'alert',
+    };
+    const { container, rerender } = render(<Flashbar items={[baseItem]} />);
+    const findAlertGroup = () =>
+      createWrapper(container).findFlashbar()!.findItems()[1]!.find('[role=group]')!.getElement();
+
+    jest.useFakeTimers();
+    rerender(<Flashbar items={[baseItem, alertItem]} />);
+    act(() => jest.runAllTimers());
+    expect(findAlertGroup()).toHaveFocus();
+
+    rerender(<Flashbar items={[baseItem]} />);
+    act(() => jest.runAllTimers());
+    (document.activeElement as HTMLElement).blur();
+
+    rerender(<Flashbar items={[baseItem, alertItem]} />);
+    act(() => jest.runAllTimers());
+    expect(findAlertGroup()).toHaveFocus();
   });
 });
 
