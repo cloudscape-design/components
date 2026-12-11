@@ -278,24 +278,33 @@ export const getAutosuggestOptions = (
       };
     }
     case 'operator': {
+      const { property, operatorPrefix } = parsedText;
+      const needsValueSuggestions = !operatorPrefix;
+      const operatorFilterText = property.propertyLabel + ' ' + operatorPrefix;
+      const propertySuggestionsFilterText = operatorFilterText.toLowerCase();
       return {
-        filterText: parsedText.property.propertyLabel + ' ' + parsedText.operatorPrefix,
+        filterText: needsValueSuggestions ? property.propertyLabel : operatorFilterText,
         options: [
           ...getPropertySuggestions(
-            filteringProperties,
+            needsValueSuggestions
+              ? filteringProperties.filter(p => p.propertyLabel.toLowerCase().includes(propertySuggestionsFilterText))
+              : filteringProperties,
             customGroupsText,
             i18nStrings,
             filteringPropertyToAutosuggestOption
           ),
           {
-            options: getAllowedOperators(parsedText.property).map(value => ({
-              value: parsedText.property.propertyLabel + ' ' + value + ' ',
-              label: parsedText.property.propertyLabel + ' ' + value,
-              description: operatorToDescription(value, i18nStrings, parsedText.property),
+            options: getAllowedOperators(property).map(value => ({
+              value: property.propertyLabel + ' ' + value + ' ',
+              label: property.propertyLabel + ' ' + value,
+              description: operatorToDescription(value, i18nStrings, property),
               keepOpenOnSelect: true,
             })),
             label: i18nStrings.operatorsText,
           },
+          ...(needsValueSuggestions
+            ? getAllValueSuggestions(filteringOptions, undefined, i18nStrings, customGroupsText)
+            : []),
         ],
       };
     }
