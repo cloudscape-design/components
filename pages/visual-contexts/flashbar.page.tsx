@@ -20,6 +20,14 @@ export default function () {
       ),
     },
     { key: 'progressbar', content: <ProgressBarV1 /> },
+    {
+      key: 'tooltip',
+      content: (
+        <Button disabled={true} disabledReason="Disabled reason tooltip">
+          Hover me
+        </Button>
+      ),
+    },
   ];
 
   return (

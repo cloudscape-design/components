@@ -26,3 +26,28 @@ describe('debounce utility', () => {
     expect(func).toHaveBeenCalledWith('three');
   });
 });
+
+describe('debounce cancel', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('drops the pending call', () => {
+    const func = jest.fn();
+    const debouncedFunc = debounce(func, 100);
+    debouncedFunc();
+    debouncedFunc.cancel();
+    jest.advanceTimersByTime(100);
+    expect(func).not.toHaveBeenCalled();
+  });
+
+  it('runs calls made after cancel', () => {
+    const func = jest.fn();
+    const debouncedFunc = debounce(func, 100);
+    debouncedFunc('one');
+    debouncedFunc.cancel();
+    debouncedFunc('two');
+    jest.advanceTimersByTime(100);
+    expect(func).toHaveBeenCalledTimes(1);
+    expect(func).toHaveBeenCalledWith('two');
+  });
+});

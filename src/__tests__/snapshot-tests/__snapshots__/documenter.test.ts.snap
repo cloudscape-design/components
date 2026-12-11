@@ -5457,8 +5457,9 @@ activate the accent. The accent styling is applied on top of the element determi
 \`variant\` (or \`tagOverride\`), so the rendered HTML tag is unaffected.
 
 The object accepts the following fields:
-- \`color\` (required) — the coordinated background and foreground color pair. The foreground
-  color is applied as the wrapper's CSS \`color\`, so it only affects content that inherits
+- \`color\` (required) — the coordinated background and foreground color pair. You can set it to
+  \`indigo\`, \`green\`, \`yellow\`, \`red\`, \`orange\`, \`purple\`, \`grey\`, or \`teal\`. The foreground color
+  is applied as the wrapper's CSS \`color\`, so it only affects content that inherits
   the current color (for example an \`Icon\`, or a nested \`Box\` with \`color="inherit"\`).
   Content that sets its own color is not overridden.
 - \`aspectRatio\` — \`auto\` (default) lets the wrapper's width follow its content;
@@ -5468,9 +5469,7 @@ The object accepts the following fields:
   \`full\` for fully rounded corners. When not set, the wrapper has no border radius. Set it to
   \`full\` together with \`aspectRatio: 'equal'\` to render a circle.
 
-Composes with existing Box props such as \`padding\` and \`margin\`.
-
-This is a One Theme only feature and must not be used in VR.",
+Composes with existing Box props such as \`padding\` and \`margin\`.",
       "inlineType": {
         "name": "BoxProps.VisualAccent",
         "properties": [
@@ -5532,9 +5531,6 @@ This is a One Theme only feature and must not be used in VR.",
       },
       "name": "visualAccent",
       "optional": true,
-      "systemTags": [
-        "one-theme",
-      ],
       "type": "BoxProps.VisualAccent",
     },
   ],
@@ -14118,6 +14114,17 @@ receive focus when opened.",
       "type": "string",
     },
     {
+      "description": "Sets the drawer size in pixels: the width when \`placement\` is \`"start"\` or \`"end"\`, and the height
+when \`placement\` is \`"top"\` or \`"bottom"\`. The drawer scrolls when its content doesn't fit.
+If not set, the drawer is sized by its content.
+Applicable when using \`position="absolute"\` or \`position="fixed"\`.
+
+Do not use this property when using drawers inside app layout.",
+      "name": "size",
+      "optional": true,
+      "type": "number",
+    },
+    {
       "description": "Specifies the distance in pixels from the top or bottom edge of the scrolling container
 at which the drawer sticks. Applicable only when using \`position="sticky"\` with \`placement="top"\` or \`placement="bottom"\`.
 * Supported properties:
@@ -22612,8 +22619,8 @@ use the \`id\` attribute, consider setting it on a parent element instead.",
       "type": "string",
     },
     {
-      "description": "Makes the main content area focusable. This should be used if there are no focusable elements
-inside the content, to ensure it is keyboard scrollable when \`scrollable\` is set.
+      "description": "Makes the main content area focusable. Use it when \`scrollable\` is set to \`true\` and the content does not include
+focusable elements, to make sure it is keyboard scrollable.
 
 Provide either \`{ariaLabel: "Main label"}\` or \`{ariaLabelledby: "main-label-id"}\`",
       "inlineType": {
@@ -22649,8 +22656,8 @@ Provide either \`{ariaLabel: "Main label"}\` or \`{ariaLabelledby: "main-label-i
       "type": "number",
     },
     {
-      "description": "Makes the panel content focusable. This should be used if there are no focusable elements
-inside the panel, to ensure it is keyboard scrollable when \`scrollable\` is set.
+      "description": "Makes the panel content focusable. Use it when \`scrollable\` is set to \`true\` and the content does not include
+focusable elements, to make sure it is keyboard scrollable.
 
 Provide either \`{ariaLabel: "Panel label"}\` or \`{ariaLabelledby: "panel-label-id"}\`",
       "inlineType": {
@@ -22708,8 +22715,9 @@ The actual size will be constrained by \`minPanelSize\` and \`maxPanelSize\`, if
       "defaultValue": "false",
       "description": "Makes the panel and main content areas scrollable.
 
-When setting this property to \`true\`, make sure that all content, including focus rings of interactive elements,
-fits within the panels, otherwise it will be clipped.",
+Scrollable panels clip all overflowing content, such as focus rings of interactive elements that are close to panel borders,
+and constrain the space available for dropdowns. If you use this property, make sure there is enough padding between such
+elements and the panel edge, and consider rendering dropdowns inside portals if necessary.",
       "name": "scrollable",
       "optional": true,
       "type": "boolean",

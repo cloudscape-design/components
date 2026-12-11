@@ -1076,6 +1076,48 @@ $icon-hover-motion: (
       ),
     ),
   ),
+  'bar-chart': (
+    (
+      part: 'awsui-icon-bar-1',
+      duration: 400ms,
+      easing: $_ease-spring,
+      origin: center bottom,
+      base: (
+        transform-box: fill-box,
+      ),
+      to: (
+        transform: scaleY(1.12),
+      ),
+    ),
+    (
+      part: 'awsui-icon-bar-2',
+      duration: 400ms,
+      easing: $_ease-spring,
+      origin: center bottom,
+      base: (
+        transform-box: fill-box,
+        transition-delay: 60ms,
+      ),
+      to: (
+        transform: scaleY(1.12),
+        transition-delay: 60ms,
+      ),
+    ),
+    (
+      part: 'awsui-icon-bar-3',
+      duration: 400ms,
+      easing: $_ease-spring,
+      origin: center bottom,
+      base: (
+        transform-box: fill-box,
+        transition-delay: 120ms,
+      ),
+      to: (
+        transform: scaleY(0.75),
+        transition-delay: 120ms,
+      ),
+    ),
+  ),
   'calendar': (
     (
       part: 'awsui-icon-corner',
@@ -1292,6 +1334,14 @@ $icon-hover-motion: (
       to: (
         transform: rotate(-29.745deg) scaleX(0.8745) rotate(40.601deg),
       ),
+    ),
+  ),
+  'eye': (
+    (
+      part: 'awsui-icon-pupil',
+      animation: icon-pupil-glance,
+      duration: 1200ms,
+      easing: cubic-bezier(0.37, 0, 0.63, 1),
     ),
   ),
   'folder-open': (
@@ -2236,6 +2286,23 @@ $icon-hover-motion: (
       }
       100% {
         transform: translateY(0);
+      }
+    }
+
+    // The pupil sweeps to one side, holds, sweeps to the other, holds, then recentres.
+    // 1.4px is the furthest travel that keeps the pupil clear of the lid at both extremes.
+    @keyframes icon-pupil-glance {
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+      20%,
+      38% {
+        transform: translateX(-1.4px);
+      }
+      60%,
+      78% {
+        transform: translateX(1.4px);
       }
     }
   }

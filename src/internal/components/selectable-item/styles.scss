@@ -136,7 +136,9 @@ $neg-divider-w: calc(-1 * #{$divider-w});
     @include styles.logical-radius(awsui.$border-radius-dropdown);
     &.disabled {
       box-shadow: inset 0 0 0 $border-offset awsui.$color-border-dropdown-item-dimmed-hover;
-      background-color: awsui.$color-background-dropdown-item-dimmed;
+      &:not(.selected) {
+        background-color: awsui.$color-background-dropdown-item-dimmed;
+      }
       > .selectable-item-content {
         color: awsui.$color-text-dropdown-item-dimmed;
       }

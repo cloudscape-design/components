@@ -14,6 +14,15 @@ const suite: TestSuite = {
         await page.hoverElement('[aria-label="Copy"]');
       },
     },
+    {
+      description: 'Tooltip in dark and compact mode applied to an element other than the body',
+      path: 'tooltip/simple',
+      screenshotType: 'viewport',
+      configuration: { width: 1200, height: 1000 },
+      setup: async ({ page }) => {
+        await page.hoverElement('[data-testid="scoped-mode-button"]');
+      },
+    },
   ],
 };
 

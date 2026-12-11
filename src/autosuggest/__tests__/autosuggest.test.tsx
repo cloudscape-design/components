@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 
 import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
@@ -688,5 +688,21 @@ describe('native attributes', () => {
       'Input',
       'Overriding native attribute [aria-required] which has a Cloudscape-provided value'
     );
+  });
+});
+
+describe('onLoadItems', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('is not called for input typed just before the component unmounts', () => {
+    const onLoadItems = jest.fn();
+    const { container, unmount } = render(<Autosuggest {...defaultProps} onLoadItems={onLoadItems} />);
+    createWrapper(container).findAutosuggest()!.setInputValue('abc');
+    unmount();
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+    expect(onLoadItems).not.toHaveBeenCalled();
   });
 });

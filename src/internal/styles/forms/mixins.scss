@@ -98,6 +98,8 @@
     box-shadow: $box-shadow;
     @if $z-index {
       z-index: $z-index;
+      // A raised ring sits above the element's children, so it must let clicks through to them.
+      pointer-events: none;
     }
   }
 }
