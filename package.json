@@ -34,7 +34,7 @@
     "@cloudscape-design/component-toolkit": "^1.0.0-beta",
     "@cloudscape-design/test-utils-core": "^1.0.0",
     "@cloudscape-design/theming-runtime": "^1.0.0",
-    "@dnd-kit/core": "^6.2.0",
+    "@dnd-kit/core": "^6.0.8",
     "@dnd-kit/sortable": "^7.0.2",
     "@dnd-kit/utilities": "^3.2.1",
     "ace-builds": "^1.34.0",
@@ -106,7 +106,7 @@
     "eslint-plugin-unicorn": "^60.0.0",
     "execa": "^4.1.0",
     "fs-extra": "^11.2.0",
-    "glob": "^11.1.0",
+    "glob": "^15.0.2",
     "globals": "^16.1.0",
     "gulp": "^5.0.0",
     "html-validate": "^7.3.0",
@@ -130,7 +130,7 @@
     "react-test-renderer": "^16.14.0",
     "react-virtual": "^2.8.2",
     "react18": "npm:react@^18.3.1",
-    "rimraf": "^6.1.0",
+    "rimraf": "^6.1.4",
     "rollup": "^3.30.0",
     "rollup-plugin-license": "^3.7.0",
     "sass": "^1.89.2",
@@ -149,7 +149,7 @@
     "types-react-dom18": "npm:@types/react-dom@^18.3.7",
     "types-react18": "npm:@types/react@^18.3.24",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.44.0",
+    "typescript-eslint": "^8.75.0",
     "wait-on": "^8.0.2",
     "webdriverio": "^9.28.0",
     "webpack": "^5.105.0",
@@ -161,7 +161,9 @@
     "@types/react": "^16.14.20",
     "react-dom": "^16.14.0",
     "react": "^16.14.0",
-    "@puppeteer/browsers": "^3.2.0"
+    "@puppeteer/browsers": "^3.2.0",
+    "glob@^10": "^14.0.8",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.11"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

@@ -48,3 +48,13 @@ test('calls the latest function instance', async () => {
   expect(callback2).toHaveBeenCalledTimes(1);
   expect(callback2).toHaveBeenCalledWith('two');
 });
+
+test('does not call the function after the component unmounts', async () => {
+  let component: TestComponentRef;
+  const callback = jest.fn();
+  const { unmount } = render(<TestComponent ref={value => (component = value!)} callback={callback} />);
+  component!.debounced('one');
+  unmount();
+  await wait(0);
+  expect(callback).not.toHaveBeenCalled();
+});

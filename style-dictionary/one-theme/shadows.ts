@@ -6,6 +6,7 @@ import { StyleDictionary } from '../utils/interfaces.js';
 const tokens: StyleDictionary.ShadowsDictionary = {
   shadowCard: 'none',
   shadowItemCard: '{shadowCard}',
+  shadowDialog: '{shadowCard}',
   shadowContainer: {
     light: '0px 0px 1px 1px #ebebeb, 0px 1px 8px 2px rgba(0, 0, 0, 0.12)', // 1px grey-200 faux border
     dark: '0px 1px 8px 2px rgba(0, 0, 0, 0.6)',
