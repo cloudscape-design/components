@@ -149,10 +149,7 @@ const AutosuggestInput = React.forwardRef(
     const inlineTokensRef = useRef<InlineTokensRef>(null);
 
     const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
-    useResizeObserver(
-      () => inputContainerRef.current,
-      entry => setTriggerWidth(entry.borderBoxWidth)
-    );
+    useResizeObserver(inputContainerRef, entry => setTriggerWidth(entry.borderBoxWidth));
 
     const [open, setOpen] = useState(false);
     const [tokensOverflowOpen, setTokensOverflowOpen] = useState(false);

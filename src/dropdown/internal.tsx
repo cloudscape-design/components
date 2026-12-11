@@ -395,7 +395,7 @@ const InternalDropdown = ({
     }
   };
 
-  useResizeObserver(() => dropdownRef.current, fixStretching);
+  useResizeObserver(dropdownRef, fixStretching);
 
   useLayoutEffect(() => {
     const onDropdownOpen = () => {
