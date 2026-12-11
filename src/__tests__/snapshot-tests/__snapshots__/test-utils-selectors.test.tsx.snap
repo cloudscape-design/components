@@ -251,6 +251,7 @@ exports[`test-utils selectors 1`] = `
     "awsui_first-grid_1afkv",
     "awsui_label_1afkv",
     "awsui_mode-switch_1afkv",
+    "awsui_relative-range-grid-option_1afkv",
     "awsui_relative-range-radio-group_1afkv",
     "awsui_root_1afkv",
     "awsui_second-grid_1afkv",

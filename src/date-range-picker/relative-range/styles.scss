@@ -5,7 +5,20 @@
 
 @use '../../internal/styles/index' as styles;
 @use '../../internal/styles/tokens' as awsui;
-@use '../../internal/styles/typography/index' as typographyConstants;
+@use '../../calendar/calendar' as calendar;
+@use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
+
+// The options have the width of a day of the calendar, which is a seventh of the calendar grid.
+$options-grid-option-size: calc(#{awsui.$size-calendar-grid-width} / 7);
+
+$options-grid-min-gap: awsui.$space-xxs;
+$options-grid-max-gap: 36px;
+
+// The number of columns of every row, set by the options grid.
+$options-grid-columns-prop: --awsui-internal-options-grid-columns;
+$options-grid-focus-gutter: 2px;
+
+$options-grid-border-width: awsui.$border-width-field;
 
 .custom-range {
   // This padding aligns the custom range selection with the radio labels
@@ -43,4 +56,99 @@
       margin-block-start: awsui.$space-s;
     }
   }
+}
+
+.options-grid {
+  display: grid;
+  // The rows take all the remaining width, which is divided between the options.
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: awsui.$space-xxl;
+  row-gap: awsui.$space-xs;
+}
+
+.options-grid-heading {
+  color: awsui.$color-text-form-label;
+  font-weight: styles.$font-weight-bold;
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.options-grid-row {
+  display: grid;
+  // The options keep their size, and only the space between them stretches, up to a maximum. The columns have the same
+  // width in every row, so the options are aligned.
+  max-inline-size: calc(
+    var(#{$options-grid-columns-prop}) * #{$options-grid-option-size} + (var(#{$options-grid-columns-prop}) - 1) *
+      #{$options-grid-max-gap}
+  );
+  grid-template-columns: repeat(auto-fill, #{$options-grid-option-size});
+  justify-content: space-between;
+  column-gap: clamp(
+    #{$options-grid-min-gap},
+    calc(
+      (100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) /
+        (var(#{$options-grid-columns-prop}) - 1)
+    ),
+    #{$options-grid-max-gap}
+  );
+}
+
+// In narrow dropdowns the headings are above the rows.
+.options-grid-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: awsui.$space-xxs;
+  > .options-grid-heading:not(:first-child) {
+    margin-block-start: awsui.$space-s;
+  }
+}
+
+// The options look like the days of the calendar. The native radio button covers the box, so it receives the clicks.
+.options-grid-option {
+  @include styles.styles-reset;
+  @include styles.font-body-m;
+  box-sizing: border-box;
+  inline-size: $options-grid-option-size;
+  padding-block: awsui.$space-xxs;
+  padding-inline: 0;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  background-color: transparent;
+  color: calendar.$grid-date-color;
+  // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
+  @include calendar.grid-item-border($options-grid-border-width, transparent);
+  @include styles.logical-radius(awsui.$border-radius-item);
+  // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
+  &:focus-within {
+    z-index: 1;
+    @include focus-visible.when-visible-unfocused {
+      @include styles.focus-highlight($options-grid-focus-gutter, awsui.$border-radius-item);
+    }
+  }
+}
+
+.options-grid-input {
+  position: absolute;
+  inset-block: calc(-1 * #{$options-grid-border-width});
+  inset-inline: calc(-1 * #{$options-grid-border-width});
+  inline-size: calc(100% + 2 * #{$options-grid-border-width});
+  block-size: calc(100% + 2 * #{$options-grid-border-width});
+  margin-block: 0;
+  margin-inline: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.options-grid-option:not(.options-grid-option-selected):hover {
+  @include calendar.grid-item-hover;
+  border-color: calendar.$grid-hover-border-color;
+}
+
+.options-grid-option-selected {
+  @include calendar.grid-item-selected($options-grid-border-width);
+  color: calendar.$grid-selected-text-color;
+  font-weight: styles.$font-weight-bold;
 }

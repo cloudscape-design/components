@@ -15,6 +15,8 @@ import InternalRadioGroup from '../../radio-group/internal';
 import InternalSelect from '../../select/internal';
 import InternalSpaceBetween from '../../space-between/internal';
 import { DateRangePickerProps } from '../interfaces';
+import { getOptionKey } from './option-key';
+import { RelativeOptionsGrid } from './options-grid';
 
 import testutilStyles from '../test-classes/styles.css.js';
 import styles from './styles.css.js';
@@ -28,6 +30,7 @@ interface RelativeRangePickerProps extends Pick<CalendarProps, 'granularity'> {
   isSingleGrid: boolean;
   customUnits?: DateRangePickerProps.TimeUnit[];
   renderRelativeRangeContent?: DateRangePickerProps.RelativeRangeControl;
+  layout: DateRangePickerProps.RelativeOptionsLayout;
 }
 
 interface UnitSelectOption {
@@ -51,6 +54,7 @@ export default function RelativeRangePicker({
   customUnits,
   granularity = 'day',
   renderRelativeRangeContent,
+  layout,
 }: RelativeRangePickerProps) {
   const i18n = useInternalI18n('date-range-picker');
   const formatRelativeRange = i18n(
@@ -67,7 +71,7 @@ export default function RelativeRangePicker({
   );
 
   const radioOptions: RadioGroupProps.RadioButtonDefinition[] = clientOptions.map(option => ({
-    value: option.key,
+    value: getOptionKey(option),
     label: formatRelativeRange?.(option),
   }));
   radioOptions.push({
@@ -79,9 +83,10 @@ export default function RelativeRangePicker({
     ),
   });
 
+  const isGrid = layout === 'grid';
   const [selectedRadio, setSelectedRadio] = useState(() => {
     if (initialRange && !initialRange.key) {
-      return CUSTOM_OPTION_SELECT_KEY;
+      return isGrid ? null : CUSTOM_OPTION_SELECT_KEY;
     }
     return initialRange?.key ?? null;
   });
@@ -122,15 +127,31 @@ export default function RelativeRangePicker({
   }
 
   const showRadioControl = clientOptions.length > 0;
-  const showCustomControls = clientOptions.length === 0 || selectedRadio === CUSTOM_OPTION_SELECT_KEY;
+  const showCustomControls = clientOptions.length === 0 || isGrid || selectedRadio === CUSTOM_OPTION_SELECT_KEY;
+  const isCustomRangeAlignedWithRadios = showRadioControl && !isGrid;
+  const onSelectGridOption = (option: DateRangePickerProps.RelativeOption) => {
+    setSelectedRadio(getOptionKey(option));
+    setCustomDuration(option.amount);
+    setCustomUnitOfTime(option.unit);
+    onChangeRangeSize(option);
+  };
+  const onChangeCustomRange = (amount: number, unit: DateRangePickerProps.TimeUnit) => {
+    if (isGrid) {
+      setSelectedRadio(null);
+    }
+    onChangeRangeSize({ amount, unit, type: 'relative' });
+  };
 
   return (
     <div>
-      <InternalSpaceBetween size="xs" direction="vertical">
+      <InternalSpaceBetween size={isGrid ? 'l' : 'xs'} direction="vertical">
         {showRadioControl && (
           <InternalFormField
             {...{
-              label: i18n('i18nStrings.relativeRangeSelectionHeading', i18nStrings?.relativeRangeSelectionHeading),
+              // The grid is named by an `aria-label` instead, so the heading is not displayed.
+              label: !isGrid
+                ? i18n('i18nStrings.relativeRangeSelectionHeading', i18nStrings?.relativeRangeSelectionHeading)
+                : undefined,
               description:
                 granularity === 'month' &&
                 i18n(
@@ -139,33 +160,49 @@ export default function RelativeRangePicker({
                 ),
             }}
           >
-            <InternalRadioGroup
-              className={testutilStyles['relative-range-radio-group']}
-              onChange={({ detail }) => {
-                setSelectedRadio(detail.value);
+            {isGrid ? (
+              <RelativeOptionsGrid
+                stacked={isSingleGrid}
+                ariaLabel={i18n(
+                  'i18nStrings.relativeRangeSelectionHeading',
+                  i18nStrings?.relativeRangeSelectionHeading
+                )}
+                options={clientOptions}
+                units={units}
+                selectedKey={selectedRadio}
+                onSelect={onSelectGridOption}
+                formatUnit={formatUnit}
+                formatRelativeRange={formatRelativeRange}
+              />
+            ) : (
+              <InternalRadioGroup
+                className={testutilStyles['relative-range-radio-group']}
+                onChange={({ detail }) => {
+                  setSelectedRadio(detail.value);
 
-                if (detail.value === CUSTOM_OPTION_SELECT_KEY) {
-                  setCustomDuration(NaN);
-                  setCustomUnitOfTime(initialCustomTimeUnit);
-                  onChangeRangeSize({
-                    amount: NaN,
-                    unit: initialCustomTimeUnit,
-                    type: 'relative',
-                  });
-                } else {
-                  const option = clientOptions.filter(o => o.key === detail.value)[0];
-                  onChangeRangeSize(option);
-                }
-              }}
-              value={selectedRadio}
-              items={radioOptions}
-            />
+                  if (detail.value === CUSTOM_OPTION_SELECT_KEY) {
+                    setCustomDuration(NaN);
+                    setCustomUnitOfTime(initialCustomTimeUnit);
+                    onChangeRangeSize({
+                      amount: NaN,
+                      unit: initialCustomTimeUnit,
+                      type: 'relative',
+                    });
+                  } else {
+                    const option = clientOptions.filter(o => getOptionKey(o) === detail.value)[0];
+                    onChangeRangeSize(option);
+                  }
+                }}
+                value={selectedRadio}
+                items={radioOptions}
+              />
+            )}
           </InternalFormField>
         )}
 
         {showCustomControls && (
           <InternalSpaceBetween direction="vertical" size="xs">
-            {!showRadioControl && (
+            {!isCustomRangeAlignedWithRadios && !isGrid && (
               <InternalBox fontSize="body-m" color="text-body-secondary">
                 {i18n(
                   'i18nStrings.customRelativeRangeOptionDescription',
@@ -176,7 +213,7 @@ export default function RelativeRangePicker({
 
             <div
               className={clsx(styles['custom-range'], {
-                [styles['custom-range--no-padding']]: !showRadioControl,
+                [styles['custom-range--no-padding']]: !isCustomRangeAlignedWithRadios,
               })}
             >
               <div
@@ -199,7 +236,7 @@ export default function RelativeRangePicker({
                         const amount = Number(e.detail.value);
 
                         setCustomDuration(amount);
-                        onChangeRangeSize({ amount, unit: customUnitOfTime, type: 'relative' });
+                        onChangeCustomRange(amount, customUnitOfTime);
                       }}
                       placeholder={i18n(
                         'i18nStrings.customRelativeRangeDurationPlaceholder',
@@ -226,7 +263,7 @@ export default function RelativeRangePicker({
                         const { value: unit } = e.detail.selectedOption as UnitSelectOption;
 
                         setCustomUnitOfTime(unit);
-                        onChangeRangeSize({ amount: customDuration, unit, type: 'relative' });
+                        onChangeCustomRange(customDuration, unit);
                       }}
                       options={finalUnits.map(unit => ({
                         value: unit,
