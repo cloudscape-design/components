@@ -1,12 +1,17 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useRef, useState } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { calculatePosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 import Dropdown from '../../../lib/components/dropdown/internal';
 import customCssProps from '../../../lib/components/internal/generated/custom-css-properties';
+import { useMobile } from '../../../lib/components/internal/hooks/use-mobile';
 import DropdownWrapper from '../../../lib/components/test-utils/dom/internal/dropdown';
+import { createDropdownGeometry, measureOptionsList } from '../../__tests__/dropdown-geometry-model';
+import { createScrollModel } from '../../__tests__/scroll-model';
+
+import styles from '../../../lib/components/dropdown/styles.selectors.js';
 
 const outsideId = 'outside';
 
@@ -29,6 +34,10 @@ jest.mock('../../../lib/components/dropdown/dropdown-fit-handler', () => {
     calculatePosition: jest.fn(originalModule.calculatePosition),
   };
 });
+
+jest.mock('../../../lib/components/internal/hooks/use-mobile', () => ({
+  useMobile: jest.fn(() => false),
+}));
 
 describe('Dropdown Component', () => {
   describe('Properties', () => {
@@ -477,6 +486,217 @@ describe('Dropdown Component', () => {
       (calculatePosition as jest.Mock).mockClear();
       fireEvent.scroll(window, { target: { scrollY: 100 } });
       expect(calculatePosition).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('keeping the side when the content key changes', () => {
+    // The real position calculation runs against a modelled geometry (see `measureOptionsList`). The trigger leaves 118px
+    // below it and 518px above it, and a row is 31px high. A dropdown with at least 4 rows is therefore laid out above
+    // the trigger, and one with fewer rows below it. A dropdown laid out above has a scroll area of 512px.
+    const rows = (count: number) => (
+      <>
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} role="option">
+            Row {index}
+          </div>
+        ))}
+      </>
+    );
+    const element = (props: {
+      key: string;
+      rows: number;
+      open?: boolean;
+      expandToViewport?: boolean;
+      preserve?: boolean;
+      minWidth?: 'trigger';
+      maxWidth?: 'trigger';
+      interior?: boolean;
+    }) => {
+      const { key, rows: count, open = true, expandToViewport = false, preserve = true, ...extra } = props;
+      return (
+        <Dropdown
+          trigger={<button />}
+          open={open}
+          contentKey={key}
+          content={rows(count)}
+          expandToViewport={expandToViewport}
+          __preserveSideOnContentKeyChange={preserve}
+          {...extra}
+        />
+      );
+    };
+    let geometry: ReturnType<typeof createDropdownGeometry>;
+    beforeEach(() => {
+      geometry = createDropdownGeometry({
+        trigger: { left: 100, top: 568, width: 400, height: 32 },
+        measureContent: measureOptionsList,
+      });
+    });
+    afterEach(() => {
+      geometry.restore();
+      (useMobile as jest.Mock).mockReturnValue(false);
+    });
+
+    const above = { side: 'above', maxBlockSize: '512px' };
+    const below = { side: 'below', maxBlockSize: '109px' };
+    // The layout of a dropdown that is laid out for the first time with these props.
+    const laidOutFor = (jsx: React.ReactElement) => {
+      cleanup();
+      render(jsx);
+      return geometry.appliedLayout();
+    };
+    const renderTall = (props: { expandToViewport?: boolean; preserve?: boolean } = {}) => {
+      const result = render(element({ key: 'a', rows: 5, ...props }));
+      expect(geometry.appliedLayout()).toMatchObject(above);
+      return result;
+    };
+
+    test.each([false, true])('keeps the side after a content key change when opted in, expandToViewport=%s', etv => {
+      const { rerender } = renderTall({ expandToViewport: etv });
+      rerender(element({ key: 'b', rows: 1, expandToViewport: etv }));
+      expect(geometry.appliedLayout()).toMatchObject(above);
+      expect(laidOutFor(element({ key: 'b', rows: 1, expandToViewport: etv }))).toMatchObject(below);
+    });
+
+    test('does not keep the side of an earlier opening when the dropdown is opened again', () => {
+      const { rerender } = renderTall();
+      rerender(element({ key: 'b', rows: 1, open: false }));
+      rerender(element({ key: 'b', rows: 1 }));
+      expect(geometry.appliedLayout()).toMatchObject(below);
+    });
+
+    test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
+      const { rerender } = renderTall({ expandToViewport: etv, preserve: false });
+      rerender(element({ key: 'b', rows: 1, expandToViewport: etv, preserve: false }));
+      expect(geometry.appliedLayout()).toMatchObject(below);
+    });
+
+    test.each([false, true])(
+      'does not keep the side when expandToViewport changes together with the content key, from %s',
+      from => {
+        const { rerender } = renderTall({ expandToViewport: from });
+        rerender(element({ key: 'b', rows: 1, expandToViewport: !from }));
+        expect(geometry.appliedLayout()).toMatchObject(below);
+      }
+    );
+
+    describe('does not keep the side when a sizing input changes, with or without a content key change', () => {
+      test.each([false, true])('matchTriggerWidth, content key change=%s', changesKey => {
+        const { rerender } = renderTall();
+        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1, minWidth: 'trigger', maxWidth: 'trigger' }));
+        expect(geometry.appliedLayout()).toMatchObject(below);
+      });
+      test.each([false, true])('interior, content key change=%s', changesKey => {
+        const { rerender } = renderTall();
+        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1, interior: true }));
+        // An interior dropdown has no drop-up class. One below its trigger is positioned from its top edge, which is at the
+        // top of the trigger.
+        expect(geometry.appliedLayout()).toMatchObject({ side: 'below', offset: '568px' });
+      });
+      test.each([false, true])('mobile breakpoint, content key change=%s', changesKey => {
+        const { rerender } = renderTall();
+        (useMobile as jest.Mock).mockReturnValue(true);
+        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1 }));
+        // On mobile less space is reserved around the dropdown: 149px below the trigger instead of 118px.
+        expect(geometry.appliedLayout()).toMatchObject({ side: 'below', maxBlockSize: '140px' });
+      });
+    });
+
+    test('lets a window scroll after a content key change choose the side again', () => {
+      const { rerender } = renderTall();
+      rerender(element({ key: 'b', rows: 1 }));
+      expect(geometry.appliedLayout()).toMatchObject(above);
+      fireEvent.scroll(window);
+      expect(geometry.appliedLayout()).toMatchObject(below);
+    });
+  });
+
+  describe('keeping the scroll offset of a list when an item is added while the dropdown is open', () => {
+    // Wrapped items are three lines high. While the dropdown is measured, every item is forced onto a single line.
+    const LINE = 20;
+    const WRAPPED_LINES = 3;
+    const LIST_HEIGHT = 200;
+    const SCROLLED = 1500;
+    const ITEMS = 40;
+    const actualCalculatePosition = jest.requireActual(
+      '../../../lib/components/dropdown/dropdown-fit-handler'
+    ).calculatePosition;
+    let scroll: ReturnType<typeof createScrollModel>;
+
+    beforeEach(() => {
+      scroll = createScrollModel();
+      // Measuring the dropdown makes a browser lay out its content, which clamps the offsets of lists that shrank.
+      (calculatePosition as jest.Mock).mockImplementation((...args) => {
+        scroll.layout();
+        return actualCalculatePosition(...args);
+      });
+    });
+    afterEach(() => {
+      scroll.restore();
+      (calculatePosition as jest.Mock).mockImplementation(actualCalculatePosition);
+    });
+
+    const dropdown = (itemCount: number, props: { expandToViewport: boolean; preserve: boolean }) => (
+      <Dropdown
+        trigger={<button />}
+        open={true}
+        expandToViewport={props.expandToViewport}
+        __preserveSideOnContentKeyChange={props.preserve}
+        contentKey={`${itemCount} items`}
+        content={
+          <ul data-testid="list">
+            {Array.from({ length: itemCount }, (_, index) => (
+              <li key={index}>Item {index}</li>
+            ))}
+          </ul>
+        }
+      />
+    );
+
+    const renderScrolledList = (props: { expandToViewport: boolean; preserve: boolean }, scrolledTo = SCROLLED) => {
+      const { rerender } = render(dropdown(ITEMS, props));
+      const list = screen.getByTestId('list');
+      const singleLine = () => !!list.closest(`.${styles.nowrap}`);
+      scroll.makeScrollable(list, 'list', {
+        clientHeight: LIST_HEIGHT,
+        scrollHeight: () => list.children.length * LINE * (singleLine() ? 1 : WRAPPED_LINES),
+      });
+      if (scrolledTo > 0) {
+        // Only the wrapped list is long enough to scroll that far: forced onto single lines it cannot be scrolled as far.
+        expect(ITEMS * LINE - LIST_HEIGHT).toBeLessThan(scrolledTo);
+        list.scrollTop = scrolledTo;
+        expect(list.scrollTop).toBe(scrolledTo);
+      }
+      scroll.clearWrites();
+      return { list, addItem: () => rerender(dropdown(ITEMS + 1, props)) };
+    };
+
+    test.each([false, true])(
+      'a scrolled list of wrapped items stays at its offset when an item is added, expandToViewport=%s',
+      expandToViewport => {
+        const { list, addItem } = renderScrolledList({ expandToViewport, preserve: true });
+        addItem();
+        expect(list.children.length).toBe(ITEMS + 1);
+        expect(list.scrollTop).toBe(SCROLLED);
+      }
+    );
+
+    test('only the scrolled list is scrolled again when an item is added', () => {
+      const { addItem } = renderScrolledList({ expandToViewport: false, preserve: true });
+      addItem();
+      expect(scroll.writes()).toEqual([`list=${SCROLLED}`]);
+    });
+
+    test('nothing is scrolled when an item is added to a list that was not scrolled', () => {
+      const { addItem } = renderScrolledList({ expandToViewport: false, preserve: true }, 0);
+      addItem();
+      expect(scroll.writes()).toEqual([]);
+    });
+
+    test('nothing is scrolled again when the dropdown does not ask to keep the offset', () => {
+      const { addItem } = renderScrolledList({ expandToViewport: false, preserve: false });
+      addItem();
+      expect(scroll.writes()).toEqual([]);
     });
   });
 

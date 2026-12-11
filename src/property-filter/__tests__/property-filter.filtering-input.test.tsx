@@ -13,6 +13,7 @@ import {
   Ref,
 } from '../../../lib/components/property-filter/interfaces';
 import createWrapper from '../../../lib/components/test-utils/dom';
+import { createDropdownGeometry, measureOptionsList } from '../../__tests__/dropdown-geometry-model';
 import { createDefaultProps } from './common';
 
 const states: Record<string, string> = {
@@ -138,6 +139,45 @@ describe('filtering input', () => {
         })
       );
     });
+  });
+
+  describe('suggestions dropdown layout', () => {
+    // The real position calculation runs against a modelled geometry (see `measureOptionsList`). The dropdown is at
+    // least 300px wide and at most 465px. It is laid out again only when the step of entering a filter changes, or the
+    // entered text grows into the next 16 characters. `modelled` is the width of a dropdown laid out for the new text.
+    let geometry: ReturnType<typeof createDropdownGeometry>;
+    beforeEach(() => {
+      geometry = createDropdownGeometry({
+        trigger: { left: 100, top: 568, width: 400, height: 32 },
+        measureContent: measureOptionsList,
+      });
+    });
+    afterEach(() => geometry.restore());
+
+    const openWith = (text: string) => {
+      const { container, propertyFilterWrapper: wrapper } = renderComponent();
+      // Typing opens the dropdown, so its first layout is for this text.
+      act(() => wrapper.setInputValue(text));
+      expect(wrapper.findDropdown().findOpenDropdown()).not.toBeNull();
+      return { container, wrapper };
+    };
+
+    test.each([
+      ['a free text to an operator step', 'str', 'string', '401px', '335px', '335px'],
+      ['an operator to a property value step', 'string', 'string=', '335px', '305px', '305px'],
+      ['the same free text step, without value suggestions', 'xyz', 'longfreetext', '300px', '300px', '317px'],
+    ])(
+      'when the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s',
+      (_, before, after, first, applied, modelled) => {
+        const { container, wrapper } = openWith(before);
+        expect(geometry.appliedLayout(container).inlineSize).toBe(first);
+        act(() => wrapper.setInputValue(after));
+        expect(geometry.appliedLayout(container).inlineSize).toBe(applied);
+
+        const fresh = openWith(after);
+        expect(geometry.appliedLayout(fresh.container).inlineSize).toBe(modelled);
+      }
+    );
   });
 
   test('can be focused using the property filter ref', () => {

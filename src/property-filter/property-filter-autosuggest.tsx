@@ -16,18 +16,24 @@ import AutosuggestInput, { AutosuggestInputRef } from '../internal/components/au
 import DropdownFooter from '../internal/components/dropdown-footer';
 import { useDropdownStatus } from '../internal/components/dropdown-status';
 import { getFirstFocusable } from '../internal/components/focus-lock/utils';
+import { isGroup } from '../internal/components/option/utils/filter-options';
 import { fireNonCancelableEvent } from '../internal/events';
 import { fireCancelableEvent } from '../internal/events/index';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { joinStrings } from '../internal/utils/strings';
 import { BaseKeyDetail, CancelableEventHandler, NonCancelableCustomEvent } from '../types/events';
 import { filterOptions } from './filter-options';
+import { ParsedText } from './internal-interfaces';
 
 import autosuggestStyles from '../autosuggest/styles.css.js';
 import styles from './styles.css.js';
 
 const DROPDOWN_WIDTH_OPTIONS_LIST = 300;
 const DROPDOWN_WIDTH_CUSTOM_FORM = 200;
+// The entered text row of the dropdown grows with the typed text. To keep the dropdown from being laid out again on
+// every keystroke, it is laid out again only each time the typed text grows by this many characters, up to the cap.
+const TYPED_LENGTH_BUCKET_SIZE = 16;
+const MAX_TYPED_LENGTH_BUCKET = 4;
 
 export interface PropertyFilterAutosuggestProps
   extends Omit<AutosuggestProps, 'filteringResultsText'>,
@@ -41,6 +47,7 @@ export interface PropertyFilterAutosuggestProps
   hideEnteredTextOption?: boolean;
   searchResultsId?: string;
   onCloseDropdown?: () => void;
+  parsedStep?: ParsedText['step'];
 }
 
 const PropertyFilterAutosuggest = React.forwardRef(
@@ -66,6 +73,7 @@ const PropertyFilterAutosuggest = React.forwardRef(
       hideEnteredTextOption,
       searchResultsId,
       onCloseDropdown,
+      parsedStep,
       ...rest
     } = props;
     const highlightText = filterText === undefined ? value : filterText;
@@ -75,6 +83,9 @@ const PropertyFilterAutosuggest = React.forwardRef(
     const mergedRef = useMergeRefs(autosuggestInputRef, ref);
 
     const filteredOptions = useMemo(() => filterOptions(options || [], highlightText), [options, highlightText]);
+    // In the free text step, value suggestions can appear in or leave the list while typing, which changes its height.
+    const hasValueSuggestions =
+      parsedStep === 'free-text' && filteredOptions.some(o => isGroup(o) && o.options.some(v => v.__labelPrefix));
     const [autosuggestItemsState, autosuggestItemsHandlers] = useAutosuggestItems({
       options: filteredOptions,
       filterValue: value,
@@ -190,6 +201,15 @@ const PropertyFilterAutosuggest = React.forwardRef(
       );
     }
 
+    const typedLengthBucket = Math.min(Math.floor(value.length / TYPED_LENGTH_BUCKET_SIZE), MAX_TYPED_LENGTH_BUCKET);
+    const dropdownContentKey = [
+      customForm ? 'custom' : 'options',
+      parsedStep,
+      statusType,
+      hasValueSuggestions,
+      typedLengthBucket,
+    ].join('-');
+
     return (
       <AutosuggestInput
         ref={mergedRef}
@@ -209,7 +229,8 @@ const PropertyFilterAutosuggest = React.forwardRef(
         ariaActivedescendant={highlightedOptionId}
         ariaDescribedby={joinStrings(searchResultsId, rest.ariaDescribedby)}
         dropdownExpanded={autosuggestItemsState.items.length > 1 || dropdownStatus.content !== null || !!customForm}
-        dropdownContentKey={customForm ? 'custom' : 'options'}
+        dropdownPreserveSideOnContentKeyChange={true}
+        dropdownContentKey={dropdownContentKey}
         dropdownContent={content}
         dropdownFooter={
           dropdownStatus.isSticky && dropdownStatus.content && !customForm ? (

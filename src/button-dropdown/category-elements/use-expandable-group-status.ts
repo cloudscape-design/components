@@ -37,6 +37,8 @@ interface ExpandableGroupStatus {
   status: DropdownStatusResult;
   footerId: string;
   hasGroupItems: boolean;
+  // Changes with the content size of the fly-out (status footer and number of items), so the fly-out is laid out again.
+  contentKey: string;
 }
 
 /**
@@ -93,5 +95,5 @@ export function useExpandableGroupStatus({
     },
   });
 
-  return { status, footerId, hasGroupItems };
+  return { status, footerId, hasGroupItems, contentKey: `${statusType}-${item.items.length}` };
 }
