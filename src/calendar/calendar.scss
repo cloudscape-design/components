@@ -23,3 +23,17 @@ $grid-selected-focused-box-shadow: 0 0 0 2px awsui.$color-border-calendar-grid-s
 
 // Borders
 $grid-border: 1px solid $grid-border-color;
+
+// States of the items of calendar-like grids: days, months and options.
+@mixin grid-item-border($width, $color) {
+  border-block: $width solid $color;
+  border-inline: $width solid $color;
+}
+@mixin grid-item-hover {
+  color: awsui.$color-text-calendar-date-hover;
+  background-color: $grid-hover-background-color;
+}
+@mixin grid-item-selected($border-width) {
+  background-color: $grid-selected-background-color;
+  @include grid-item-border($border-width, $grid-selected-border-color);
+}

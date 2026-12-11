@@ -15,13 +15,6 @@
   /* used in test-utils */
 }
 
-@mixin item-border-radius {
-  border-start-start-radius: awsui.$border-radius-item;
-  border-start-end-radius: awsui.$border-radius-item;
-  border-end-start-radius: awsui.$border-radius-item;
-  border-end-end-radius: awsui.$border-radius-item;
-}
-
 .calendar {
   @include styles.styles-reset;
   display: block;
@@ -99,18 +92,16 @@
       cursor: pointer;
       color: calendar.$grid-nonmonth-day-color;
       &::after {
-        @include item-border-radius;
+        @include styles.logical-radius(awsui.$border-radius-item);
       }
       &.calendar-date-current-page {
         color: calendar.$grid-date-color;
         &:hover {
-          @include item-border-radius;
-          color: awsui.$color-text-calendar-date-hover;
-          background-color: calendar.$grid-hover-background-color;
+          @include styles.logical-radius(awsui.$border-radius-item);
+          @include calendar.grid-item-hover;
           &:not(.calendar-date-selected) {
             &::after {
-              border-block: awsui.$border-item-width solid calendar.$grid-hover-border-color;
-              border-inline: awsui.$border-item-width solid calendar.$grid-hover-border-color;
+              @include calendar.grid-item-border(awsui.$border-item-width, calendar.$grid-hover-border-color);
             }
           }
         }
@@ -118,7 +109,7 @@
     }
 
     &-current {
-      @include item-border-radius;
+      @include styles.logical-radius(awsui.$border-radius-item);
       background-color: calendar.$grid-current-date-background-color;
       font-weight: styles.$font-weight-bold;
     }
@@ -181,10 +172,8 @@
         }
       }
       &::after {
-        @include item-border-radius;
-        background-color: calendar.$grid-selected-background-color;
-        border-block: awsui.$border-item-width solid calendar.$grid-selected-border-color;
-        border-inline: awsui.$border-item-width solid calendar.$grid-selected-border-color;
+        @include styles.logical-radius(awsui.$border-radius-item);
+        @include calendar.grid-item-selected(awsui.$border-item-width);
       }
       > .date-inner {
         z-index: 2;
