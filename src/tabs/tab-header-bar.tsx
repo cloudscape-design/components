@@ -244,10 +244,7 @@ export function TabHeaderBar({
 
     setIndicatorStyle(prev => {
       const sameGeometry =
-        prev.insetInlineStart === insetInlineStart &&
-        prev.inlineSize === inlineSize &&
-        prev.opacity === 1 &&
-        INDICATOR_TOKENS.every(token => prev[token] === tokens[token]);
+        prev.insetInlineStart === insetInlineStart && prev.inlineSize === inlineSize && prev.opacity === 1;
       if (sameGeometry) {
         return prev;
       }
@@ -260,7 +257,7 @@ export function TabHeaderBar({
       updateIndicator();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOneTheme, activeTabId, activeTabVisible, tabs, widthChange, styleClassNames]);
+  }, [isOneTheme, activeTabId, activeTabVisible, tabs, widthChange]);
 
   const getActiveHeaderContainer = useCallback(
     () => (activeTabId !== undefined ? activeHeaderContainerRef.current : null),
