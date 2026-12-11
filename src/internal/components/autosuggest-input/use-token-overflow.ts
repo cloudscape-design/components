@@ -76,14 +76,10 @@ export function useTokenOverflow({
   return { visibleCount: Math.min(visibleCount, tokenCount), reservedFieldWidth };
 }
 
-// Inverts the budget: the smallest field width whose remaining space, after the input minimum, holds the tokens.
+// Returns the smallest field width whose remaining space, after the input minimum, can hold the tokens.
 function getFieldWidthForTokens(tokensAndFixedWidth: number, inputMinSize: string) {
-  const minSize = parseFloat(inputMinSize) || 0;
-  const width = inputMinSize.trim().endsWith('%')
-    ? tokensAndFixedWidth / (1 - minSize / 100)
-    : tokensAndFixedWidth + minSize;
   // The offset widths used by the budget are rounded, so leave one pixel of slack.
-  return Math.ceil(width) + 1;
+  return Math.ceil(resolveTotalLength(inputMinSize, tokensAndFixedWidth)) + 1;
 }
 
 function countFittingFromEnd(widths: number[], budget: number, gap: number) {
@@ -102,4 +98,13 @@ function resolveLength(value: string, base: number) {
     return 0;
   }
   return value.trim().endsWith('%') ? (base * number) / 100 : number;
+}
+
+// Inverse of resolveLength: the total from which taking `value` leaves `remainder`.
+function resolveTotalLength(value: string, remainder: number) {
+  const number = parseFloat(value);
+  if (isNaN(number)) {
+    return remainder;
+  }
+  return value.trim().endsWith('%') ? remainder / (1 - number / 100) : remainder + number;
 }
