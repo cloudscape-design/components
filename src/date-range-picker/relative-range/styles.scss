@@ -5,17 +5,19 @@
 
 @use '../../internal/styles/index' as styles;
 @use '../../internal/styles/tokens' as awsui;
-@use '../../internal/styles/typography/index' as typographyConstants;
 @use '../../calendar/calendar' as calendar;
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 
 // The options have the width of a day of the calendar, which is a seventh of the calendar grid.
 $options-grid-option-size: calc(#{awsui.$size-calendar-grid-width} / 7);
-// The space between the options does not grow more than this.
+
 $options-grid-max-gap: 36px;
+
 // The number of columns of every row, set by the options grid.
 $options-grid-columns-prop: --awsui-internal-options-grid-columns;
 $options-grid-focus-gutter: 2px;
+
+$options-grid-border-width: awsui.$border-width-field;
 
 .custom-range {
   // This padding aligns the custom range selection with the radio labels
@@ -66,7 +68,7 @@ $options-grid-focus-gutter: 2px;
 
 .options-grid-heading {
   color: awsui.$color-text-form-label;
-  font-weight: typographyConstants.$font-weight-bold;
+  font-weight: styles.$font-weight-bold;
   // Only the first letter, since the unit labels come from `formatUnit` in the builder's casing.
   &::first-letter {
     text-transform: uppercase;
@@ -110,12 +112,9 @@ $options-grid-focus-gutter: 2px;
   background-color: transparent;
   color: calendar.$grid-date-color;
   // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
-  border-block: awsui.$border-width-field solid transparent;
-  border-inline: awsui.$border-width-field solid transparent;
-  border-start-start-radius: awsui.$border-radius-item;
-  border-start-end-radius: awsui.$border-radius-item;
-  border-end-start-radius: awsui.$border-radius-item;
-  border-end-end-radius: awsui.$border-radius-item;
+  border-block: $options-grid-border-width solid transparent;
+  border-inline: $options-grid-border-width solid transparent;
+  @include styles.logical-radius(awsui.$border-radius-item);
   // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
   &:focus-within {
     z-index: 1;
@@ -127,10 +126,10 @@ $options-grid-focus-gutter: 2px;
 .options-grid-input {
   // The input also covers the border of the option, which is part of the area that reacts to the hover.
   position: absolute;
-  inset-block: calc(-1 * #{awsui.$border-width-field});
-  inset-inline: calc(-1 * #{awsui.$border-width-field});
-  inline-size: calc(100% + 2 * #{awsui.$border-width-field});
-  block-size: calc(100% + 2 * #{awsui.$border-width-field});
+  inset-block: calc(-1 * #{$options-grid-border-width});
+  inset-inline: calc(-1 * #{$options-grid-border-width});
+  inline-size: calc(100% + 2 * #{$options-grid-border-width});
+  block-size: calc(100% + 2 * #{$options-grid-border-width});
   margin-block: 0;
   margin-inline: 0;
   opacity: 0;
@@ -146,5 +145,5 @@ $options-grid-focus-gutter: 2px;
   background-color: calendar.$grid-selected-background-color;
   border-color: calendar.$grid-selected-border-color;
   color: calendar.$grid-selected-text-color;
-  font-weight: typographyConstants.$font-weight-bold;
+  font-weight: styles.$font-weight-bold;
 }
