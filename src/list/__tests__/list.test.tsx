@@ -7,6 +7,9 @@ import { Icon } from '../../../lib/components';
 import List, { ListProps } from '../../../lib/components/list';
 import createWrapper from '../../../lib/components/test-utils/dom';
 
+import structuredItemStyles from '../../../lib/components/internal/components/structured-item/styles.css.js';
+import styles from '../../../lib/components/list/styles.css.js';
+
 interface Item {
   id: string;
   content: string;
@@ -68,5 +71,25 @@ describe('List', () => {
   test('can render as ol', () => {
     const wrapper = renderList({ tagOverride: 'ol' });
     expect(wrapper.getElement().tagName).toBe('OL');
+  });
+
+  test('keeps padding around the list and its items by default', () => {
+    for (const item of renderList().findItems()) {
+      expect(item.getElement()).not.toHaveClass(styles['disable-paddings']);
+      expect(item.getElement()).not.toHaveClass(styles['disable-item-paddings']);
+    }
+  });
+
+  test('removes padding around the list when disablePaddings is set', () => {
+    for (const item of renderList({ disablePaddings: true }).findItems()) {
+      expect(item.getElement()).toHaveClass(styles['disable-paddings']);
+    }
+  });
+
+  test('removes padding around and inside items when disableItemPaddings is set', () => {
+    for (const item of renderList({ disableItemPaddings: true }).findItems()) {
+      expect(item.getElement()).toHaveClass(styles['disable-item-paddings']);
+      expect(item.getElement().firstElementChild).toHaveClass(structuredItemStyles['disable-paddings']);
+    }
   });
 });
