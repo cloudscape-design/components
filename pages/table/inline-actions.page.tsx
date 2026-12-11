@@ -47,14 +47,14 @@ const columnDefinitionsMultiple: TableProps.ColumnDefinition<Instance>[] = [
     cell: item => (
       <SpaceBetween size="m" direction="horizontal">
         {item.state === 'TERMINATING' || item.state === 'TERMINATED' ? (
-          <>
-            <Button variant="inline-link" ariaLabel={`Accept ${item.id}`}>
+          [
+            <Button key="accept" variant="inline-link" ariaLabel={`Accept ${item.id}`}>
               Accept
-            </Button>
-            <Button variant="inline-link" ariaLabel={`Reject ${item.id}`}>
+            </Button>,
+            <Button key="reject" variant="inline-link" ariaLabel={`Reject ${item.id}`}>
               Reject
-            </Button>
-          </>
+            </Button>,
+          ]
         ) : item.state === 'RUNNING' ? (
           <Button variant="inline-link" ariaLabel={`Cancel ${item.id}`}>
             Cancel
@@ -194,6 +194,7 @@ export default function () {
             stickyColumns={{ last: stickyActions ? 1 : 0 }}
           />
           <Table
+            data-testid="table-with-multiple-actions"
             ariaLabels={selectionLabels}
             header={<Header>Table with multiple actions</Header>}
             columnDefinitions={columnDefinitionsMultiple}

@@ -8,6 +8,7 @@ import createWrapper, { TableWrapper } from '../../../lib/components/test-utils/
 import styles from '../../../lib/components/table/styles.selectors.js';
 
 const tableWithDropdownActions = createWrapper().findTable('[data-testid="table-with-dropdown-actions"]')!;
+const tableWithMultipleActions = createWrapper().findTable('[data-testid="table-with-multiple-actions"]')!;
 
 function getTableContainerSelector(tableWrapper: TableWrapper) {
   return tableWrapper.findByClassName(styles.wrapper);
@@ -47,5 +48,17 @@ test(
     await page.click(actionsDropdown.toSelector());
     await page.click(actionsDropdown.findItemById('connect').toSelector());
     await expect(page.getElementScroll(tableContainer.toSelector())).resolves.toEqual({ top: 0, left: 0 });
+  })
+);
+
+test(
+  'inline actions given as an array are laid out with a gap between them',
+  setupTest({}, async page => {
+    const accept = tableWithMultipleActions.findBodyCell(1, 5).find('button[aria-label^="Accept"]').toSelector();
+    const reject = tableWithMultipleActions.findBodyCell(1, 5).find('button[aria-label^="Reject"]').toSelector();
+    const acceptBox = await page.getBoundingBox(accept);
+    const rejectBox = await page.getBoundingBox(reject);
+
+    expect(rejectBox.left - (acceptBox.left + acceptBox.width)).toBeGreaterThan(0);
   })
 );
