@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
 
@@ -1065,6 +1065,35 @@ describe('Tabs', () => {
       expect(firstTabLinkElementId).toBeTruthy();
       rerender(<Tabs tabs={defaultTabs} activeTabId={secondTabId} onChange={() => void 0} />);
       expect(getFirstTabLinkElementId()).toEqual(firstTabLinkElementId);
+    });
+
+    test('re-renders once when the container width changes and the overflow stays the same', () => {
+      let notifyResize: ResizeObserverCallback = () => {};
+      const OriginalResizeObserver = window.ResizeObserver;
+      window.ResizeObserver = class {
+        constructor(callback: ResizeObserverCallback) {
+          notifyResize = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+
+      try {
+        let commits = 0;
+        const { wrapper } = renderTabs(
+          <React.Profiler id="tabs" onRender={() => commits++}>
+            <Tabs tabs={defaultTabs} />
+          </React.Profiler>
+        );
+        commits = 0;
+        const size = [{ inlineSize: 500, blockSize: 0 }];
+        const entry = { target: wrapper.getElement(), contentBoxSize: size, borderBoxSize: size };
+        act(() => notifyResize([entry as unknown as ResizeObserverEntry], {} as ResizeObserver));
+        expect(commits).toBe(1);
+      } finally {
+        window.ResizeObserver = OriginalResizeObserver;
+      }
     });
 
     describe('Scroll buttons', () => {

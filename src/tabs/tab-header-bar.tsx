@@ -149,13 +149,25 @@ export function TabHeaderBar({
     }
   }, [hasActionOrDismissible, hadActionOrDismissible]);
 
+  // Compare first: `tabs` is often a new array on every render, and a same-value setState can still queue a render.
   useEffect(() => {
-    if (headerBarRef.current) {
-      setHorizontalOverflow(hasHorizontalOverflow(headerBarRef.current, inlineStartOverflowButton));
-      setInlineStartOverflow(hasInlineStartOverflow(headerBarRef.current));
-      setInlineEndOverflow(hasInlineEndOverflow(headerBarRef.current));
+    const headerBar = headerBarRef.current;
+    if (!headerBar) {
+      return;
     }
-  }, [widthChange, tabs]);
+    const nextHorizontalOverflow = hasHorizontalOverflow(headerBar, inlineStartOverflowButton);
+    const nextInlineStartOverflow = hasInlineStartOverflow(headerBar);
+    const nextInlineEndOverflow = hasInlineEndOverflow(headerBar);
+    if (nextHorizontalOverflow !== horizontalOverflow) {
+      setHorizontalOverflow(nextHorizontalOverflow);
+    }
+    if (nextInlineStartOverflow !== inlineStartOverflow) {
+      setInlineStartOverflow(nextInlineStartOverflow);
+    }
+    if (nextInlineEndOverflow !== inlineEndOverflow) {
+      setInlineEndOverflow(nextInlineEndOverflow);
+    }
+  }, [widthChange, tabs, horizontalOverflow, inlineStartOverflow, inlineEndOverflow]);
 
   const scrollIntoViewIfPossible = (smooth: boolean) => {
     if (!activeTabId) {
