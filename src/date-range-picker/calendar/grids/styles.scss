@@ -125,14 +125,19 @@
       &.no-range {
         &,
         &::after {
-          @include styles.logical-radius(awsui.$border-radius-item);
+          border-start-start-radius: awsui.$border-radius-item;
+          border-start-end-radius: awsui.$border-radius-item;
+          border-end-start-radius: awsui.$border-radius-item;
+          border-end-end-radius: awsui.$border-radius-item;
         }
       }
       &:hover {
-        @include calendar.grid-item-hover;
+        color: awsui.$color-text-calendar-date-hover;
+        background-color: calendar.$grid-hover-background-color;
         &:not(.selected) {
           &::after {
-            @include calendar.grid-item-border(awsui.$border-item-width, calendar.$grid-hover-border-color);
+            border-block: awsui.$border-item-width solid calendar.$grid-hover-border-color;
+            border-inline: awsui.$border-item-width solid calendar.$grid-hover-border-color;
           }
         }
       }
@@ -144,7 +149,10 @@
 .this-month {
   &:not(.in-range) {
     background-color: calendar.$grid-current-date-background-color;
-    @include styles.logical-radius(awsui.$border-radius-item);
+    border-start-start-radius: awsui.$border-radius-item;
+    border-start-end-radius: awsui.$border-radius-item;
+    border-end-start-radius: awsui.$border-radius-item;
+    border-end-end-radius: awsui.$border-radius-item;
     font-weight: styles.$font-weight-bold;
   }
 }
@@ -166,7 +174,9 @@
   }
 
   &::after {
-    @include calendar.grid-item-selected(awsui.$border-item-width);
+    background-color: calendar.$grid-selected-background-color;
+    border-block: awsui.$border-item-width solid calendar.$grid-selected-border-color;
+    border-inline: awsui.$border-item-width solid calendar.$grid-selected-border-color;
     z-index: 0;
   }
 
