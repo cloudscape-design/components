@@ -7,7 +7,7 @@ import { useContainerQuery } from '@cloudscape-design/component-toolkit';
 
 import { InternalButton } from '../../button/internal';
 import customCssProps from '../../internal/generated/custom-css-properties';
-import { getLimitedValue } from '../../split-panel/utils/size-utils';
+import { getLimitedValue } from '../../internal/utils/get-limited-value';
 import { splitItems } from '../drawer/drawers-helpers';
 import OverflowMenu from '../drawer/overflow-menu';
 import { TOOLS_DRAWER_ID } from '../utils/use-drawers';

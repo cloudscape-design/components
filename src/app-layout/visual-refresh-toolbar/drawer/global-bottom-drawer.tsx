@@ -8,13 +8,13 @@ import ButtonGroup from '../../../button-group/internal';
 import { InternalItemOrGroup } from '../../../button-group/internal-interfaces';
 import { AppLayoutBuiltInErrorBoundary } from '../../../error-boundary/internal';
 import PanelResizeHandle from '../../../internal/components/panel-resize-handle';
+import { useResize } from '../../../internal/components/panel-resize-handle/use-resize';
 import customCssProps from '../../../internal/generated/custom-css-properties';
 import { usePrevious } from '../../../internal/hooks/use-previous';
-import { getLimitedValue } from '../../../split-panel/utils/size-utils';
+import { getLimitedValue } from '../../../internal/utils/get-limited-value';
 import { Focusable } from '../../utils/use-focus-control';
 import { getDrawerStyles } from '../compute-layout';
 import { AppLayoutWidgetizedState, InternalDrawer } from '../interfaces';
-import { useResize } from './use-resize';
 
 import sharedStyles from '../../resize/styles.css.js';
 import testutilStyles from '../../test-classes/styles.css.js';

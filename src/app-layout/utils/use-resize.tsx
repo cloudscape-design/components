@@ -3,12 +3,12 @@
 import React, { useEffect, useState } from 'react';
 
 import PanelResizeHandle from '../../internal/components/panel-resize-handle';
-import { getLimitedValue } from '../../split-panel/utils/size-utils';
+import { SizeControlProps } from '../../internal/components/panel-resize-handle/interfaces';
+import { useKeyboardEvents } from '../../internal/components/panel-resize-handle/use-keyboard-events';
+import { usePointerEvents } from '../../internal/components/panel-resize-handle/use-pointer-events';
+import { getLimitedValue } from '../../internal/utils/get-limited-value';
 import { AppLayoutProps } from '../interfaces';
-import { SizeControlProps } from './interfaces';
 import { FocusControlRefs } from './use-focus-control';
-import { useKeyboardEvents } from './use-keyboard-events';
-import { usePointerEvents } from './use-pointer-events';
 
 import testutilStyles from '../test-classes/styles.css.js';
 

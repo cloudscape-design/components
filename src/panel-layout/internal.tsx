@@ -5,9 +5,9 @@ import clsx from 'clsx';
 
 import { useMergeRefs, useStableCallback } from '@cloudscape-design/component-toolkit/internal';
 
-import { useResize } from '../app-layout/visual-refresh-toolbar/drawer/use-resize';
 import { getBaseProps } from '../internal/base-component';
 import PanelResizeHandle from '../internal/components/panel-resize-handle';
+import { useResize } from '../internal/components/panel-resize-handle/use-resize';
 import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useControllable } from '../internal/hooks/use-controllable';

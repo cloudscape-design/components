@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { SplitPanelContextBaseProps, SplitPanelContextProvider } from '../../internal/context/split-panel-context';
-import { getLimitedValue } from '../../split-panel/utils/size-utils';
+import { getLimitedValue } from '../../internal/utils/get-limited-value';
 import { SPLIT_PANEL_MIN_HEIGHT, SPLIT_PANEL_MIN_WIDTH } from './constants';
 
 export interface SplitPanelProviderProps extends SplitPanelContextBaseProps {

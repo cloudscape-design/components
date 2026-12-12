@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
 
-import { Direction } from '../../internal/components/drag-handle-wrapper/interfaces';
-import handleKey from '../../internal/utils/handle-key';
+import handleKey from '../../utils/handle-key';
+import { Direction } from '../drag-handle-wrapper/interfaces';
 import { SizeControlProps } from './interfaces';
 
 const KEYBOARD_SINGLE_STEP_SIZE = 10;

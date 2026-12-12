@@ -6,13 +6,13 @@ import clsx from 'clsx';
 import { useMergeRefs, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
 import { useAppLayoutToolbarDesignEnabled } from '../app-layout/utils/feature-flags';
-import { SizeControlProps } from '../app-layout/utils/interfaces';
-import { useKeyboardEvents } from '../app-layout/utils/use-keyboard-events';
-import { usePointerEvents } from '../app-layout/utils/use-pointer-events';
 import { InternalButton } from '../button/internal';
 import { BuiltInErrorBoundary } from '../error-boundary/internal';
 import { getBaseProps } from '../internal/base-component';
 import PanelResizeHandle from '../internal/components/panel-resize-handle';
+import { SizeControlProps } from '../internal/components/panel-resize-handle/interfaces';
+import { useKeyboardEvents } from '../internal/components/panel-resize-handle/use-keyboard-events';
+import { usePointerEvents } from '../internal/components/panel-resize-handle/use-pointer-events';
 import { useSplitPanelContext } from '../internal/context/split-panel-context';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useVisualRefresh } from '../internal/hooks/use-visual-mode';
