@@ -341,8 +341,8 @@ test(
 test(
   'should recover column widths when the inner state is reset',
   setupTest(async page => {
-    await page.resizeColumn(2, 100);
     const oldWidth = await page.getColumnWidth(2);
+    await page.resizeColumn(2, 100);
     await page.click('#reset-state');
     await page.assertColumnWidth(2, oldWidth);
   })
