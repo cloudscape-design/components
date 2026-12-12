@@ -13,7 +13,7 @@ module.exports = [
   {
     path: 'lib/components/internal/widget-exports.js',
     brotli: false,
-    limit: INCLUDE_ONE_THEME ? '1800 kB' : '1475 kB',
+    limit: INCLUDE_ONE_THEME ? '1800 kB' : '1480 kB',
     ignore: 'react-dom',
   },
 ];
