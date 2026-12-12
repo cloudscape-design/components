@@ -178,7 +178,7 @@ $border-radius: style-api.value(
 
   &.header-with-media {
     background: none;
-    &:not(:empty) {
+    &:not(:empty):not(.header-divider) {
       // Width only, so the border keeps its solid style and a Style API border width draws the divider here too.
       border-block-end-width: 0;
     }
@@ -223,13 +223,20 @@ $border-radius: style-api.value(
     border-block-end: awsui.$border-container-sticky-width solid awsui.$color-border-container-divider;
   }
 
+  &.header-divider:not(.with-hidden-content) {
+    border-block-end: awsui.$border-divider-section-width solid awsui.$color-border-divider-default;
+  }
+
   &.with-paddings {
-    padding-block-start: awsui.$space-container-header-top;
-    padding-block-end: awsui.$space-container-header-bottom;
+    padding-block: awsui.$space-container-header-vertical awsui.$space-container-header-to-content;
     padding-inline: awsui.$space-container-horizontal;
 
+    &.header-divider {
+      padding-block-end: awsui.$space-container-header-vertical;
+    }
+
     &.header-variant-cards {
-      padding-block: awsui.$space-container-header-top;
+      padding-block: awsui.$space-container-header-vertical;
       padding-inline: awsui.$space-container-horizontal;
     }
   }
@@ -310,6 +317,9 @@ $border-radius: style-api.value(
 
     &.with-header {
       padding-block-start: awsui.$space-container-content-top;
+      &.with-header-divider {
+        padding-block-start: awsui.$space-container-content-vertical;
+      }
     }
   }
 }

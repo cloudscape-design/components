@@ -51,12 +51,26 @@
 
   // H3s are most often used inside containers, so minimal headings have extra padding below
   // to prevent info links from having overlapping touch targets with surrounding elements.
-  &-no-actions:not(.root-has-description).refresh.root-variant-h3 {
+  &-no-actions:not(.root-has-description):not(.root-balanced).refresh.root-variant-h3 {
     padding-block-end: awsui.$space-scaled-xs;
   }
 
   &.root-variant-h1.root-has-description:not(.refresh) {
     padding-block-end: awsui.$space-scaled-2x-xxs;
+  }
+
+  // The title is offset to centre on the action buttons. When the text, not the buttons, sets the header's
+  // height (no actions, or a description), the same offset below balances it above a divider.
+  &-balanced {
+    &.root-variant-h1 {
+      padding-block-end: space-heading-button-diff(awsui.$line-height-heading-xl);
+    }
+    &.root-variant-h2 {
+      padding-block-end: space-heading-button-diff(awsui.$line-height-heading-l);
+    }
+    &.root-variant-h3 {
+      padding-block-end: space-heading-button-diff(awsui.$line-height-heading-m);
+    }
   }
 }
 

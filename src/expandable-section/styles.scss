@@ -159,6 +159,10 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
 
     &.wrapper-expanded {
       padding-block-end: awsui.$space-scaled-xxs;
+    }
+
+    &.wrapper-divider {
+      padding-block-end: awsui.$space-scaled-xxs;
       border-block-end-color: awsui.$color-border-expandable-section-default;
 
       // SHOW (expanded): border fades in with the same delay as content opacity so both appear together
@@ -184,7 +188,7 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
   }
 
   &-container {
-    padding-block: awsui.$space-container-header-top awsui.$space-container-header-bottom;
+    padding-block: awsui.$space-container-header-vertical awsui.$space-container-header-to-content;
     padding-inline-end: container.$header-padding-horizontal;
 
     // HIDE (collapsed state): padding settles back to symmetric top/bottom.
@@ -194,11 +198,16 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
 
     &:not(.wrapper-expanded) {
       // Equal top and bottom padding so standalone header has vertical symmetry.
-      padding-block-end: awsui.$space-container-header-top;
+      padding-block-end: awsui.$space-container-header-vertical;
     }
 
-    &.wrapper-not-expanded-without-actions {
-      padding-block-end: calc(#{awsui.$space-container-header-top} + #{awsui.$space-scaled-xxs});
+    &.wrapper-not-expanded-without-actions:not(.header-divided) {
+      padding-block-end: calc(#{awsui.$space-container-header-vertical} + #{awsui.$space-scaled-xxs});
+    }
+
+    // Above a divider, Header adds the title offset below itself, so no extra padding is needed here.
+    &.header-divided {
+      padding-block-end: awsui.$space-container-header-vertical;
     }
 
     &.header-deprecated {
@@ -463,8 +472,12 @@ $nav-caret-pad-one-theme: 12px; // 24px minus the one-theme x-small (12px) icon
   }
 
   &-container {
-    padding-block: awsui.$space-container-content-top awsui.$space-scaled-l;
+    padding-block: awsui.$space-container-content-top awsui.$space-container-content-vertical;
     padding-inline: awsui.$space-container-horizontal;
+
+    &.content-inner-body-divided:not(.disable-content-paddings) {
+      padding-block-start: awsui.$space-container-content-vertical;
+    }
   }
 }
 

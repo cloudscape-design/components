@@ -4,13 +4,24 @@ import React, { createContext, useContext } from 'react';
 
 interface ContainerHeaderContextProps {
   isInContainer: boolean;
+  hasDivider: boolean;
 }
 
-const ContainerHeaderContext = createContext<ContainerHeaderContextProps>({ isInContainer: false });
-export const ContainerHeaderContextProvider = ({ children }: { children?: React.ReactNode }) => {
-  return <ContainerHeaderContext.Provider value={{ isInContainer: true }}>{children}</ContainerHeaderContext.Provider>;
+const ContainerHeaderContext = createContext<ContainerHeaderContextProps>({
+  isInContainer: false,
+  hasDivider: false,
+});
+export const ContainerHeaderContextProvider = ({
+  hasDivider,
+  children,
+}: {
+  hasDivider: boolean;
+  children?: React.ReactNode;
+}) => {
+  return (
+    <ContainerHeaderContext.Provider value={{ isInContainer: true, hasDivider }}>
+      {children}
+    </ContainerHeaderContext.Provider>
+  );
 };
-export const useContainerHeader = () => {
-  const { isInContainer } = useContext(ContainerHeaderContext);
-  return isInContainer;
-};
+export const useContainerHeader = () => useContext(ContainerHeaderContext);

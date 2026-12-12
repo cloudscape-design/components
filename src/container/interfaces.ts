@@ -82,6 +82,12 @@ export interface ContainerProps extends BaseComponentProps {
   variant?: 'default' | 'stacked';
 
   /**
+   * Adds a divider between the header and the content.
+   * @visualrefresh
+   */
+  showHeaderDivider?: boolean;
+
+  /**
    * An object containing CSS properties to customize the container's visual appearance.
    * Refer to the [style docs](/components/container/?tabId=style) for more details.
    *

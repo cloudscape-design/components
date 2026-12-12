@@ -48,6 +48,8 @@ const suite: TestSuite = {
     ...variantsWithInteractiveElements.map(variant =>
       focusTest({ headerText, headerDescription, hasHeaderInfo: 'true', hasHeaderActions: 'true', variant })
     ),
+    // Focus tests - with a header divider
+    focusTest({ headerText, showHeaderDivider: 'true', variant: 'container' }),
     {
       description: 'stacked variant',
       path: 'expandable-section/stacked-variant.permutations',

@@ -242,14 +242,15 @@ filter search icon.
 }
 
 .header-controls {
-  padding-block: awsui.$space-container-header-top awsui.$space-container-header-bottom;
+  padding-block: awsui.$space-container-header-vertical awsui.$space-container-header-to-content;
 
   &:not(.variant-full-page) {
     #{custom-props.$inlineLabelBackgroundColor}: awsui.$color-background-table-header;
   }
 
   &.variant-full-page {
-    padding-block: 0 calc(#{awsui.$space-container-header-bottom} + #{awsui.$space-table-header-tools-full-page-bottom});
+    padding-block: 0
+      calc(#{awsui.$space-container-header-to-content} + #{awsui.$space-table-header-tools-full-page-bottom});
   }
   &.variant-stacked,
   &.variant-container {

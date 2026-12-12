@@ -51,7 +51,7 @@ export default function InternalHeader({
   const baseProps = getBaseProps(restProps);
   const isRefresh = useVisualRefresh();
   const assignHeaderId = useContext(CollectionLabelContext).assignId;
-  const isInContainer = useContainerHeader();
+  const { isInContainer, hasDivider: isAboveDivider } = useContainerHeader();
   const headingId = useUniqueId('heading');
 
   useTableIntegration(counter);
@@ -72,7 +72,11 @@ export default function InternalHeader({
         styles[`root-variant-${variantOverride}`],
         isRefresh && styles.refresh,
         !actions && [styles[`root-no-actions`]],
-        description && [styles[`root-has-description`]]
+        description && [styles[`root-has-description`]],
+        isRefresh &&
+          isAboveDivider &&
+          (!actions || description) &&
+          !(__inExpandableSection && secondaryContent) && [styles['root-balanced']]
       )}
       ref={__internalRootRef}
     >

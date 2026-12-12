@@ -87,6 +87,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
     disableContentPaddings = false,
     disableFooterPaddings = false,
     fitHeight,
+    showHeaderDivider = false,
     media,
     style,
     __stickyOffset,
@@ -162,6 +163,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
 
   const hasMedia = !!media?.content;
   const mediaPosition = media?.position ?? 'top';
+  const hasHeaderDivider = isRefresh && showHeaderDivider && !!header;
 
   return (
     <div
@@ -208,7 +210,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
         {/* We use a wrapper around the boundary to preserve container's paddings. */}
         <BuiltInErrorBoundary wrapper={content => <InternalBox padding="m">{content}</InternalBox>}>
           {header && (
-            <ContainerHeaderContextProvider>
+            <ContainerHeaderContextProvider hasDivider={hasHeaderDivider}>
               <StickyHeaderContext.Provider value={{ isStuck, isStuckAtBottom }}>
                 <div
                   id={headerId}
@@ -227,6 +229,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
                       [styles['with-hidden-content']]: !children || __hiddenContent,
                       [styles['header-with-media']]: hasMedia,
                       [styles['header-full-page']]: __fullPage && isRefresh,
+                      [styles['header-divider']]: hasHeaderDivider,
                     }
                   )}
                   ref={headerMergedRef}
@@ -246,6 +249,7 @@ const InternalContainer = React.forwardRef(function InternalContainer(
               className={clsx(styles['content-inner'], testStyles['content-inner'], {
                 [styles['with-paddings']]: !disableContentPaddings,
                 [styles['with-header']]: !!header,
+                [styles['with-header-divider']]: hasHeaderDivider,
               })}
               style={getContentStyles(style)}
             >

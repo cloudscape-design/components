@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
 
+import Button from '~components/button';
 import Container from '~components/container';
 import ExpandableSection from '~components/expandable-section';
 import Header from '~components/header';
@@ -9,6 +10,7 @@ import Link from '~components/link';
 import SpaceBetween from '~components/space-between';
 
 import ScreenshotArea from '../utils/screenshot-area';
+import image169 from './images/16-9.png';
 
 export default function SimpleContainers() {
   return (
@@ -112,6 +114,55 @@ export default function SimpleContainers() {
             disableContentPaddings={true}
             header={<Header variant="h2">Container Without Content</Header>}
           ></Container>
+          <Container
+            showHeaderDivider={true}
+            header={
+              <Header variant="h2" description="Header description" actions={<Button>Action</Button>}>
+                Container with header divider
+              </Header>
+            }
+            footer="Some footer text"
+          >
+            Content
+          </Container>
+          <Container showHeaderDivider={true} header={<Header variant="h2">Header divider without actions</Header>}>
+            Content
+          </Container>
+          <Container showHeaderDivider={true}>Header divider without header</Container>
+          <Container
+            showHeaderDivider={true}
+            disableContentPaddings={true}
+            header={<Header variant="h2">Header divider without content</Header>}
+          ></Container>
+          <Container
+            showHeaderDivider={true}
+            disableHeaderPaddings={true}
+            header={<Header variant="h2">Header divider without header paddings</Header>}
+          >
+            Content
+          </Container>
+          <Container
+            showHeaderDivider={true}
+            header={<Header variant="h2">Header divider with top media</Header>}
+            media={{ content: <img src={image169} alt="" />, position: 'top', height: 120 }}
+          >
+            Content
+          </Container>
+          <Container
+            showHeaderDivider={true}
+            header={<Header variant="h2">Header divider with side media</Header>}
+            media={{ content: <img src={image169} alt="" />, position: 'side', width: 200 }}
+          >
+            Content
+          </Container>
+          <div>
+            <Container variant="stacked" showHeaderDivider={true} header="Stacked container with header divider">
+              Content
+            </Container>
+            <Container variant="stacked" header="Stacked container">
+              Content
+            </Container>
+          </div>
         </SpaceBetween>
       </ScreenshotArea>
     </article>

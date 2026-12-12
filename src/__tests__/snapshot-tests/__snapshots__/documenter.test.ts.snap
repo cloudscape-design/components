@@ -11016,6 +11016,14 @@ If no height is provided, the media slot will be displayed at its full height.",
       "type": "ContainerProps.Media",
     },
     {
+      "defaultValue": "false",
+      "description": "Adds a divider between the header and the content.",
+      "name": "showHeaderDivider",
+      "optional": true,
+      "type": "boolean",
+      "visualRefreshTag": "",
+    },
+    {
       "description": "An object containing CSS properties to customize the container's visual appearance.
 Refer to the [style docs](/components/container/?tabId=style) for more details.
 
@@ -14755,6 +14763,31 @@ use the \`id\` attribute, consider setting it on a parent element instead.",
       "name": "id",
       "optional": true,
       "type": "string",
+    },
+    {
+      "defaultValue": "'auto'",
+      "description": "Determines when a divider is shown between the header and the content:
+* \`auto\` - Uses the variant's default. The \`default\` and \`inline\` variants show the divider when the section is
+  expanded, and also when it is collapsed if the section has header actions. Other variants don't show a divider.
+* \`true\` - Shows the divider when the section is expanded.
+* \`always\` - Shows the divider when the section is expanded or collapsed. On \`container\` and \`stacked\`, the same
+  as \`true\`.
+* \`false\` - Doesn't show the divider.
+
+Use with the \`default\`, \`inline\`, \`container\`, and \`stacked\` variants.",
+      "inlineType": {
+        "name": "ExpandableSectionProps.ShowHeaderDivider",
+        "type": "union",
+        "values": [
+          "false",
+          "true",
+          ""auto"",
+          ""always"",
+        ],
+      },
+      "name": "showHeaderDivider",
+      "optional": true,
+      "type": "ExpandableSectionProps.ShowHeaderDivider",
     },
     {
       "defaultValue": "'default'",
