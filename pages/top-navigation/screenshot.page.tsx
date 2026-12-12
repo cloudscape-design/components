@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import * as React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import Input from '~components/input';
 import TopNavigation from '~components/top-navigation';
@@ -72,12 +72,33 @@ const simpleActions = [
 const noop = () => {};
 
 export default function TopNavigationPage() {
+  // The top navigation measures its hidden copy once, when it mounts, and measures again only when its container
+  // is resized. Which responsive state it ends up in then depends on whether the web font was loaded at mount time,
+  // and that differs between React versions. So the page resizes the sections once after the fonts are loaded, and
+  // stays hidden (so that the screenshot tests wait for it) until it is done.
+  const [phase, setPhase] = useState<'mounted' | 'resized' | 'done'>('mounted');
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(() => {
+      if (!cancelled) {
+        setPhase('resized');
+        timeout = setTimeout(() => setPhase('done'), 300);
+      }
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, []);
+
   return (
     <>
       <h1>Simple TopNavigation</h1>
-      <ScreenshotArea>
+      <ScreenshotArea style={{ visibility: phase === 'done' ? 'visible' : 'hidden' }}>
         {[1200, 1000, 800, 600, 400, 300].map(width => (
-          <section key={width} style={{ width }}>
+          <section key={width} style={{ width: phase === 'resized' ? width + 1 : width }}>
             <h2>Maximum width: {width}px</h2>
             <TopNavigation
               i18nStrings={I18N_STRINGS}
