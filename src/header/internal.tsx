@@ -73,8 +73,7 @@ export default function InternalHeader({
         isRefresh && styles.refresh,
         !actions && [styles[`root-no-actions`]],
         description && [styles[`root-has-description`]],
-        isRefresh &&
-          isAboveDivider &&
+        isAboveDivider &&
           (!actions || description) &&
           !(__inExpandableSection && secondaryContent) && [styles['root-balanced']]
       )}

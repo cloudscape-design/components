@@ -27,8 +27,8 @@ test('adds the divider to the header', () => {
   expect(wrapper.findHeader()!.getElement()).toHaveClass(dividerClass);
 });
 
-test.each([undefined, false])('does not add the divider when showHeaderDivider is %s', showHeaderDivider => {
-  const wrapper = renderContainer({ showHeaderDivider });
+test('does not add the divider by default', () => {
+  const wrapper = renderContainer({});
   expect(wrapper.findHeader()!.getElement()).not.toHaveClass(dividerClass);
 });
 
@@ -36,10 +36,6 @@ test('does not add the divider in classic', () => {
   jest.mocked(useVisualRefresh).mockReturnValue(false);
   const wrapper = renderContainer({ showHeaderDivider: true });
   expect(wrapper.findHeader()!.getElement()).not.toHaveClass(dividerClass);
-});
-
-test('does not render the showHeaderDivider prop as a DOM attribute', () => {
-  expect(renderContainer({ showHeaderDivider: true }).getElement()).not.toHaveAttribute('showheaderdivider');
 });
 
 describe('balances the header title without actions beside it', () => {

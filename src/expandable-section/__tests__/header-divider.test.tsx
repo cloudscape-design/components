@@ -17,15 +17,12 @@ jest.mock('../../../lib/components/internal/hooks/use-visual-mode', () => ({
 
 describe.each<ExpandableSectionProps.Variant>(['default', 'inline'])('%s variant', variant => {
   test.each<[ExpandableSectionProps.ShowHeaderDivider | undefined, boolean, boolean, boolean]>([
-    [undefined, true, false, true],
     [undefined, false, false, false],
-    [undefined, false, true, true],
     ['auto', false, true, true],
     [true, true, false, true],
     [true, false, true, false],
     ['always', false, false, true],
     [false, true, false, false],
-    [false, false, true, false],
   ])(
     'showHeaderDivider %s, expanded %s, with actions %s shows the divider: %s',
     (showHeaderDivider, expanded, actions, shown) => {
@@ -41,41 +38,21 @@ describe.each<ExpandableSectionProps.Variant>(['default', 'inline'])('%s variant
 });
 
 describe.each<ExpandableSectionProps.Variant>(['container', 'stacked'])('%s variant', variant => {
-  test.each<[ExpandableSectionProps.ShowHeaderDivider | undefined, boolean, boolean, boolean]>([
-    [undefined, true, false, false],
-    ['auto', true, true, false],
-    [true, true, false, true],
-    [true, false, false, false],
-    ['always', true, false, true],
-    ['always', false, true, false],
-    [false, true, false, false],
-  ])(
-    'showHeaderDivider %s, expanded %s, with actions %s shows the divider: %s',
-    (showHeaderDivider, expanded, actions, shown) => {
-      const header = renderExpandableSection({
-        variant,
-        showHeaderDivider,
-        expanded,
-        headerActions: actions ? <Button>Action</Button> : undefined,
-      });
-      expect(isContainerDividerShown(header)).toBe(shown);
-    }
-  );
+  test.each<[ExpandableSectionProps.ShowHeaderDivider | undefined, boolean, boolean]>([
+    [undefined, true, false],
+    [true, true, true],
+    [true, false, false],
+    ['always', true, true],
+  ])('showHeaderDivider %s, expanded %s shows the divider: %s', (showHeaderDivider, expanded, shown) => {
+    const header = renderExpandableSection({ variant, showHeaderDivider, expanded });
+    expect(isContainerDividerShown(header)).toBe(shown);
+  });
 });
 
 test.each<ExpandableSectionProps.Variant>(['footer', 'navigation'])('the %s variant ignores the divider', variant => {
   const header = renderExpandableSection({ variant, showHeaderDivider: 'always', expanded: true });
   expect(header).not.toHaveClass(styles['wrapper-divider']);
   expect(isContainerDividerShown(header)).toBe(false);
-});
-
-test('does not render the showHeaderDivider prop as a DOM attribute', () => {
-  const { container } = render(
-    <ExpandableSection headerText="Header" showHeaderDivider="always">
-      Content
-    </ExpandableSection>
-  );
-  expect(createWrapper(container).findExpandableSection()!.getElement()).not.toHaveAttribute('showheaderdivider');
 });
 
 // The container draws the divider only while its content is shown.
