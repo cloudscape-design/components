@@ -1592,14 +1592,17 @@ Each Drawer is an item in the drawers wrapper with the following properties:
     },
     {
       "defaultValue": "'#b #f'",
-      "description": "CSS selector for the application footer.",
+      "description": "CSS selector for an element outside the app layout that stays at the bottom of the page.
+Defaults to \`'#b #f'\` (an element with ID \`f\` inside an element with ID \`b\`).",
       "name": "footerSelector",
       "optional": true,
       "type": "string",
     },
     {
       "defaultValue": "'#b #h'",
-      "description": "CSS selector for the application header.",
+      "description": "CSS selector for an element outside the app layout that stays at the top of the page, usually the wrapper of a top navigation.
+Defaults to \`'#b #h'\` (an element with ID \`h\` inside an element with ID \`b\`).
+For example, wrap the top navigation in \`<div id="top-nav">\` and set \`headerSelector="#top-nav"\`.",
       "name": "headerSelector",
       "optional": true,
       "type": "string",
@@ -2169,14 +2172,17 @@ If not set, a corresponding trigger button is not displayed, while the drawer mi
     },
     {
       "defaultValue": "'#b #f'",
-      "description": "CSS selector for the application footer.",
+      "description": "CSS selector for an element outside the app layout that stays at the bottom of the page.
+Defaults to \`'#b #f'\` (an element with ID \`f\` inside an element with ID \`b\`).",
       "name": "footerSelector",
       "optional": true,
       "type": "string",
     },
     {
       "defaultValue": "'#b #h'",
-      "description": "CSS selector for the application header.",
+      "description": "CSS selector for an element outside the app layout that stays at the top of the page, usually the wrapper of a top navigation.
+Defaults to \`'#b #h'\` (an element with ID \`h\` inside an element with ID \`b\`).
+For example, wrap the top navigation in \`<div id="top-nav">\` and set \`headerSelector="#top-nav"\`.",
       "name": "headerSelector",
       "optional": true,
       "type": "string",
