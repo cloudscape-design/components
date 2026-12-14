@@ -517,10 +517,7 @@ const AutosuggestInput = React.forwardRef(
               </ButtonTrigger>
             </div>
             {reservedFieldWidth !== null && (
-              <div
-                className={styles['field-width-reserve']}
-                style={{ gridTemplateColumns: `minmax(0, ${reservedFieldWidth}px)` }}
-              />
+              <div className={styles['field-width-reserve']} style={{ inlineSize: reservedFieldWidth }} />
             )}
             {dropdown}
           </>

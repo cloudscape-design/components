@@ -54,7 +54,8 @@ export function useTokenOverflow({
     // The tokens and the input share the available space, whatever the tokens currently take.
     const availableWidth = tokens.offsetWidth + input.offsetWidth;
     const gap = parseFloat(getComputedStyle(tokens).columnGap) || 0;
-    const inputMinWidth = parseFloat(getComputedStyle(input).minInlineSize) || 0;
+    const inputMinSize = getComputedStyle(input).minInlineSize;
+    const inputMinWidth = resolveLength(inputMinSize, fieldWidth);
     const triggerWidth = measureTriggerRef.current?.offsetWidth ?? 0;
     const tokenWidths = Array.from(measure.querySelectorAll<HTMLElement>(`.${styles['measurement-token']}`)).map(
       el => el.offsetWidth
@@ -68,7 +69,7 @@ export function useTokenOverflow({
     // Space in the field that neither the tokens nor the input take (borders, padding).
     const fixedWidth = Math.max(0, fieldWidth - availableWidth);
     setReservedFieldWidth(
-      tokenWidths.length > 0 ? getFieldWidthForTokens(totalWidth + fixedWidth, inputMinWidth) : null
+      tokenWidths.length > 0 ? getFieldWidthForTokens(totalWidth + fixedWidth, inputMinSize) : null
     );
   }, [enabled, tokenCount, tokenContentKey, fieldWidth, layoutKey, measureRef, measureTriggerRef, tokensRef, inputRef]);
 
@@ -76,9 +77,9 @@ export function useTokenOverflow({
 }
 
 // Returns the smallest field width whose remaining space, after the input minimum, can hold the tokens.
-function getFieldWidthForTokens(tokensAndFixedWidth: number, inputMinWidth: number) {
+function getFieldWidthForTokens(tokensAndFixedWidth: number, inputMinSize: string) {
   // The offset widths used by the budget are rounded, so leave one pixel of slack.
-  return Math.ceil(tokensAndFixedWidth + inputMinWidth) + 1;
+  return Math.ceil(resolveTotalLength(inputMinSize, tokensAndFixedWidth)) + 1;
 }
 
 function countFittingFromEnd(widths: number[], budget: number, gap: number) {
@@ -89,4 +90,21 @@ function countFittingFromEnd(widths: number[], budget: number, gap: number) {
     count++;
   }
   return count;
+}
+
+function resolveLength(value: string, base: number) {
+  const number = parseFloat(value);
+  if (isNaN(number)) {
+    return 0;
+  }
+  return value.trim().endsWith('%') ? (base * number) / 100 : number;
+}
+
+// Inverse of resolveLength: the total from which taking `value` leaves `remainder`.
+function resolveTotalLength(value: string, remainder: number) {
+  const number = parseFloat(value);
+  if (isNaN(number)) {
+    return remainder;
+  }
+  return value.trim().endsWith('%') ? remainder / (1 - number / 100) : remainder + number;
 }
