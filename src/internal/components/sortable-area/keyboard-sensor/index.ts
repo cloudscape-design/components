@@ -41,6 +41,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   private referenceCoordinates: Coordinates | undefined;
   private listeners: Listeners;
   private windowListeners: Listeners;
+  private detached = false;
 
   constructor(private props: SensorProps<KeyboardAndUAPSensorOptions>) {
     const {
@@ -51,6 +52,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     this.listeners = new Listeners(getOwnerDocument(target));
     this.windowListeners = new Listeners(getWindow(target));
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleCancelKeyCapture = this.handleCancelKeyCapture.bind(this);
     this.handleCustomDirectionEvent = this.handleCustomDirectionEvent.bind(this);
     this.handleEnd = this.handleEnd.bind(this);
     this.handleCancel = this.handleCancel.bind(this);
@@ -68,6 +70,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
 
     setTimeout(() => {
       this.listeners.add(EventName.Keydown, this.handleKeyDown);
+      this.listeners.add(EventName.Keydown, this.handleCancelKeyCapture, true);
       this.listeners.add(EventName.CustomDown, this.handleCustomDirectionEvent);
       this.listeners.add(EventName.CustomUp, this.handleCustomDirectionEvent);
     });
@@ -108,6 +111,22 @@ export class KeyboardAndUAPSensor implements SensorInstance {
           this.handleDirectionalMove(event, 'down');
           break;
       }
+    }
+  }
+
+  // React 17+ handles events at its root container, so when the drag handle stops a cancel key from propagating (to
+  // keep a surrounding modal open), the key never reaches the bubble-phase listener on the document.
+  // The capture-phase listener still sees it, and cancels after the key has been handled, unless the bubble-phase
+  // listener has cancelled already. Cancelling right away would re-render before the drag handle receives the key,
+  // so the handle would no longer stop it and the surrounding modal would close too.
+  private handleCancelKeyCapture(event: Event) {
+    const { keyboardCodes = defaultKeyboardCodes } = this.props.options;
+    if (isKeyboardEvent(event) && keyboardCodes.cancel.indexOf(event.code) !== -1) {
+      setTimeout(() => {
+        if (!this.detached) {
+          this.handleCancel(event);
+        }
+      });
     }
   }
 
@@ -177,6 +196,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   }
 
   private detach() {
+    this.detached = true;
     this.props.event.target?.removeEventListener(EventName.Blur, this.handleEnd);
 
     this.listeners.removeAll();
