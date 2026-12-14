@@ -7,10 +7,10 @@ import ControlGroup, { ControlGroupProps } from '~components/control-group';
 import { PermutationsPage } from '../app/templates';
 import createPermutations from '../utils/permutations';
 import PermutationsView from '../utils/permutations-view';
+import unwrapFragments from '../utils/unwrap-fragments';
 import {
   autosuggest,
   autosuggestTokens,
-  controls,
   DirectionSettings,
   input,
   multiselect,
@@ -27,20 +27,64 @@ const permutations = createPermutations<ControlGroupProps>([
       segmentedControl,
       select,
       multiselect,
-      controls(input, select),
-      controls(input, segmentedControl),
-      controls(autosuggest, select),
-      controls(autosuggest, segmentedControl),
-      controls(select, multiselect),
-      controls(multiselect, select),
-      controls(input, select, input),
-      controls(autosuggest, select, autosuggest),
-      controls(input, multiselect, input),
-      controls(autosuggest, multiselect, autosuggest),
+      <>
+        {input}
+        {select}
+      </>,
+      <>
+        {input}
+        {segmentedControl}
+      </>,
+      <>
+        {autosuggest}
+        {select}
+      </>,
+      <>
+        {autosuggest}
+        {segmentedControl}
+      </>,
+      <>
+        {select}
+        {multiselect}
+      </>,
+      <>
+        {multiselect}
+        {select}
+      </>,
+      <>
+        {input}
+        {select}
+        {input}
+      </>,
+      <>
+        {autosuggest}
+        {select}
+        {autosuggest}
+      </>,
+      <>
+        {input}
+        {multiselect}
+        {input}
+      </>,
+      <>
+        {autosuggest}
+        {multiselect}
+        {autosuggest}
+      </>,
       autosuggestTokens,
-      controls(autosuggestTokens, select),
-      controls(select, autosuggestTokens),
-      controls(select, autosuggestTokens, select),
+      <>
+        {autosuggestTokens}
+        {select}
+      </>,
+      <>
+        {select}
+        {autosuggestTokens}
+      </>,
+      <>
+        {select}
+        {autosuggestTokens}
+        {select}
+      </>,
     ],
   },
 ]);
@@ -56,7 +100,11 @@ export default function ControlGroupPermutations() {
     >
       <PermutationsView
         permutations={permutations}
-        render={permutation => <ControlGroup {...permutation} direction={direction} />}
+        render={permutation => (
+          <ControlGroup {...permutation} direction={direction}>
+            {unwrapFragments(permutation.children)}
+          </ControlGroup>
+        )}
       />
     </PermutationsPage>
   );

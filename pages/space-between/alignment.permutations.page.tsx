@@ -10,23 +10,25 @@ import SpaceBetween, { SpaceBetweenProps } from '~components/space-between';
 import createPermutations from '../utils/permutations';
 import PermutationsView from '../utils/permutations-view';
 import ScreenshotArea from '../utils/screenshot-area';
+import unwrapFragments from '../utils/unwrap-fragments';
 
 import styles from './styles.scss';
 
 const size = 'm';
 
-// An array, because React 16 to 18 flatten fragments into separate children and React 19 does not
-const ExampleChildren = [
-  <div key="heading" className={styles['border-box-inner']}>
-    <h2>Heading</h2>
-  </div>,
-  <div key="paragraph" className={styles['border-box-inner']}>
-    <p>Paragraph</p>
-  </div>,
-  <div key="button" className={styles['border-box-inner']}>
-    <Button>Button</Button>
-  </div>,
-];
+const ExampleChildren = (
+  <>
+    <div className={styles['border-box-inner']}>
+      <h2>Heading</h2>
+    </div>
+    <div className={styles['border-box-inner']}>
+      <p>Paragraph</p>
+    </div>
+    <div className={styles['border-box-inner']}>
+      <Button>Button</Button>
+    </div>
+  </>
+);
 
 const NestedExample = createPermutations([
   {
@@ -39,7 +41,7 @@ const NestedExample = createPermutations([
       Direction: {direction}, alignment: {alignItems || 'default'}
     </h3>
     <SpaceBetween size={size} direction={direction} alignItems={alignItems}>
-      {ExampleChildren}
+      {unwrapFragments(ExampleChildren)}
     </SpaceBetween>
   </div>
 ));
@@ -67,7 +69,9 @@ export default function SpaceBetweenPermutations() {
                 </Header>
               }
             >
-              <SpaceBetween {...permutation} size={size} />
+              <SpaceBetween {...permutation} size={size}>
+                {unwrapFragments(permutation.children)}
+              </SpaceBetween>
             </Container>
           )}
         />

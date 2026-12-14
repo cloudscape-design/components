@@ -17,9 +17,14 @@ function formatValue(key: string, value: any) {
   if (value && value.$$typeof) {
     // serialize React content to string
     // TODO: Pretty-print original JSX, currently this are bare VDOM nodes
-    // React 16 to 18 elements have an enumerable `_owner`, React 19 elements do not. It is not part of the content,
-    // and it would make the permutation ID differ between React versions.
-    return JSON.stringify(value, (innerKey, nested) => (innerKey === '_owner' ? undefined : nested));
+    // React 16 to 18 elements have an enumerable `_owner`, React 19 elements do not. Add it where it is missing, so that
+    // the permutation ID is the same in every React version, and the same as the ID in the builds the screenshot
+    // tests compare with.
+    return JSON.stringify(value, (innerKey, nested) =>
+      nested && nested.$$typeof && 'props' in nested && 'key' in nested && !('_owner' in nested)
+        ? { ...nested, _owner: null }
+        : nested
+    );
   }
   return value;
 }

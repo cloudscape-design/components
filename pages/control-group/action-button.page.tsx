@@ -7,10 +7,10 @@ import ControlGroup, { ControlGroupProps } from '~components/control-group';
 import { PermutationsPage } from '../app/templates';
 import createPermutations from '../utils/permutations';
 import PermutationsView from '../utils/permutations-view';
+import unwrapFragments from '../utils/unwrap-fragments';
 import {
   autosuggest,
   autosuggestTokens,
-  controls,
   DirectionSettings,
   input,
   multiselect,
@@ -23,12 +23,34 @@ const permutations = createPermutations<ControlGroupProps>([
   {
     children: [
       input,
-      controls(input, select),
-      controls(autosuggest, segmentedControl),
-      controls(input, select, input),
-      controls(autosuggest, select, multiselect),
-      controls(input, select, multiselect, input),
-      controls(select, autosuggestTokens),
+      <>
+        {input}
+        {select}
+      </>,
+      <>
+        {autosuggest}
+        {segmentedControl}
+      </>,
+      <>
+        {input}
+        {select}
+        {input}
+      </>,
+      <>
+        {autosuggest}
+        {select}
+        {multiselect}
+      </>,
+      <>
+        {input}
+        {select}
+        {multiselect}
+        {input}
+      </>,
+      <>
+        {select}
+        {autosuggestTokens}
+      </>,
     ],
     actionButton: [
       { iconName: 'remove', ariaLabel: 'Remove' },
@@ -55,7 +77,11 @@ export default function ControlGroupActionPermutations() {
     >
       <PermutationsView
         permutations={permutations}
-        render={permutation => <ControlGroup {...permutation} direction={direction} />}
+        render={permutation => (
+          <ControlGroup {...permutation} direction={direction}>
+            {unwrapFragments(permutation.children)}
+          </ControlGroup>
+        )}
       />
     </PermutationsPage>
   );

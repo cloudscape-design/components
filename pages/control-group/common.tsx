@@ -13,12 +13,6 @@ import Select, { SelectProps } from '~components/select';
 
 import { useAppContext } from '../app/app-context';
 
-// Control group children as a keyed array. React 16 to 18 flatten fragments into separate controls and React 19 does
-// not, so fragments would make the control group look different in different React versions.
-export function controls(...items: React.ReactElement[]): React.ReactElement[] {
-  return items.map((item, index) => React.cloneElement(item, { key: index }));
-}
-
 export const noop = () => {
   /* empty handler to suppress controlled-component warnings */
 };
