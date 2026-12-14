@@ -34,9 +34,7 @@ const ListItem = ({ children, startIcon, endIcon }: ListItemProps) => {
   );
 };
 
-interface LinkItemProps extends ButtonItemProps, Pick<LinkProps, 'href' | 'external' | 'target' | 'rel'> {
-  lang?: string;
-}
+interface LinkItemProps extends ButtonItemProps, Pick<LinkProps, 'href' | 'external' | 'target' | 'rel'> {}
 
 const LinkItem = forwardRef(
   (
@@ -45,7 +43,6 @@ const LinkItem = forwardRef(
   ) => {
     const anchorTarget = target ?? (external ? '_blank' : undefined);
     const anchorRel = rel ?? (anchorTarget === '_blank' ? 'noopener noreferrer' : undefined);
-    const role = !href ? 'button' : undefined;
 
     return (
       <a
@@ -56,7 +53,6 @@ const LinkItem = forwardRef(
           styles['overflow-menu-control-link'],
           context && styles[`overflow-menu-control-${context}`]
         )}
-        role={role}
         tabIndex={0}
         href={href}
         target={anchorTarget}
@@ -75,19 +71,21 @@ const LinkItem = forwardRef(
 
 interface ButtonItemProps extends ListItemProps {
   onClick?: (event: React.MouseEvent) => void;
+  lang?: string;
 }
 
 const ButtonItem = forwardRef(
   (
-    { children, startIcon, endIcon, onClick, testId }: ButtonItemProps & { testId?: string },
+    { children, startIcon, endIcon, onClick, lang, context, testId }: ButtonItemProps,
     ref: React.Ref<HTMLButtonElement>
   ) => {
     return (
       <button
         type="button"
         ref={ref}
-        className={styles['overflow-menu-control']}
+        className={clsx(styles['overflow-menu-control'], context && styles[`overflow-menu-control-${context}`])}
         onClick={onClick}
+        lang={lang}
         data-awsui-motion-trigger="hover"
         {...(typeof testId === 'string' ? { 'data-testid': testId } : {})}
       >
@@ -276,18 +274,28 @@ function dropdownComponentFactory(
     );
   }
 
+  const onClick = (event: React.MouseEvent) => onItemClick(event, item as ButtonDropdownProps.Item);
+
+  if (!isLink) {
+    return (
+      <ButtonItem startIcon={startIcon} lang={item.lang} context="dropdown-menu" testId={item.id} onClick={onClick}>
+        {label}
+      </ButtonItem>
+    );
+  }
+
   return (
     <LinkItem
       startIcon={startIcon}
-      href={isLink ? item.href : undefined}
-      external={isLink ? item.external : undefined}
+      href={item.href}
+      external={item.external}
       lang={item.lang}
       context="dropdown-menu"
       testId={item.id}
-      onClick={event => onItemClick(event, item as ButtonDropdownProps.Item)}
+      onClick={onClick}
     >
       {label}
-      {isLink && item.external && (
+      {item.external && (
         <>
           {' '}
           <span aria-label={item.externalIconAriaLabel} role={item.externalIconAriaLabel ? 'img' : undefined}>

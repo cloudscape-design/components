@@ -43,7 +43,7 @@ describe('Submenu', () => {
           }}
         />
       ).container
-    ).find('a')!;
+    ).find('[data-testid="one"]')!;
 
     act(() => wrapper.click());
     expect(onFollow).toHaveBeenCalledTimes(0);
@@ -87,7 +87,7 @@ describe('Submenu', () => {
           }}
         />
       ).container
-    ).find('a')!;
+    ).find('[data-testid="one"]')!;
 
     act(() => wrapper.click());
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -115,20 +115,53 @@ describe('Submenu', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  test('renders menu items with role `button` if no href provided', () => {
+  test('renders menu items as native buttons if no href provided', () => {
     const wrapper = createWrapper(
       render(
         <SubmenuView
           definition={{
             type: 'menu-dropdown',
-            items: [{ id: 'one', text: 'One' }],
+            items: [{ id: 'one', text: 'One', lang: 'de' }],
           }}
         />
       ).container
-    ).find('a')!;
-    const element = wrapper.getElement() as HTMLAnchorElement;
-    expect(element.getAttribute('role')).toEqual('button');
-    expect(element.tabIndex).toEqual(0);
+    );
+    expect(wrapper.find('a')).toBeNull();
+    const element = wrapper.find('[data-testid="one"]')!.getElement();
+    expect(element.tagName).toBe('BUTTON');
+    expect(element).toHaveAttribute('type', 'button');
+    expect(element).toHaveAttribute('lang', 'de');
+  });
+
+  test('renders menu items without href inside expandable groups as native buttons', () => {
+    const wrapper = createWrapper(
+      render(
+        <SubmenuView
+          definition={{
+            type: 'menu-dropdown',
+            items: [{ text: 'Group', items: [{ id: 'nested', text: 'Nested' }] }],
+          }}
+        />
+      ).container
+    );
+    act(() => wrapper.find('button[aria-expanded]')!.click());
+    expect(wrapper.find('[data-testid="nested"]')!.getElement().tagName).toBe('BUTTON');
+  });
+
+  test('renders menu items with href as links', () => {
+    const wrapper = createWrapper(
+      render(
+        <SubmenuView
+          definition={{
+            type: 'menu-dropdown',
+            items: [{ id: 'one', text: 'One', href: '#' }],
+          }}
+        />
+      ).container
+    );
+    const element = wrapper.find('[data-testid="one"]')!.getElement();
+    expect(element.tagName).toBe('A');
+    expect(element).not.toHaveAttribute('role');
   });
 
   test('passes lang attribute to submenu items', () => {

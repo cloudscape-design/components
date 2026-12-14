@@ -124,6 +124,19 @@ describe('Top navigation', () => {
       })
     );
 
+    test.each(['Enter', 'Space'])('activates menu dropdown items with no href in mobile using %s', key =>
+      setupTest(pageWidth, async page => {
+        await page.click(wrapper.findOverflowMenuButton().toSelector());
+        await page.click(overflowMenu.findUtility(3).toSelector());
+        await page.keys(['Tab', 'Tab']);
+        await expect(page.isFocused(overflowMenu.findMenuDropdownItemById('signout').toSelector())).resolves.toBe(true);
+        await page.keys([key]);
+        await page.waitForVisible(`:not(${overflowMenu.toSelector()})`);
+        await expect(page.isExisting(overflowMenu.toSelector())).resolves.toBe(false);
+        await expect(page.getText('#events')).resolves.toBe('{"id":"signout"}');
+      })()
+    );
+
     test(
       'collapses all utilities except ones marked "disableUtilityCollapse"',
       setupTest(pageWidth, async page => {
