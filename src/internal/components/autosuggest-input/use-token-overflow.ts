@@ -3,8 +3,6 @@
 
 import { useLayoutEffect, useState } from 'react';
 
-import { useResizeObserver } from '@cloudscape-design/component-toolkit/internal';
-
 import styles from './styles.css.js';
 
 interface UseTokenOverflowOptions {
@@ -35,31 +33,6 @@ export function useTokenOverflow({
 }: UseTokenOverflowOptions): number {
   const [visibleCount, setVisibleCount] = useState(tokenCount);
 
-  // The token widths depend on the font, which can arrive after the first measurement, and on the size of the
-  // measurement copy. Both trigger a new measurement.
-  const [measureWidth, setMeasureWidth] = useState(0);
-  useResizeObserver(
-    () => measureRef.current,
-    entry => setMeasureWidth(entry.borderBoxWidth)
-  );
-  const [fontsKey, setFontsKey] = useState(0);
-  useLayoutEffect(() => {
-    // `document.fonts` is not available in every environment.
-    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
-    if (!enabled || !fonts) {
-      return;
-    }
-    let active = true;
-    const remeasure = () => active && setFontsKey(key => key + 1);
-    fonts.addEventListener?.('loadingdone', remeasure);
-    // Fonts that finished loading before the listener was attached.
-    fonts.ready?.then(remeasure);
-    return () => {
-      active = false;
-      fonts.removeEventListener?.('loadingdone', remeasure);
-    };
-  }, [enabled]);
-
   useLayoutEffect(() => {
     const tokens = tokensRef.current;
     const input = inputRef.current;
@@ -86,19 +59,7 @@ export function useTokenOverflow({
     setVisibleCount(
       totalWidth <= budget ? tokenWidths.length : countFittingFromEnd(tokenWidths, budget - triggerWidth - gap, gap)
     );
-  }, [
-    enabled,
-    tokenCount,
-    tokenContentKey,
-    fieldWidth,
-    layoutKey,
-    measureWidth,
-    fontsKey,
-    measureRef,
-    measureTriggerRef,
-    tokensRef,
-    inputRef,
-  ]);
+  }, [enabled, tokenCount, tokenContentKey, fieldWidth, layoutKey, measureRef, measureTriggerRef, tokensRef, inputRef]);
 
   return Math.min(visibleCount, tokenCount);
 }

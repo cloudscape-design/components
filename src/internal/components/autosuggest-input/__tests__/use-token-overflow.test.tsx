@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import * as React from 'react';
-import { act, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 
 import { useTokenOverflow } from '../../../../../lib/components/internal/components/autosuggest-input/use-token-overflow';
 
@@ -145,51 +145,6 @@ describe('useTokenOverflow', () => {
     setGeometry({ available: 240, token: 100, trigger: 30 });
     rerender(<Harness tokenCount={5} fieldWidth={240} />);
     expect(container.querySelector('output')).toHaveTextContent('2');
-  });
-
-  describe('fonts', () => {
-    function mockFonts(ready: Promise<unknown> = new Promise(() => {})) {
-      const fonts = Object.assign(new EventTarget(), { ready });
-      Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });
-      return fonts;
-    }
-    afterEach(() => {
-      delete (document as any).fonts;
-    });
-
-    test('re-measures when a font finished loading, because the token widths changed', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30 });
-      const fonts = mockFonts();
-      const { container } = render(<Harness tokenCount={3} fieldWidth={300} />);
-      expect(container.querySelector('output')).toHaveTextContent('3');
-      jest.restoreAllMocks();
-      setGeometry({ available: 300, token: 120, trigger: 30 });
-      act(() => {
-        fonts.dispatchEvent(new Event('loadingdone'));
-      });
-      expect(container.querySelector('output')).toHaveTextContent('2');
-    });
-
-    test('re-measures when the fonts were already loaded after the first measurement', async () => {
-      setGeometry({ available: 300, token: 100, trigger: 30 });
-      let resolveReady: () => void = () => {};
-      mockFonts(new Promise<void>(resolve => (resolveReady = resolve)));
-      const { container } = render(<Harness tokenCount={3} fieldWidth={300} />);
-      expect(container.querySelector('output')).toHaveTextContent('3');
-      jest.restoreAllMocks();
-      setGeometry({ available: 300, token: 120, trigger: 30 });
-      resolveReady();
-      await act(() => Promise.resolve());
-      expect(container.querySelector('output')).toHaveTextContent('2');
-    });
-
-    test('stops listening to the fonts when unmounted', () => {
-      setGeometry({ available: 300, token: 100, trigger: 30 });
-      const fonts = mockFonts();
-      const remove = jest.spyOn(fonts, 'removeEventListener');
-      render(<Harness tokenCount={3} fieldWidth={300} />).unmount();
-      expect(remove).toHaveBeenCalledWith('loadingdone', expect.any(Function));
-    });
   });
 
   test('makes the measurement copy inert even when there are no tokens', () => {
