@@ -15,19 +15,18 @@ import styles from './styles.scss';
 
 const size = 'm';
 
-const ExampleChildren = (
-  <>
-    <div className={styles['border-box-inner']}>
-      <h2>Heading</h2>
-    </div>
-    <div className={styles['border-box-inner']}>
-      <p>Paragraph</p>
-    </div>
-    <div className={styles['border-box-inner']}>
-      <Button>Button</Button>
-    </div>
-  </>
-);
+// An array, because React 16 to 18 flatten fragments into separate children and React 19 does not
+const ExampleChildren = [
+  <div key="heading" className={styles['border-box-inner']}>
+    <h2>Heading</h2>
+  </div>,
+  <div key="paragraph" className={styles['border-box-inner']}>
+    <p>Paragraph</p>
+  </div>,
+  <div key="button" className={styles['border-box-inner']}>
+    <Button>Button</Button>
+  </div>,
+];
 
 const NestedExample = createPermutations([
   {

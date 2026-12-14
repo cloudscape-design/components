@@ -10,6 +10,7 @@ import PermutationsView from '../utils/permutations-view';
 import {
   autosuggest,
   autosuggestTokens,
+  controls,
   DirectionSettings,
   input,
   multiselect,
@@ -22,34 +23,12 @@ const permutations = createPermutations<ControlGroupProps>([
   {
     children: [
       input,
-      <>
-        {input}
-        {select}
-      </>,
-      <>
-        {autosuggest}
-        {segmentedControl}
-      </>,
-      <>
-        {input}
-        {select}
-        {input}
-      </>,
-      <>
-        {autosuggest}
-        {select}
-        {multiselect}
-      </>,
-      <>
-        {input}
-        {select}
-        {multiselect}
-        {input}
-      </>,
-      <>
-        {select}
-        {autosuggestTokens}
-      </>,
+      controls(input, select),
+      controls(autosuggest, segmentedControl),
+      controls(input, select, input),
+      controls(autosuggest, select, multiselect),
+      controls(input, select, multiselect, input),
+      controls(select, autosuggestTokens),
     ],
     actionButton: [
       { iconName: 'remove', ariaLabel: 'Remove' },

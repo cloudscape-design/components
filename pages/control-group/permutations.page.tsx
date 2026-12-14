@@ -10,6 +10,7 @@ import PermutationsView from '../utils/permutations-view';
 import {
   autosuggest,
   autosuggestTokens,
+  controls,
   DirectionSettings,
   input,
   multiselect,
@@ -26,64 +27,20 @@ const permutations = createPermutations<ControlGroupProps>([
       segmentedControl,
       select,
       multiselect,
-      <>
-        {input}
-        {select}
-      </>,
-      <>
-        {input}
-        {segmentedControl}
-      </>,
-      <>
-        {autosuggest}
-        {select}
-      </>,
-      <>
-        {autosuggest}
-        {segmentedControl}
-      </>,
-      <>
-        {select}
-        {multiselect}
-      </>,
-      <>
-        {multiselect}
-        {select}
-      </>,
-      <>
-        {input}
-        {select}
-        {input}
-      </>,
-      <>
-        {autosuggest}
-        {select}
-        {autosuggest}
-      </>,
-      <>
-        {input}
-        {multiselect}
-        {input}
-      </>,
-      <>
-        {autosuggest}
-        {multiselect}
-        {autosuggest}
-      </>,
+      controls(input, select),
+      controls(input, segmentedControl),
+      controls(autosuggest, select),
+      controls(autosuggest, segmentedControl),
+      controls(select, multiselect),
+      controls(multiselect, select),
+      controls(input, select, input),
+      controls(autosuggest, select, autosuggest),
+      controls(input, multiselect, input),
+      controls(autosuggest, multiselect, autosuggest),
       autosuggestTokens,
-      <>
-        {autosuggestTokens}
-        {select}
-      </>,
-      <>
-        {select}
-        {autosuggestTokens}
-      </>,
-      <>
-        {select}
-        {autosuggestTokens}
-        {select}
-      </>,
+      controls(autosuggestTokens, select),
+      controls(select, autosuggestTokens),
+      controls(select, autosuggestTokens, select),
     ],
   },
 ]);
