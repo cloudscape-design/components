@@ -17,13 +17,9 @@ interface UseTokenOverflowOptions {
   layoutKey: string;
 }
 
-interface UseTokenOverflowResult {
-  // How many trailing tokens fit fully next to the input; the rest collapse into the overflow trigger.
-  visibleCount: number;
-  // The field width at which all tokens fit. Reserving it keeps a shrink-to-fit field from staying collapsed.
-  reservedFieldWidth: number | null;
-}
-
+/**
+ * Returns how many trailing tokens fit fully next to the input; the rest collapse into the overflow trigger.
+ */
 export function useTokenOverflow({
   enabled,
   tokenCount,
@@ -34,9 +30,8 @@ export function useTokenOverflow({
   inputRef,
   fieldWidth,
   layoutKey,
-}: UseTokenOverflowOptions): UseTokenOverflowResult {
+}: UseTokenOverflowOptions): number {
   const [visibleCount, setVisibleCount] = useState(tokenCount);
-  const [reservedFieldWidth, setReservedFieldWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const tokens = tokensRef.current;
@@ -47,15 +42,13 @@ export function useTokenOverflow({
     }
     if (!enabled || !tokens || !input || !measure || !fieldWidth) {
       setVisibleCount(tokenCount);
-      setReservedFieldWidth(null);
       return;
     }
 
     // The tokens and the input share the available space, whatever the tokens currently take.
     const availableWidth = tokens.offsetWidth + input.offsetWidth;
     const gap = parseFloat(getComputedStyle(tokens).columnGap) || 0;
-    const inputMinSize = getComputedStyle(input).minInlineSize;
-    const inputMinWidth = resolveLength(inputMinSize, fieldWidth);
+    const inputMinWidth = resolveLength(getComputedStyle(input).minInlineSize, fieldWidth);
     const triggerWidth = measureTriggerRef.current?.offsetWidth ?? 0;
     const tokenWidths = Array.from(measure.querySelectorAll<HTMLElement>(`.${styles['measurement-token']}`)).map(
       el => el.offsetWidth
@@ -66,20 +59,9 @@ export function useTokenOverflow({
     setVisibleCount(
       totalWidth <= budget ? tokenWidths.length : countFittingFromEnd(tokenWidths, budget - triggerWidth - gap, gap)
     );
-    // Space in the field that neither the tokens nor the input take (borders, padding).
-    const fixedWidth = Math.max(0, fieldWidth - availableWidth);
-    setReservedFieldWidth(
-      tokenWidths.length > 0 ? getFieldWidthForTokens(totalWidth + fixedWidth, inputMinSize) : null
-    );
   }, [enabled, tokenCount, tokenContentKey, fieldWidth, layoutKey, measureRef, measureTriggerRef, tokensRef, inputRef]);
 
-  return { visibleCount: Math.min(visibleCount, tokenCount), reservedFieldWidth };
-}
-
-// Returns the smallest field width whose remaining space, after the input minimum, can hold the tokens.
-function getFieldWidthForTokens(tokensAndFixedWidth: number, inputMinSize: string) {
-  // The offset widths used by the budget are rounded, so leave one pixel of slack.
-  return Math.ceil(resolveTotalLength(inputMinSize, tokensAndFixedWidth)) + 1;
+  return Math.min(visibleCount, tokenCount);
 }
 
 function countFittingFromEnd(widths: number[], budget: number, gap: number) {
@@ -98,13 +80,4 @@ function resolveLength(value: string, base: number) {
     return 0;
   }
   return value.trim().endsWith('%') ? (base * number) / 100 : number;
-}
-
-// Inverse of resolveLength: the total from which taking `value` leaves `remainder`.
-function resolveTotalLength(value: string, remainder: number) {
-  const number = parseFloat(value);
-  if (isNaN(number)) {
-    return remainder;
-  }
-  return value.trim().endsWith('%') ? remainder / (1 - number / 100) : remainder + number;
 }
