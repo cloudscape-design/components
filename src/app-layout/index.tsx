@@ -96,6 +96,7 @@ const AppLayout = React.forwardRef(
     // This re-builds the props including the default values
     const props = {
       contentType,
+      headerSelector,
       navigationWidth,
       navigationCollapsedWidth,
       toolsWidth,
