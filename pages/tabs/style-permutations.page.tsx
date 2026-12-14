@@ -66,7 +66,7 @@ const style2 = {
     backgroundColor: {
       default: 'light-dark(#fef3c7, #422006)',
       hover: 'light-dark(#fde68a, #713f12)',
-      active: 'light-dark(#fbbf24, #d97706)',
+      active: 'light-dark(#fbbf24, #b45309)',
       disabled: 'light-dark(#fef9e7, #78350f)',
     },
     borderColor: {
