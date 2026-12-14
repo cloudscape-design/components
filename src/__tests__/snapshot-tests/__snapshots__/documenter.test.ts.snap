@@ -1592,14 +1592,20 @@ Each Drawer is an item in the drawers wrapper with the following properties:
     },
     {
       "defaultValue": "'#b #f'",
-      "description": "CSS selector for the application footer.",
+      "description": "CSS selector for an element outside the app layout that stays at the bottom of the page.
+The app layout measures the height of this element and keeps its content and panels above it.
+The default \`'#b #f'\` matches only an element with ID \`f\` inside an element with ID \`b\`.",
       "name": "footerSelector",
       "optional": true,
       "type": "string",
     },
     {
       "defaultValue": "'#b #h'",
-      "description": "CSS selector for the application header.",
+      "description": "CSS selector for an element outside the app layout that stays at the top of the page, usually the wrapper of a top navigation.
+The app layout measures the height of this element and places its navigation, drawers and sticky elements below it.
+The app layout does not position the element itself: keep it in view while the page scrolls, for example with \`position: sticky\` and \`top: 0\`.
+The default \`'#b #h'\` matches only an element with ID \`h\` inside an element with ID \`b\`.
+For example, wrap the top navigation in \`<div id="top-nav">\` and set \`headerSelector="#top-nav"\`.",
       "name": "headerSelector",
       "optional": true,
       "type": "string",
@@ -2169,14 +2175,20 @@ If not set, a corresponding trigger button is not displayed, while the drawer mi
     },
     {
       "defaultValue": "'#b #f'",
-      "description": "CSS selector for the application footer.",
+      "description": "CSS selector for an element outside the app layout that stays at the bottom of the page.
+The app layout measures the height of this element and keeps its content and panels above it.
+The default \`'#b #f'\` matches only an element with ID \`f\` inside an element with ID \`b\`.",
       "name": "footerSelector",
       "optional": true,
       "type": "string",
     },
     {
       "defaultValue": "'#b #h'",
-      "description": "CSS selector for the application header.",
+      "description": "CSS selector for an element outside the app layout that stays at the top of the page, usually the wrapper of a top navigation.
+The app layout measures the height of this element and places its navigation, drawers and sticky elements below it.
+The app layout does not position the element itself: keep it in view while the page scrolls, for example with \`position: sticky\` and \`top: 0\`.
+The default \`'#b #h'\` matches only an element with ID \`h\` inside an element with ID \`b\`.
+For example, wrap the top navigation in \`<div id="top-nav">\` and set \`headerSelector="#top-nav"\`.",
       "name": "headerSelector",
       "optional": true,
       "type": "string",
