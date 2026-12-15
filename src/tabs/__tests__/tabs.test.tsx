@@ -1083,6 +1083,35 @@ describe('Tabs', () => {
       expect(getFirstTabLinkElementId()).toEqual(firstTabLinkElementId);
     });
 
+    test('re-renders once when the container width changes and the overflow stays the same', () => {
+      let notifyResize: ResizeObserverCallback = () => {};
+      const OriginalResizeObserver = window.ResizeObserver;
+      window.ResizeObserver = class {
+        constructor(callback: ResizeObserverCallback) {
+          notifyResize = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+
+      try {
+        let commits = 0;
+        const { wrapper } = renderTabs(
+          <React.Profiler id="tabs" onRender={() => commits++}>
+            <Tabs tabs={defaultTabs} />
+          </React.Profiler>
+        );
+        commits = 0;
+        const size = [{ inlineSize: 500, blockSize: 0 }];
+        const entry = { target: wrapper.getElement(), contentBoxSize: size, borderBoxSize: size };
+        act(() => notifyResize([entry as unknown as ResizeObserverEntry], {} as ResizeObserver));
+        expect(commits).toBe(1);
+      } finally {
+        window.ResizeObserver = OriginalResizeObserver;
+      }
+    });
+
     describe('Scroll buttons', () => {
       let wrapper: TabsWrapper;
 

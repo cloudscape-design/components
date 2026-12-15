@@ -160,11 +160,22 @@ export function TabHeaderBar({
   }, [hasActionOrDismissible, hadActionOrDismissible]);
 
   useEffect(() => {
-    if (headerBarRef.current) {
-      setHorizontalOverflow(hasHorizontalOverflow(headerBarRef.current, inlineStartOverflowButton));
-      setInlineStartOverflow(hasInlineStartOverflow(headerBarRef.current));
-      setInlineEndOverflow(hasInlineEndOverflow(headerBarRef.current));
+    const headerBar = headerBarRef.current;
+    if (headerBar) {
+      const nextHorizontalOverflow = hasHorizontalOverflow(headerBar, inlineStartOverflowButton);
+      const nextInlineStartOverflow = hasInlineStartOverflow(headerBar);
+      const nextInlineEndOverflow = hasInlineEndOverflow(headerBar);
+      if (nextHorizontalOverflow !== horizontalOverflow) {
+        setHorizontalOverflow(nextHorizontalOverflow);
+      }
+      if (nextInlineStartOverflow !== inlineStartOverflow) {
+        setInlineStartOverflow(nextInlineStartOverflow);
+      }
+      if (nextInlineEndOverflow !== inlineEndOverflow) {
+        setInlineEndOverflow(nextInlineEndOverflow);
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [widthChange, tabs]);
 
   const scrollIntoViewIfPossible = (smooth: boolean) => {
