@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import clsx from 'clsx';
 
-import { useResizeObserver, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
+import { useUniqueId } from '@cloudscape-design/component-toolkit/internal';
 
 import Dropdown from '../dropdown/internal';
 import { useInternalI18n } from '../i18n/context';
@@ -20,7 +20,7 @@ import { SomeRequired } from '../internal/types';
 import { getDropdownMinWidth } from '../internal/utils/get-dropdown-min-width';
 import { joinStrings } from '../internal/utils/strings';
 import Filter from '../select/parts/filter';
-import Trigger from '../select/parts/trigger';
+import Trigger, { useTriggerWidth } from '../select/parts/trigger';
 import VirtualList from '../select/parts/virtual-list';
 import { composeDropdownContent } from '../select/utils/dropdown-customization';
 import { TokenGroupProps } from '../token-group/interfaces';
@@ -147,9 +147,7 @@ const InternalMultiselect = React.forwardRef(
       />
     );
 
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
-    useResizeObserver(triggerRef, entry => setTriggerWidth(entry.borderBoxWidth));
+    const [triggerWidth, triggerRef] = useTriggerWidth(!!inlineLabelText);
 
     const trigger = (
       <Trigger

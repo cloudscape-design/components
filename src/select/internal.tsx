@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import clsx from 'clsx';
 
-import { useMergeRefs, useResizeObserver, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
+import { useMergeRefs, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
 import Dropdown from '../dropdown/internal';
 import { useInternalI18n } from '../i18n/context.js';
@@ -29,7 +29,7 @@ import { joinStrings } from '../internal/utils/strings/join-strings.js';
 import { OptionGroup } from '../types/option';
 import { SelectProps } from './interfaces';
 import Filter from './parts/filter';
-import Trigger from './parts/trigger';
+import Trigger, { useTriggerWidth } from './parts/trigger';
 import VirtualList from './parts/virtual-list';
 import { composeDropdownContent } from './utils/dropdown-customization';
 import { useSelect } from './utils/use-select';
@@ -129,9 +129,7 @@ const InternalSelect = React.forwardRef(
     );
 
     const rootRef = useRef<HTMLDivElement>(null);
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
-    useResizeObserver(triggerRef, entry => setTriggerWidth(entry.borderBoxWidth));
+    const [triggerWidth, triggerRef] = useTriggerWidth(!!inlineLabelText);
 
     const selfControlId = useUniqueId('trigger');
     const controlId = formFieldContext.controlId ?? selfControlId;
