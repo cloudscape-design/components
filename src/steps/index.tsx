@@ -16,6 +16,7 @@ const Steps = ({ steps, orientation = 'vertical', connectorLines = 'visible', ..
   const baseProps = getBaseProps(props);
   const baseComponentProps = useBaseComponent('Steps', {
     props: { orientation, connectorLines },
+    metadata: { hasAnnotation: steps.some(step => Boolean(step.annotation)) },
   });
   const externalProps = getExternalProps(props);
 
