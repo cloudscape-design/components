@@ -332,6 +332,19 @@ describe('List - Sortable', () => {
       expect(canAutoScroll(outer)).toBe(true);
     });
 
+    test('scrolls only the nearest scroll container when moving an item with the keyboard', async () => {
+      const { outer, handle } = renderInScrollContainers({ innerScrolls: false });
+      Object.defineProperty(outer, 'scrollHeight', { configurable: true, value: 1000 });
+      Object.defineProperty(outer, 'clientHeight', { configurable: true, value: 100 });
+      outer.scrollTo = jest.fn();
+
+      await interact(() => pressKey(handle, 'Space'));
+      await interact(() => pressKey(handle, 'ArrowDown'));
+
+      expect(outer.scrollTo).not.toHaveBeenCalled();
+      await interact(() => pressKey(handle, 'Escape'));
+    });
+
     test('ignores ancestors that only scroll horizontally', async () => {
       const { container } = render(
         <div data-testid="outer" style={{ overflowY: 'auto' }}>

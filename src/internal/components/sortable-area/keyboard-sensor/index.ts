@@ -33,6 +33,7 @@ export type KeyboardAndUAPCoordinateGetter = (
 type KeyboardAndUAPSensorOptions = KeyboardSensorOptions & {
   coordinateGetter: KeyboardAndUAPCoordinateGetter;
   onActivation?({ event }: { event: KeyboardEvent | MouseEvent }): void;
+  canScroll?(element: Element): boolean;
 };
 
 export class KeyboardAndUAPSensor implements SensorInstance {
@@ -138,7 +139,9 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     });
 
     if (newCoordinates) {
-      const { scrollableAncestors } = context.current;
+      const scrollableAncestors = context.current.scrollableAncestors.filter(
+        element => options.canScroll?.(element) ?? true
+      );
 
       const scrolled = applyScroll({ currentCoordinates, direction, newCoordinates, scrollableAncestors });
 

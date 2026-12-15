@@ -30,16 +30,17 @@ export default function SortableArea<Item>({
   disableReorder,
   i18nStrings,
 }: SortableAreaProps<Item>) {
+  const { autoScroll, canScroll, setAutoScrollBoundary } = useScopedAutoScroll();
   const { activeItemId, setActiveItemId, collisionDetection, handleKeyDown, sensors, isKeyboard } =
     useDragAndDropReorder({
       items,
       itemDefinition,
+      canScroll,
     });
   const activeItem = activeItemId ? items.find(item => itemDefinition.id(item) === activeItemId) : null;
   const isDragging = activeItemId !== null;
   const announcements = useLiveAnnouncements({ items, itemDefinition, isDragging, ...i18nStrings });
   const portalContainer = usePortalContainer();
-  const { autoScroll, setAutoScrollBoundary } = useScopedAutoScroll();
   return (
     <DndContext
       sensors={sensors}
@@ -124,17 +125,15 @@ export default function SortableArea<Item>({
 }
 
 // dnd-kit auto-scrolls every scrollable ancestor up to the first fixed-position element, outermost first by default
-// (https://github.com/clauderic/dnd-kit/issues/1893). Restrict it to the sortable area's nearest scroll container so
-// that dragging inside e.g. a sticky drawer does not scroll unrelated outer containers. The boundary is the nearest
-// ancestor with a scrolling overflow-y even if its content does not currently overflow: such a container then simply
-// has nothing to auto-scroll, rather than letting the outer containers scroll instead. Without such an ancestor,
-// all containers (including the window) remain eligible.
+// (https://github.com/clauderic/dnd-kit/issues/1893). Restrict it, and the keyboard sensor's scrolling, to the sortable
+// area's nearest scroll container so that dragging inside e.g. a sticky drawer does not scroll unrelated outer
+// containers. The boundary is the nearest ancestor with a scrolling overflow-y even if its content does not currently
+// overflow: such a container then simply has nothing to auto-scroll, rather than letting the outer containers scroll
+// instead. Without such an ancestor, all containers (including the window) remain eligible.
 function useScopedAutoScroll() {
   const boundaryRef = useRef<HTMLElement | null>(null);
-  const autoScroll: AutoScrollOptions = {
-    order: TraversalOrder.ReversedTreeOrder,
-    canScroll: element => !boundaryRef.current || boundaryRef.current.contains(element),
-  };
+  const canScroll = (element: Element) => !boundaryRef.current || boundaryRef.current.contains(element);
+  const autoScroll: AutoScrollOptions = { order: TraversalOrder.ReversedTreeOrder, canScroll };
   const setAutoScrollBoundary = (dragStartTarget: EventTarget | null) => {
     let element = isElement(dragStartTarget) ? dragStartTarget : null;
     while (element && !isHTMLElement(element)) {
@@ -142,7 +141,7 @@ function useScopedAutoScroll() {
     }
     boundaryRef.current = element ? (getFirstScrollableParent(element, { requireOverflow: false }) ?? null) : null;
   };
-  return { autoScroll, setAutoScrollBoundary };
+  return { autoScroll, canScroll, setAutoScrollBoundary };
 }
 
 function usePortalContainer() {

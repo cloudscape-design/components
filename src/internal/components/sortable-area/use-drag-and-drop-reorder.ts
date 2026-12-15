@@ -37,9 +37,11 @@ import { EventName } from './keyboard-sensor/utilities/events';
 export default function useDragAndDropReorder<Item>({
   items,
   itemDefinition,
+  canScroll,
 }: {
   items: readonly Item[];
   itemDefinition: SortableAreaProps.ItemDefinition<Item>;
+  canScroll: (element: Element) => boolean;
 }) {
   const isKeyboard = useRef(false);
   const positionDelta = useRef(0);
@@ -150,6 +152,7 @@ export default function useDragAndDropReorder<Item>({
       onActivation: () => {
         isKeyboard.current = true;
       },
+      canScroll,
     })
   );
 
