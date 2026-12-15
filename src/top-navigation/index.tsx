@@ -15,7 +15,10 @@ export default function TopNavigation({
   visualContext = 'top-navigation',
   ...restProps
 }: TopNavigationProps) {
-  const baseComponentProps = useBaseComponent('TopNavigation');
+  const baseComponentProps = useBaseComponent('TopNavigation', {
+    props: { visualContext },
+    metadata: { hasCustomContent: Boolean(restProps.children) },
+  });
   return (
     <InternalTopNavigation {...baseComponentProps} utilities={utilities} visualContext={visualContext} {...restProps} />
   );
