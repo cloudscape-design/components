@@ -162,22 +162,35 @@ describe('filtering input', () => {
       return { container, wrapper };
     };
 
-    test.each([
-      ['a free text to an operator step', 'str', 'string', '401px', '335px', '335px'],
-      ['an operator to a property value step', 'string', 'string=', '335px', '305px', '305px'],
-      ['the same free text step, without value suggestions', 'xyz', 'longfreetext', '300px', '300px', '317px'],
-    ])(
-      'when the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s',
-      (_, before, after, first, applied, modelled) => {
-        const { container, wrapper } = openWith(before);
-        expect(geometry.appliedLayout(container).inlineSize).toBe(first);
-        act(() => wrapper.setInputValue(after));
-        expect(geometry.appliedLayout(container).inlineSize).toBe(applied);
+    const checkLayout = (
+      _: string,
+      before: string,
+      after: string,
+      first: string,
+      applied: string,
+      modelled: string
+    ) => {
+      const { container, wrapper } = openWith(before);
+      expect(geometry.appliedLayout(container).inlineSize).toBe(first);
+      act(() => wrapper.setInputValue(after));
+      expect(geometry.appliedLayout(container).inlineSize).toBe(applied);
 
-        const fresh = openWith(after);
-        expect(geometry.appliedLayout(fresh.container).inlineSize).toBe(modelled);
-      }
-    );
+      const fresh = openWith(after);
+      expect(geometry.appliedLayout(fresh.container).inlineSize).toBe(modelled);
+    };
+
+    describe('when the content key changes', () => {
+      test.each([
+        ['a free text to an operator step', 'str', 'string', '401px', '335px', '335px'],
+        ['an operator to a property value step', 'string', 'string=', '335px', '305px', '305px'],
+      ])('the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s', checkLayout);
+    });
+
+    describe('when the content key remains unchanged', () => {
+      test.each([
+        ['the same free text step, without value suggestions', 'xyz', 'longfreetext', '300px', '300px', '317px'],
+      ])('the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s', checkLayout);
+    });
   });
 
   test('can be focused using the property filter ref', () => {
