@@ -32,6 +32,26 @@ type DrawerInternalProps = DrawerProps &
     __ref?: React.Ref<DrawerProps.Ref>;
   };
 
+function DrawerFooter({
+  rootRef,
+  drawerRef,
+  isPositioned,
+  children,
+}: {
+  rootRef: RefObject<HTMLElement>;
+  drawerRef: RefObject<HTMLElement>;
+  isPositioned: boolean;
+  children: React.ReactNode;
+}) {
+  const footerRef = useRef<HTMLDivElement>(null);
+  const { isSticky } = useStickyFooter({ rootRef, drawerRef, footerRef, isPositioned });
+  return (
+    <div ref={footerRef} className={clsx(styles.footer, isSticky && styles['is-sticky'])}>
+      {children}
+    </div>
+  );
+}
+
 export function DrawerImplementation({
   header,
   footer,
@@ -60,7 +80,6 @@ export function DrawerImplementation({
   ...restProps
 }: DrawerInternalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
   const returnFocusTargetRef = useRef<HTMLElement | null>(null);
 
   const baseProps = getBaseProps(restProps);
@@ -135,13 +154,6 @@ export function DrawerImplementation({
   const isPositioned = position === 'absolute' || position === 'fixed';
   const wrapPositionedBody = (content: React.ReactNode) =>
     isPositioned ? <div className={styles['positioned-body']}>{content}</div> : content;
-  const { isSticky: isFooterSticky } = useStickyFooter({
-    rootRef: __internalRootRef as RefObject<HTMLElement>,
-    drawerRef: containerRef,
-    footerRef,
-    isPositioned,
-  });
-
   const showBackdrop = backdrop && (position === 'fixed' || position === 'absolute');
   const trapFocus = focusBehavior?.trapFocus ?? showBackdrop;
 
@@ -216,14 +228,13 @@ export function DrawerImplementation({
                   <BuiltInErrorBoundary>{children}</BuiltInErrorBoundary>
                 </div>
                 {footer && (
-                  <div
-                    ref={footerRef}
-                    className={clsx(styles.footer, {
-                      [styles['is-sticky']]: isFooterSticky,
-                    })}
+                  <DrawerFooter
+                    rootRef={__internalRootRef as RefObject<HTMLElement>}
+                    drawerRef={containerRef}
+                    isPositioned={isPositioned}
                   >
                     {footer}
-                  </div>
+                  </DrawerFooter>
                 )}
               </>
             )

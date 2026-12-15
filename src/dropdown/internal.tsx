@@ -101,6 +101,7 @@ interface TransitionContentProps {
   interior: boolean;
   isRefresh: boolean;
   dropdownRef: React.RefObject<HTMLDivElement>;
+  onResize: () => void;
   verticalContainerRef: React.RefObject<HTMLDivElement>;
   expandToViewport?: boolean;
   minWidth?: string;
@@ -131,6 +132,7 @@ const TransitionContent = ({
   interior,
   isRefresh,
   dropdownRef,
+  onResize,
   verticalContainerRef,
   expandToViewport,
   minWidth,
@@ -152,6 +154,7 @@ const TransitionContent = ({
   styleClassNames,
 }: TransitionContentProps) => {
   const contentRef = useMergeRefs(dropdownRef, transitionRef);
+  useResizeObserver(dropdownRef, onResize);
   const dropdownStyles: Record<string, string> = {};
   if (minWidth) {
     dropdownStyles[customCssProps.dropdownDefaultMinWidth] = minWidth;
@@ -400,8 +403,6 @@ const InternalDropdown = ({
     }
   };
 
-  useResizeObserver(dropdownRef, fixStretching);
-
   const previousLayout = useRef({ open: false, interior, matchTriggerWidth, isMobile, expandToViewport });
   useLayoutEffect(() => {
     // When an opted-in dropdown is re-laid out only because its content changed, keep it above or below the trigger.
@@ -648,6 +649,7 @@ const InternalDropdown = ({
                 onFocusLeave={focusLeaveHandler}
                 isRefresh={isRefresh}
                 dropdownRef={dropdownRef}
+                onResize={fixStretching}
                 verticalContainerRef={verticalContainerRef}
                 position={position}
                 id={dropdownContentId}

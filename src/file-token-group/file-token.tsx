@@ -8,6 +8,7 @@ import { useResizeObserver, useUniqueId } from '@cloudscape-design/component-too
 
 import InternalBox from '../box/internal.js';
 import { FormFieldError, FormFieldWarning } from '../form-field/internal';
+import { useEffectOnUpdate } from '../internal/hooks/use-effect-on-update';
 import InternalSpaceBetween from '../space-between/internal.js';
 import InternalSpinner from '../spinner/internal.js';
 import InternalToken from '../token/internal.js';
@@ -79,17 +80,15 @@ function InternalFileToken({
 
   const getDismissLabel = (fileIndex: number) => i18nStrings?.removeFileAriaLabel?.(fileIndex, file.name);
 
-  function isEllipsisActive() {
+  function measureTruncation() {
     const span = fileNameRef.current;
     const container = fileNameContainerRef.current;
-
-    if (span && container) {
-      return span.offsetWidth >= container.offsetWidth;
-    }
-    return false;
+    setIsTruncated(!!span && !!container && span.offsetWidth >= container.offsetWidth);
   }
 
-  useResizeObserver(fileNameContainerRef, () => setIsTruncated(isEllipsisActive()));
+  useResizeObserver(fileNameContainerRef, measureTruncation);
+  // Replacing a file can change the text width without resizing the token.
+  useEffectOnUpdate(measureTruncation, [file.name]);
 
   const fileIsSingleRow =
     !showFileLastModified && !showFileSize && (!groupContainsImage || (groupContainsImage && !showFileThumbnail));

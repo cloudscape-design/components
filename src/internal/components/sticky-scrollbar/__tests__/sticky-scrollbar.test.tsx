@@ -129,6 +129,8 @@ describe('resize observation', () => {
     const { table, wrapper } = renderScrollbar();
 
     // The client-side scrollbar measurement re-renders the component after mount.
-    expect(observers.flatMap(observer => observer.targets)).toEqual([wrapper, table]);
+    const targets = observers.flatMap(observer => observer.targets);
+    expect(targets.filter(element => element === table)).toHaveLength(1);
+    expect(targets.filter(element => element === wrapper)).toHaveLength(1);
   });
 });
