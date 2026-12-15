@@ -503,7 +503,7 @@ describe('Dropdown Component', () => {
       </>
     );
     const element = (props: {
-      key: string;
+      contentKey: string;
       rows: number;
       open?: boolean;
       expandToViewport?: boolean;
@@ -512,12 +512,12 @@ describe('Dropdown Component', () => {
       maxWidth?: 'trigger';
       interior?: boolean;
     }) => {
-      const { key, rows: count, open = true, expandToViewport = false, preserve = true, ...extra } = props;
+      const { contentKey, rows: count, open = true, expandToViewport = false, preserve = true, ...extra } = props;
       return (
         <Dropdown
           trigger={<button />}
           open={open}
-          contentKey={key}
+          contentKey={contentKey}
           content={rows(count)}
           expandToViewport={expandToViewport}
           __preserveSideOnContentKeyChange={preserve}
@@ -546,28 +546,28 @@ describe('Dropdown Component', () => {
       return geometry.appliedLayout();
     };
     const renderTall = (props: { expandToViewport?: boolean; preserve?: boolean } = {}) => {
-      const result = render(element({ key: 'a', rows: 5, ...props }));
+      const result = render(element({ contentKey: 'a', rows: 5, ...props }));
       expect(geometry.appliedLayout()).toMatchObject(above);
       return result;
     };
 
     test.each([false, true])('keeps the side after a content key change when opted in, expandToViewport=%s', etv => {
       const { rerender } = renderTall({ expandToViewport: etv });
-      rerender(element({ key: 'b', rows: 1, expandToViewport: etv }));
+      rerender(element({ contentKey: 'b', rows: 1, expandToViewport: etv }));
       expect(geometry.appliedLayout()).toMatchObject(above);
-      expect(laidOutFor(element({ key: 'b', rows: 1, expandToViewport: etv }))).toMatchObject(below);
+      expect(laidOutFor(element({ contentKey: 'b', rows: 1, expandToViewport: etv }))).toMatchObject(below);
     });
 
     test('does not keep the side of an earlier opening when the dropdown is opened again', () => {
       const { rerender } = renderTall();
-      rerender(element({ key: 'b', rows: 1, open: false }));
-      rerender(element({ key: 'b', rows: 1 }));
+      rerender(element({ contentKey: 'b', rows: 1, open: false }));
+      rerender(element({ contentKey: 'b', rows: 1 }));
       expect(geometry.appliedLayout()).toMatchObject(below);
     });
 
     test.each([false, true])('does not keep the side by default, expandToViewport=%s', etv => {
       const { rerender } = renderTall({ expandToViewport: etv, preserve: false });
-      rerender(element({ key: 'b', rows: 1, expandToViewport: etv, preserve: false }));
+      rerender(element({ contentKey: 'b', rows: 1, expandToViewport: etv, preserve: false }));
       expect(geometry.appliedLayout()).toMatchObject(below);
     });
 
@@ -575,7 +575,7 @@ describe('Dropdown Component', () => {
       'does not keep the side when expandToViewport changes together with the content key, from %s',
       from => {
         const { rerender } = renderTall({ expandToViewport: from });
-        rerender(element({ key: 'b', rows: 1, expandToViewport: !from }));
+        rerender(element({ contentKey: 'b', rows: 1, expandToViewport: !from }));
         expect(geometry.appliedLayout()).toMatchObject(below);
       }
     );
@@ -583,12 +583,12 @@ describe('Dropdown Component', () => {
     describe('does not keep the side when a sizing input changes, with or without a content key change', () => {
       test.each([false, true])('matchTriggerWidth, content key change=%s', changesKey => {
         const { rerender } = renderTall();
-        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1, minWidth: 'trigger', maxWidth: 'trigger' }));
+        rerender(element({ contentKey: changesKey ? 'b' : 'a', rows: 1, minWidth: 'trigger', maxWidth: 'trigger' }));
         expect(geometry.appliedLayout()).toMatchObject(below);
       });
       test.each([false, true])('interior, content key change=%s', changesKey => {
         const { rerender } = renderTall();
-        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1, interior: true }));
+        rerender(element({ contentKey: changesKey ? 'b' : 'a', rows: 1, interior: true }));
         // An interior dropdown has no drop-up class. One below its trigger is positioned from its top edge, which is at the
         // top of the trigger.
         expect(geometry.appliedLayout()).toMatchObject({ side: 'below', offset: '568px' });
@@ -596,7 +596,7 @@ describe('Dropdown Component', () => {
       test.each([false, true])('mobile breakpoint, content key change=%s', changesKey => {
         const { rerender } = renderTall();
         (useMobile as jest.Mock).mockReturnValue(true);
-        rerender(element({ key: changesKey ? 'b' : 'a', rows: 1 }));
+        rerender(element({ contentKey: changesKey ? 'b' : 'a', rows: 1 }));
         // On mobile less space is reserved around the dropdown: 149px below the trigger instead of 118px.
         expect(geometry.appliedLayout()).toMatchObject({ side: 'below', maxBlockSize: '140px' });
       });
@@ -604,7 +604,7 @@ describe('Dropdown Component', () => {
 
     test('lets a window scroll after a content key change choose the side again', () => {
       const { rerender } = renderTall();
-      rerender(element({ key: 'b', rows: 1 }));
+      rerender(element({ contentKey: 'b', rows: 1 }));
       expect(geometry.appliedLayout()).toMatchObject(above);
       fireEvent.scroll(window);
       expect(geometry.appliedLayout()).toMatchObject(below);
