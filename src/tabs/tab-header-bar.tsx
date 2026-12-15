@@ -149,25 +149,24 @@ export function TabHeaderBar({
     }
   }, [hasActionOrDismissible, hadActionOrDismissible]);
 
-  // Compare first: `tabs` is often a new array on every render, and a same-value setState can still queue a render.
   useEffect(() => {
     const headerBar = headerBarRef.current;
-    if (!headerBar) {
-      return;
+    if (headerBar) {
+      const nextHorizontalOverflow = hasHorizontalOverflow(headerBar, inlineStartOverflowButton);
+      const nextInlineStartOverflow = hasInlineStartOverflow(headerBar);
+      const nextInlineEndOverflow = hasInlineEndOverflow(headerBar);
+      if (nextHorizontalOverflow !== horizontalOverflow) {
+        setHorizontalOverflow(nextHorizontalOverflow);
+      }
+      if (nextInlineStartOverflow !== inlineStartOverflow) {
+        setInlineStartOverflow(nextInlineStartOverflow);
+      }
+      if (nextInlineEndOverflow !== inlineEndOverflow) {
+        setInlineEndOverflow(nextInlineEndOverflow);
+      }
     }
-    const nextHorizontalOverflow = hasHorizontalOverflow(headerBar, inlineStartOverflowButton);
-    const nextInlineStartOverflow = hasInlineStartOverflow(headerBar);
-    const nextInlineEndOverflow = hasInlineEndOverflow(headerBar);
-    if (nextHorizontalOverflow !== horizontalOverflow) {
-      setHorizontalOverflow(nextHorizontalOverflow);
-    }
-    if (nextInlineStartOverflow !== inlineStartOverflow) {
-      setInlineStartOverflow(nextInlineStartOverflow);
-    }
-    if (nextInlineEndOverflow !== inlineEndOverflow) {
-      setInlineEndOverflow(nextInlineEndOverflow);
-    }
-  }, [widthChange, tabs, horizontalOverflow, inlineStartOverflow, inlineEndOverflow]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [widthChange, tabs]);
 
   const scrollIntoViewIfPossible = (smooth: boolean) => {
     if (!activeTabId) {
