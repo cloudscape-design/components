@@ -133,6 +133,30 @@ describe('File upload tokens', () => {
     expect(wrapper.findFileToken(2)!.findFileThumbnail()).not.toBe(null);
   });
 
+  test('thumbnail image has no src attribute until the preview URL exists', () => {
+    const wrapper = render({ items: [{ file: file2 }], showFileThumbnail: true });
+    const image = wrapper.findFileToken(1)!.findFileThumbnail().find('img')!.getElement();
+    expect(image).not.toHaveAttribute('src');
+  });
+
+  test('thumbnail image uses the preview URL and revokes it on unmount', () => {
+    const createObjectURL = jest.fn(() => 'blob:preview');
+    const revokeObjectURL = jest.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    try {
+      const { container, unmount } = testingLibraryRender(
+        <FileTokenGroup {...defaultProps} items={[{ file: file2 }]} showFileThumbnail={true} />
+      );
+      const image = createWrapper(container).findFileTokenGroup()!.findFileToken(1)!.findFileThumbnail().find('img')!;
+      expect(image.getElement()).toHaveAttribute('src', 'blob:preview');
+      unmount();
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+    } finally {
+      delete (URL as Partial<typeof URL>).createObjectURL;
+      delete (URL as Partial<typeof URL>).revokeObjectURL;
+    }
+  });
+
   test('selected file size can be customized', () => {
     const wrapper = render({
       items: [{ file: file1 }],

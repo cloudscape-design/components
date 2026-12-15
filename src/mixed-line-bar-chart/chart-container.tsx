@@ -228,7 +228,7 @@ export default function ChartContainer<T extends ChartDataTypes>({
   const { isPopoverOpen, isPopoverPinned, showPopover, pinPopover, hidePopover, dismissPopover } = usePopover();
 
   // Allows to add a delay between popover is dismissed and handlers are enabled to prevent immediate popover reopening.
-  const [isHandlersDisabled, setHandlersDisabled] = useState(false);
+  const [isHandlersDisabledState, setHandlersDisabled] = useState(false);
   useEffect(() => {
     if (isPopoverPinned) {
       setHandlersDisabled(true);
@@ -237,6 +237,10 @@ export default function ChartContainer<T extends ChartDataTypes>({
       return () => clearTimeout(timeoutId);
     }
   }, [isPopoverPinned]);
+  // The state above is only updated in an effect, after the popover has been pinned. Pinning moves the focus to the
+  // popover, which can scroll the chart away from the pointer. The resulting mouseout must not unpin the popover,
+  // even if it arrives before the effect has re-rendered the chart.
+  const isHandlersDisabled = isHandlersDisabledState || isPopoverPinned;
 
   const highlightSeries = useCallback(
     (series: MixedLineBarChartProps.ChartSeries<T> | null) => {

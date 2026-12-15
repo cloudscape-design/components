@@ -497,13 +497,15 @@ describe('Details popover', () => {
     })
   );
 
-  (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+  test(
     'scrolls if necessary on click',
     setupTest('#/bar-chart/drilldown', async page => {
       await page.setWindowSize({ width: 360, height: 650 });
-      await page.windowScrollTo({ top: 150 });
       const barChart = createWrapper().findBarChart();
       const barGroup = barChart.findBarGroups().get(1).toSelector();
+      // The page can be shorter than the scroll offset until the chart has rendered.
+      await page.waitForVisible(barGroup);
+      await page.windowScrollTo({ top: 150 });
       await expect(page.getWindowScroll().then(s => s.top)).resolves.toBe(150);
       await page.clickBarGroup(barGroup);
       await page.waitForVisible(barChart.findDetailPopover().toSelector());
@@ -512,13 +514,15 @@ describe('Details popover', () => {
     })
   );
 
-  (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+  test(
     'does not scroll on hover',
     setupTest('#/bar-chart/drilldown', async page => {
       await page.setWindowSize({ width: 360, height: 650 });
-      await page.windowScrollTo({ top: 150 });
       const barChart = createWrapper().findBarChart();
       const barGroup = barChart.findBarGroups().get(1).toSelector();
+      // The page can be shorter than the scroll offset until the chart has rendered.
+      await page.waitForVisible(barGroup);
+      await page.windowScrollTo({ top: 150 });
       await expect(page.getWindowScroll().then(s => s.top)).resolves.toBe(150);
       await page.hoverElement(barGroup);
       await page.waitForVisible(barChart.findDetailPopover().toSelector());
@@ -532,7 +536,7 @@ describe('Details popover', () => {
     })
   );
 
-  (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+  test(
     'scrolls if necessary on click inside a scrollable container',
     setupTest('#/bar-chart/in-modal', async page => {
       await page.setWindowSize({ width: 360, height: 650 });
@@ -544,8 +548,12 @@ describe('Details popover', () => {
       await expect(page.getElementScroll(modalSelector)).resolves.toEqual({ left: 0, top: 400 });
       const barChart = wrapper.findBarChart();
       const barGroup = barChart.findBarGroups().get(1).toSelector();
-      await page.clickBarGroup(barGroup);
+      // A click that arrives before the chart has rendered the hover state only opens the popover instead of pinning
+      // it. WebDriver moves and clicks within a few milliseconds, so wait for the hover popover first.
+      await page.hoverElement(barGroup);
       await page.waitForVisible(barChart.findDetailPopover().toSelector());
+      await page.clickBarGroup(barGroup);
+      await page.waitForVisible(barChart.findDetailPopover().findDismissButton().toSelector());
       await expect(page.getText(barChart.findDetailPopover().findHeader().toSelector())).resolves.toContain('Apr 2023');
       await expect(page.getElementScroll(modalSelector)).resolves.toEqual({ left: 0, top: modalTop });
     })

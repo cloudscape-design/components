@@ -9,6 +9,14 @@ interface PermutationsViewProps<T> {
   render: (props: T, index?: number) => React.ReactElement;
 }
 
+function hasOwn(value: object, property: string) {
+  return Object.prototype.hasOwnProperty.call(value, property);
+}
+
+function isElementWithoutOwner(value: any) {
+  return Boolean(value && value.$$typeof && hasOwn(value, 'props') && hasOwn(value, 'key') && !hasOwn(value, '_owner'));
+}
+
 function formatValue(key: string, value: any) {
   if (typeof value === 'function') {
     // Function source changes with minification, so it would make the permutation ID differ between builds.
@@ -21,9 +29,7 @@ function formatValue(key: string, value: any) {
     // the permutation ID is the same in every React version, and the same as the ID in the builds the screenshot
     // tests compare with.
     return JSON.stringify(value, (innerKey, nested) =>
-      nested && nested.$$typeof && 'props' in nested && 'key' in nested && !('_owner' in nested)
-        ? { ...nested, _owner: null }
-        : nested
+      isElementWithoutOwner(nested) ? { ...nested, _owner: null } : nested
     );
   }
   return value;

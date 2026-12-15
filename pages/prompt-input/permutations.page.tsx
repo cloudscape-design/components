@@ -253,6 +253,12 @@ export default function PromptInputPermutations() {
                 /*empty handler to suppress react controlled property warning*/
               }}
               {...permutation}
+              // Token ids are rendered as DOM ids, so they must be unique across the permutations on this page.
+              tokens={permutation.tokens?.map(token =>
+                token.type === 'reference' || token.type === 'trigger'
+                  ? { ...token, id: `${index}-${token.id}` }
+                  : token
+              )}
             />
           )}
         />

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
 import { AutoScrollOptions, TraversalOrder } from '@dnd-kit/core';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
 import TestI18nProvider from '../../../lib/components/i18n/testing';
 import List, { ListProps } from '../../../lib/components/list';
@@ -148,6 +148,129 @@ describe('List - Sortable', () => {
     expect(wrapper.findItemByIndex(1)!.getElement()).toHaveTextContent('Item 2');
     expect(wrapper.findItemByIndex(2)!.getElement()).toHaveTextContent('Item 1');
     await expectAnnouncement('Item moved from position 1 to position 2 of 3');
+  });
+
+  test('cancels reordering with Escape when an ancestor stops the keydown from reaching the document', async () => {
+    const { wrapper } = renderSortableList();
+    // React 17+ listens at the root container and stops Escape there. React 16 listens at the document.
+    wrapper.getElement().addEventListener('keydown', event => event.key === 'Escape' && event.stopPropagation());
+    const dragHandle = wrapper.findItemByIndex(1)!.findDragHandle()!.getElement();
+    pressKey(dragHandle, 'Space');
+    await expectAnnouncement('Picked up item at position 1 of 3');
+    pressKey(dragHandle, 'ArrowDown');
+    await expectAnnouncement('Moving item to position 2 of 3');
+    pressKey(dragHandle, 'Escape');
+    await expectAnnouncement('Reordering canceled');
+  });
+
+  describe('when the list is unmounted during a keyboard drag', () => {
+    function Page({ show }: { show: boolean }) {
+      const [keys, setKeys] = React.useState<string[]>([]);
+      return (
+        <div onKeyDown={event => setKeys(previous => [...previous, event.key])}>
+          <button data-testid="outside">outside</button>
+          <output data-testid="keys">{keys.join(',')}</output>
+          {show && (
+            <List items={defaultItems} renderItem={item => ({ id: item.id, content: item.content })} sortable={true} />
+          )}
+        </div>
+      );
+    }
+
+    // `unmountAfter`: the milliseconds that pass between starting the drag and unmounting the list.
+    async function startDragAndUnmount(unmountAfter: number) {
+      jest.useFakeTimers();
+      const { rerender, getByTestId } = render(<Page show={true} />);
+      const handle = createWrapper().findList()!.findItemByIndex(1)!.findDragHandle()!.getElement();
+      pressKey(handle, 'Space');
+      await act(async () => {
+        await Promise.resolve();
+      });
+      act(() => void jest.advanceTimersByTime(unmountAfter));
+      rerender(<Page show={false} />);
+      act(() => void jest.advanceTimersByTime(10));
+      return getByTestId;
+    }
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    test.each([
+      ['before the keyboard listeners are added', 0],
+      ['after the keyboard listeners were added', 10],
+    ])('does not swallow the Escape that follows, unmounted %s', async (_name, unmountAfter) => {
+      // React 16 warns about the state update that cancels the drag in the unmounted drag and drop context.
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const getByTestId = await startDragAndUnmount(unmountAfter);
+      const documentListener = jest.fn();
+      document.addEventListener('keydown', documentListener);
+
+      const notDefaultPrevented = fireEvent.keyDown(getByTestId('outside'), { key: 'Escape', code: 'Escape' });
+      document.removeEventListener('keydown', documentListener);
+
+      expect(documentListener).toHaveBeenCalledTimes(1);
+      expect(notDefaultPrevented).toBe(true);
+      expect(getByTestId('keys')).toHaveTextContent('Escape');
+    });
+  });
+
+  describe('when only the dragged item is removed during a keyboard drag', () => {
+    const renderList = (items: Item[]) => (
+      <TestI18nProvider messages={i18nMessages}>
+        <List items={items} renderItem={item => ({ id: item.id, content: item.content })} sortable={true} />
+      </TestI18nProvider>
+    );
+
+    // dnd-kit ignores a new drag while it still considers an earlier one active.
+    test('cancels the drag when the item is removed before the keyboard listeners are added, so that the list can drag again', async () => {
+      const { container, rerender } = render(renderList(defaultItems));
+      const wrapper = createWrapper(container).findList()!;
+      const liveRegion = () => createWrapper().find('[aria-live="assertive"]')!.getElement();
+      pressKey(wrapper.findItemByIndex(2)!.findDragHandle()!.getElement(), 'Space');
+
+      // Removed right away, so that the sensor's timeout has not run yet.
+      rerender(renderList(defaultItems.filter(item => item.id !== 'item2')));
+      await act(() => new Promise(resolve => setTimeout(resolve, 10)));
+
+      pressKey(wrapper.findItemByIndex(1)!.findDragHandle()!.getElement(), 'Space');
+      await waitFor(() => expect(liveRegion()).toHaveTextContent('Picked up item at position 1 of 2'));
+    });
+  });
+
+  describe('keyboard drag with several moves', () => {
+    test('keeps the dragged element in the document at every step and ends normally', async () => {
+      const { wrapper, onSortingChange } = renderSortableList();
+      const handle = wrapper.findItemByIndex(1)!.findDragHandle()!.getElement();
+      const draggedItem = wrapper.findItemByIndex(1)!.getElement();
+      const removedFromDocument: Node[] = [];
+      const observer = new MutationObserver(records =>
+        records.forEach(record => record.removedNodes.forEach(node => removedFromDocument.push(node)))
+      );
+      observer.observe(wrapper.getElement(), { childList: true, subtree: true });
+      const nextTick = () => act(() => new Promise(resolve => setTimeout(resolve, 0)));
+
+      const press = async (key: string, announcement: string) => {
+        pressKey(handle, key);
+        await nextTick();
+        await expectAnnouncement(announcement);
+        expect(draggedItem.isConnected).toBe(true);
+      };
+
+      await press('Space', 'Picked up item at position 1 of 3');
+      await press('ArrowDown', 'Moving item to position 2 of 3');
+      await press('ArrowDown', 'Moving item to position 3 of 3');
+      await press('ArrowUp', 'Moving item to position 2 of 3');
+      expect(removedFromDocument).not.toContain(draggedItem);
+
+      await press('Space', 'Item moved from position 1 to position 2 of 3');
+      observer.disconnect();
+
+      expect(onSortingChange).toHaveBeenCalledTimes(1);
+      expect(wrapper.findItemByIndex(1)!.getElement()).toHaveTextContent('Item 2');
+      expect(wrapper.findItemByIndex(2)!.getElement()).toHaveTextContent('Item 1');
+    });
   });
 
   test('ignores other keys', async () => {

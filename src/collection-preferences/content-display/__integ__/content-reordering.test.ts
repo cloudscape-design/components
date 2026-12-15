@@ -4,7 +4,6 @@ import useBrowser from '@cloudscape-design/browser-test-tools/use-browser';
 
 import createWrapper from '../../../../lib/components/test-utils/selectors';
 import InternalDragHandleWrapper from '../../../../lib/components/test-utils/selectors/internal/drag-handle';
-import { isReact18OrNewer } from '../../../__integ__/utils';
 import ContentDisplayPageObject from './pages/content-display-page';
 
 const windowDimensions = {
@@ -144,7 +143,7 @@ describe('Collection preferences - Content Display preference', () => {
   });
 
   describe('reorders content with keyboard', () => {
-    (isReact18OrNewer ? test.skip : test)(
+    test(
       'cancels reordering when pressing Escape',
       setupTest(async page => {
         page.wrapper = createWrapper().findCollectionPreferences('.cp-1');
@@ -161,6 +160,8 @@ describe('Collection preferences - Content Display preference', () => {
 
         await expect(await page.containsOptionsInOrder(['Item 1', 'Item 2'])).toBe(true);
         await page.expectAnnouncement('Reordering canceled');
+        // Escape only cancels the reordering, it does not dismiss the modal.
+        await expect(page.isExisting(page.wrapper.findModal().toSelector())).resolves.toBe(true);
       })
     );
 

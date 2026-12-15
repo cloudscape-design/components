@@ -41,6 +41,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   private referenceCoordinates: Coordinates | undefined;
   private listeners: Listeners;
   private windowListeners: Listeners;
+  private attachTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private props: SensorProps<KeyboardAndUAPSensorOptions>) {
     const {
@@ -51,6 +52,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     this.listeners = new Listeners(getOwnerDocument(target));
     this.windowListeners = new Listeners(getWindow(target));
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleCancelKeyDown = this.handleCancelKeyDown.bind(this);
     this.handleCustomDirectionEvent = this.handleCustomDirectionEvent.bind(this);
     this.handleEnd = this.handleEnd.bind(this);
     this.handleCancel = this.handleCancel.bind(this);
@@ -66,7 +68,11 @@ export class KeyboardAndUAPSensor implements SensorInstance {
 
     this.props.event.target?.addEventListener(EventName.Blur, this.handleEnd);
 
-    setTimeout(() => {
+    this.attachTimeoutId = setTimeout(() => {
+      if (this.cancelIfDragNodeRemoved()) {
+        return;
+      }
+      this.listeners.add(EventName.Keydown, this.handleCancelKeyDown, true);
       this.listeners.add(EventName.Keydown, this.handleKeyDown);
       this.listeners.add(EventName.CustomDown, this.handleCustomDirectionEvent);
       this.listeners.add(EventName.CustomUp, this.handleCustomDirectionEvent);
@@ -84,7 +90,26 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     onStart(defaultCoordinates);
   }
 
+  // dnd-kit has no hook to tell a sensor that its context was unmounted, so a drag that is interrupted by an unmount
+  // (for example a modal that closes) never ends by itself. The dragged element being gone is the signal for it.
+  private isDragNodeRemoved() {
+    return !this.props.activeNode.node.current?.isConnected;
+  }
+
+  // Ends a drag whose element was removed without acting on the event, so that the keys that follow are not affected.
+  private cancelIfDragNodeRemoved() {
+    if (!this.isDragNodeRemoved()) {
+      return false;
+    }
+    this.detach();
+    this.props.onCancel();
+    return true;
+  }
+
   private handleKeyDown(event: Event) {
+    if (this.cancelIfDragNodeRemoved()) {
+      return;
+    }
     if (isKeyboardEvent(event)) {
       const { options } = this.props;
       const { keyboardCodes = defaultKeyboardCodes } = options;
@@ -92,11 +117,6 @@ export class KeyboardAndUAPSensor implements SensorInstance {
 
       if (keyboardCodes.end.indexOf(code) !== -1) {
         this.handleEnd(event);
-        return;
-      }
-
-      if (keyboardCodes.cancel.indexOf(code) !== -1) {
-        this.handleCancel(event);
         return;
       }
 
@@ -111,7 +131,24 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     }
   }
 
+  // Cancelling is handled in the capture phase. From React 17 on, React listens on the root container instead of
+  // the document, and the sortable area stops Escape from propagating from there so that it does not also close
+  // e.g. a modal. Escape would then never reach a document listener in the bubble phase.
+  private handleCancelKeyDown(event: Event) {
+    if (this.cancelIfDragNodeRemoved()) {
+      return;
+    }
+    const { keyboardCodes = defaultKeyboardCodes } = this.props.options;
+    if (isKeyboardEvent(event) && keyboardCodes.cancel.indexOf(event.code) !== -1) {
+      event.stopPropagation();
+      this.handleCancel(event);
+    }
+  }
+
   private handleCustomDirectionEvent(event: Event) {
+    if (this.cancelIfDragNodeRemoved()) {
+      return;
+    }
     switch (event.type) {
       case EventName.CustomUp:
         this.handleDirectionalMove(event, 'up');
@@ -177,6 +214,8 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   }
 
   private detach() {
+    // The keyboard listeners are added asynchronously. If the drag ends before that, they must not be added at all.
+    clearTimeout(this.attachTimeoutId);
     this.props.event.target?.removeEventListener(EventName.Blur, this.handleEnd);
 
     this.listeners.removeAll();

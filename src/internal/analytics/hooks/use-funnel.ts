@@ -12,10 +12,12 @@ import {
   FunnelStepContext,
   FunnelSubStepContext,
 } from '../context/analytics-context';
+import { SubStepConfiguration } from '../interfaces';
 import {
   DATA_ATTR_FUNNEL_INTERACTION_ID,
   DATA_ATTR_FUNNEL_SUBSTEP,
   getSubStepAllSelector,
+  getSubStepConfiguration,
   getTextFromSelector,
 } from '../selectors';
 
@@ -50,6 +52,18 @@ export const useFunnelSubStep = () => {
     return context;
   }
 
+  // The step caches its sub-step configuration shortly after mounting. A sub-step focused before the cache is
+  // filled (e.g. through autofocus), or when it was filled before the sub-steps had rendered, is not in the cache.
+  // Its number is then read from the DOM.
+  const findSubStepNumber = (name: string | undefined) => {
+    const findInConfiguration = (configuration: SubStepConfiguration[] | undefined) =>
+      configuration?.find(step => step.name === name)?.number;
+    return (
+      findInConfiguration(subStepConfiguration.current?.get(stepNumber)) ??
+      findInConfiguration(getSubStepConfiguration())
+    );
+  };
+
   const onFocus = async (event: React.FocusEvent<HTMLDivElement>) => {
     const element = event.target;
     // Ignore spurious focus events, such as when the browser window is focused again.
@@ -72,9 +86,7 @@ export const useFunnelSubStep = () => {
 
       const subStepName = getTextFromSelector(subStepNameSelector);
       const stepName = getTextFromSelector(stepNameSelector);
-      const subStepNumber = subStepConfiguration.current
-        ?.get(stepNumber)
-        ?.find(step => step.name === subStepName)?.number;
+      const subStepNumber = findSubStepNumber(subStepName);
       FunnelMetrics.funnelSubStepStart({
         funnelIdentifier,
         funnelInteractionId,
@@ -107,7 +119,7 @@ export const useFunnelSubStep = () => {
         }
         cleanupFunctionHasBeenRun = true;
 
-        const subStepNumber = subStepConfiguration.current?.get(stepNumber)?.find(s => s.name === subStepName)?.number;
+        const subStepNumber = findSubStepNumber(subStepName);
 
         if (funnelState.current !== 'cancelled') {
           FunnelMetrics.funnelSubStepComplete({

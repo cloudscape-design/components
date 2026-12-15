@@ -33,6 +33,7 @@ import {
   DATA_ATTR_RESOURCE_TYPE,
   getFunnelNameSelector,
   getSubStepAllSelector,
+  getSubStepConfiguration,
   getSubStepNameSelector,
   getSubStepSelector,
   getTextFromSelector,
@@ -332,22 +333,6 @@ export const AnalyticsFunnelStep = (props: AnalyticsFunnelStepProps) => {
    */
   return <InnerAnalyticsFunnelStep {...props} key={props.stepNumber} />;
 };
-
-function getSubStepConfiguration(): SubStepConfiguration[] {
-  const subSteps = Array.from(document.querySelectorAll<HTMLElement>(getSubStepAllSelector()));
-
-  const subStepConfiguration = subSteps.map((substep, index) => {
-    const subStepIdentifier = (substep as any)?.__awsuiMetadata__?.analytics?.instanceIdentifier;
-    const name = substep.querySelector<HTMLElement>(getSubStepNameSelector())?.innerText?.trim() ?? '';
-
-    return {
-      name,
-      number: index + 1,
-      subStepIdentifier,
-    };
-  });
-  return subStepConfiguration;
-}
 
 function useStepChangeListener(stepNumber: number, handler: (stepConfiguration: SubStepConfiguration[]) => void) {
   const subStepConfiguration = useRef(new Map<number, SubStepConfiguration[] | undefined>());

@@ -30,9 +30,6 @@ const valueEditWrapper = popoverWrapper
 class AsyncPropertyFilterPage extends BasePageObject {
   expectLoadItemsEvents = async (expected: PropertyFilterProps.LoadItemsDetail[]) => {
     await this.waitForAssertion(async () => {
-      if (process.env.REACT_VERSION === '18') {
-        return;
-      }
       const loadItemsCalls = await this.browser.execute(() => {
         const loadItemsCalls = window.loadItemsCalls;
         return loadItemsCalls;
