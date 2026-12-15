@@ -12,6 +12,7 @@ import TestI18nProvider from '../../../lib/components/i18n/testing';
 import { KeyCode } from '../../../lib/components/internal/keycode';
 import createWrapper from '../../../lib/components/test-utils/dom';
 
+import styles from '../../../lib/components/carousel/styles.css.js';
 import liveRegionStyles from '../../../lib/components/live-region/test-classes/styles.css.js';
 
 let mockContainerWidth: number | null = null;
@@ -38,7 +39,7 @@ const i18nStrings: CarouselProps.I18nStrings = {
   playButtonAriaLabel: 'Play',
   pageIndicatorsAriaLabel: 'Choose page',
   pageIndicatorAriaLabel: pageNumber => `Page ${pageNumber}`,
-  pagesNumberText: ({ currentPage, pagesCount }) => `${currentPage} of ${pagesCount}`,
+  pagesCompactText: ({ currentPage, pagesCount }) => `${currentPage} of ${pagesCount}`,
 };
 
 function createItems(count: number): CarouselProps.Item[] {
@@ -77,7 +78,7 @@ describe('items and pages', () => {
     const { wrapper } = renderCarousel();
     expect(wrapper.findItems()).toHaveLength(4);
     expect(activeItemIds(wrapper)).toEqual(['item-1']);
-    expect(wrapper.findIndicators()).toHaveLength(4);
+    expect(wrapper.findPageIndicators()).toHaveLength(4);
   });
 
   test('names each item by its label with the slide role description', () => {
@@ -94,7 +95,7 @@ describe('items and pages', () => {
       itemsPerPage: [{ items: 2 }, { minWidth: 600, items: 3 }],
     });
     expect(activeItemIds(wrapper)).toEqual(['item-1', 'item-2']);
-    expect(wrapper.findIndicators()).toHaveLength(3);
+    expect(wrapper.findPageIndicators()).toHaveLength(3);
   });
 
   test('uses the itemsPerPage entry with the largest minWidth that fits the carousel width', () => {
@@ -104,7 +105,7 @@ describe('items and pages', () => {
       itemsPerPage: [{ items: 1 }, { minWidth: 600, items: 3 }, { minWidth: 900, items: 4 }],
     });
     expect(activeItemIds(wrapper)).toEqual(['item-1', 'item-2', 'item-3']);
-    expect(wrapper.findIndicators()).toHaveLength(3);
+    expect(wrapper.findPageIndicators()).toHaveLength(3);
   });
 
   test('hides items that are not shown from screen readers and the Tab order', () => {
@@ -235,19 +236,19 @@ describe('previous, next and loop', () => {
     const { wrapper } = renderCarousel({ items: createItems(1) });
     expect(wrapper.findPreviousButton().isDisabled()).toBe(true);
     expect(wrapper.findNextButton().isDisabled()).toBe(true);
-    expect(wrapper.findIndicators()).toHaveLength(0);
+    expect(wrapper.findPageIndicators()).toHaveLength(0);
   });
 
-  test('uses the same DOM order for both controls positions, with controls before the items', () => {
+  test('uses the same DOM order for both controls positions: items, play/pause, previous, dots, next', () => {
     for (const controlsPosition of ['bottom', 'sides'] as const) {
       const { wrapper } = renderCarousel({ autoRotate: true, controlsPosition });
       const root = wrapper.getElement();
       const order = [
+        wrapper.findItems()[0].getElement(),
         wrapper.findPlayPauseButton()!.getElement(),
         wrapper.findPreviousButton().getElement(),
-        wrapper.findIndicators()[0].getElement(),
+        wrapper.findPageIndicators()[0].getElement(),
         wrapper.findNextButton().getElement(),
-        wrapper.findItems()[0].getElement(),
       ];
       const positions = order.map(element => Array.from(root.querySelectorAll('*')).indexOf(element));
       expect([...positions].sort((a, b) => a - b)).toEqual(positions);
@@ -260,43 +261,58 @@ describe('page indicators', () => {
     const { wrapper } = renderCarousel();
     const tablist = wrapper.find('[role="tablist"]')!.getElement();
     expect(tablist).toHaveAttribute('aria-label', 'Choose page');
-    const indicators = wrapper.findIndicators().map(indicator => indicator.getElement());
+    const indicators = wrapper.findPageIndicators().map(indicator => indicator.getElement());
     expect(indicators.map(indicator => indicator.tabIndex)).toEqual([0, -1, -1, -1]);
     expect(indicators[1]).toHaveAttribute('aria-label', 'Page 2');
-    expect(wrapper.findActiveIndicator()!.getElement()).toBe(indicators[0]);
+    expect(wrapper.findActivePageIndicator()!.getElement()).toBe(indicators[0]);
   });
 
   test('clicking a dot shows its page', () => {
     const { wrapper } = renderCarousel();
-    wrapper.findIndicatorByIndex(3)!.click();
+    wrapper.findPageIndicatorByIndex(3)!.click();
     expect(activeItemIds(wrapper)).toEqual(['item-3']);
   });
 
   test('arrow keys, Home and End move between pages and wrap around', () => {
     const { wrapper } = renderCarousel({ loop: false });
-    const first = wrapper.findIndicatorByIndex(1)!;
+    const first = wrapper.findPageIndicatorByIndex(1)!;
     first.keydown(KeyCode.left);
     expect(activeItemIds(wrapper)).toEqual(['item-4']);
-    wrapper.findActiveIndicator()!.keydown(KeyCode.home);
+    wrapper.findActivePageIndicator()!.keydown(KeyCode.home);
     expect(activeItemIds(wrapper)).toEqual(['item-1']);
-    wrapper.findActiveIndicator()!.keydown(KeyCode.end);
+    wrapper.findActivePageIndicator()!.keydown(KeyCode.end);
     expect(activeItemIds(wrapper)).toEqual(['item-4']);
-    expect(document.activeElement).toBe(wrapper.findIndicatorByIndex(4)!.getElement());
+    expect(document.activeElement).toBe(wrapper.findPageIndicatorByIndex(4)!.getElement());
+  });
+
+  test('right arrow moves to the next page and focuses its dot', () => {
+    const { wrapper } = renderCarousel();
+    wrapper.findPageIndicatorByIndex(1)!.keydown(KeyCode.right);
+    expect(activeItemIds(wrapper)).toEqual(['item-2']);
+    expect(document.activeElement).toBe(wrapper.findPageIndicatorByIndex(2)!.getElement());
+  });
+
+  test('clicking the dot of the current page does nothing', () => {
+    const onChange = jest.fn();
+    const { wrapper } = renderCarousel({ onChange });
+    wrapper.findPageIndicatorByIndex(1)!.click();
+    expect(activeItemIds(wrapper)).toEqual(['item-1']);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   test('numbers show the page text and no dots', () => {
     const { wrapper } = renderCarousel({ pageIndicatorVariant: 'numbers' });
-    expect(wrapper.findIndicators()).toHaveLength(0);
-    expect(wrapper.findPagesNumberText()!.getElement()).toHaveTextContent('1 of 4');
+    expect(wrapper.findPageIndicators()).toHaveLength(0);
+    expect(wrapper.findPagesCompactText()!.getElement()).toHaveTextContent('1 of 4');
     wrapper.findNextButton().click();
-    expect(wrapper.findPagesNumberText()!.getElement()).toHaveTextContent('2 of 4');
+    expect(wrapper.findPagesCompactText()!.getElement()).toHaveTextContent('2 of 4');
   });
 
   test('shows dots for 7 pages and numbers for 8 pages', () => {
-    expect(renderCarousel({ items: createItems(7) }).wrapper.findIndicators()).toHaveLength(7);
+    expect(renderCarousel({ items: createItems(7) }).wrapper.findPageIndicators()).toHaveLength(7);
     const { wrapper } = renderCarousel({ items: createItems(8) });
-    expect(wrapper.findIndicators()).toHaveLength(0);
-    expect(wrapper.findPagesNumberText()!.getElement()).toHaveTextContent('1 of 8');
+    expect(wrapper.findPageIndicators()).toHaveLength(0);
+    expect(wrapper.findPagesCompactText()!.getElement()).toHaveTextContent('1 of 8');
   });
 });
 
@@ -305,7 +321,7 @@ describe('header and accessible name', () => {
     const { wrapper } = renderCarousel({ ariaLabel: undefined, header: <Header>Featured items</Header> });
     const root = wrapper.getElement();
     const headerId = wrapper.findHeader()!.getElement().id;
-    expect(root).toHaveAttribute('role', 'region');
+    expect(root).toHaveAttribute('role', 'group');
     expect(root).toHaveAttribute('aria-labelledby', headerId);
     expect(root).toHaveAttribute('aria-roledescription', 'carousel');
   });
@@ -316,7 +332,7 @@ describe('header and accessible name', () => {
     expect(wrapper.getElement()).not.toHaveAttribute('aria-labelledby');
   });
 
-  test('is a group without a name', () => {
+  test('is a group without a name too', () => {
     const { wrapper } = renderCarousel({ ariaLabel: undefined });
     expect(wrapper.getElement()).toHaveAttribute('role', 'group');
     expect(wrapper.findHeader()).toBeNull();
@@ -351,6 +367,14 @@ describe('auto-rotation', () => {
     act(() => jest.advanceTimersByTime(1000));
     expect(activeItemIds(wrapper)).toEqual(['item-1']);
     act(() => jest.advanceTimersByTime(4000));
+    expect(activeItemIds(wrapper)).toEqual(['item-2']);
+  });
+
+  test('uses the default interval when autoRotateInterval is not a number', () => {
+    const { wrapper } = renderCarousel({ autoRotate: true, autoRotateInterval: NaN });
+    act(() => jest.advanceTimersByTime(4999));
+    expect(activeItemIds(wrapper)).toEqual(['item-1']);
+    act(() => jest.advanceTimersByTime(1));
     expect(activeItemIds(wrapper)).toEqual(['item-2']);
   });
 
@@ -413,11 +437,60 @@ describe('auto-rotation', () => {
 
   test('pauses while the pointer is over the carousel', () => {
     const { wrapper } = renderCarousel({ autoRotate: true });
-    fireEvent.mouseEnter(wrapper.getElement());
+    fireEvent.pointerEnter(wrapper.getElement());
     act(() => jest.advanceTimersByTime(10000));
     expect(activeItemIds(wrapper)).toEqual(['item-1']);
-    fireEvent.mouseLeave(wrapper.getElement());
+    fireEvent.pointerLeave(wrapper.getElement());
     act(() => jest.advanceTimersByTime(5000));
+    expect(activeItemIds(wrapper)).toEqual(['item-2']);
+  });
+
+  test('continues with the remaining time after the pointer leaves', () => {
+    const { wrapper } = renderCarousel({ autoRotate: true });
+    act(() => jest.advanceTimersByTime(3000));
+    fireEvent.pointerEnter(wrapper.getElement());
+    act(() => jest.advanceTimersByTime(10000));
+    fireEvent.pointerLeave(wrapper.getElement());
+    act(() => jest.advanceTimersByTime(1999));
+    expect(activeItemIds(wrapper)).toEqual(['item-1']);
+    act(() => jest.advanceTimersByTime(1));
+    expect(activeItemIds(wrapper)).toEqual(['item-2']);
+  });
+
+  test('stops the fill where it is while the pointer is over the carousel', () => {
+    const { wrapper } = renderCarousel({ autoRotate: true });
+    const fill = () => wrapper.findActivePageIndicator()!.findByClassName(styles['indicator-progress'])!.getElement();
+    const fillBefore = fill();
+    expect(fillBefore.style.animationPlayState).toBe('running');
+    fireEvent.pointerEnter(wrapper.getElement());
+    expect(fill()).toBe(fillBefore);
+    expect(fill().style.animationPlayState).toBe('paused');
+    fireEvent.pointerLeave(wrapper.getElement());
+    expect(fill()).toBe(fillBefore);
+    expect(fill().style.animationPlayState).toBe('running');
+  });
+
+  test('waits the full interval again when a controlled parent ignores a rotation change', () => {
+    const onChange = jest.fn();
+    const { wrapper } = renderCarousel({ autoRotate: true, activeItemId: 'item-1', onChange });
+    act(() => jest.advanceTimersByTime(5000));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    fireEvent.pointerEnter(wrapper.getElement());
+    fireEvent.pointerLeave(wrapper.getElement());
+    act(() => jest.advanceTimersByTime(4999));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    act(() => jest.advanceTimersByTime(1));
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  test('starts the full interval again after pause and play', () => {
+    const { wrapper } = renderCarousel({ autoRotate: true });
+    act(() => jest.advanceTimersByTime(3000));
+    wrapper.findPlayPauseButton()!.click();
+    wrapper.findPlayPauseButton()!.click();
+    act(() => jest.advanceTimersByTime(4999));
+    expect(activeItemIds(wrapper)).toEqual(['item-1']);
+    act(() => jest.advanceTimersByTime(1));
     expect(activeItemIds(wrapper)).toEqual(['item-2']);
   });
 
@@ -435,10 +508,10 @@ describe('auto-rotation', () => {
     const button = wrapper.findPlayPauseButton()!;
     button.click();
     button.click();
-    fireEvent.mouseEnter(wrapper.getElement());
+    fireEvent.pointerEnter(wrapper.getElement());
     act(() => jest.advanceTimersByTime(10000));
     expect(activeItemIds(wrapper)).toEqual(['item-1']);
-    fireEvent.mouseLeave(wrapper.getElement());
+    fireEvent.pointerLeave(wrapper.getElement());
     act(() => jest.advanceTimersByTime(5000));
     expect(activeItemIds(wrapper)).toEqual(['item-2']);
   });
@@ -492,7 +565,7 @@ describe('announcements', () => {
   test('announces the item labels and page position after a user change', () => {
     const { wrapper } = renderCarousel({ items: createItems(5) });
     expect(liveRegionText(wrapper)).toBe('');
-    wrapper.findIndicatorByIndex(3)!.click();
+    wrapper.findPageIndicatorByIndex(3)!.click();
     expect(liveRegionText(wrapper)).toBe('Item 3, 3 of 5');
   });
 
@@ -508,7 +581,7 @@ describe('announcements', () => {
     expect(liveRegionText(wrapper)).toBe('Item 2, 2 of 3');
     wrapper.findNextButton().click();
     expect(liveRegionText(wrapper)).toBe('Item 3, 3 of 3');
-    wrapper.findIndicatorByIndex(2)!.click();
+    wrapper.findPageIndicatorByIndex(2)!.click();
     expect(liveRegionText(wrapper)).toBe('Item 2, 2 of 3');
   });
 
@@ -612,7 +685,7 @@ describe('i18n', () => {
           carousel: {
             'i18nStrings.previousButtonAriaLabel': 'Custom previous',
             'i18nStrings.pageIndicatorAriaLabel': 'Custom page {pageNumber}',
-            'i18nStrings.pagesNumberText': '{currentPage} / {pagesCount}',
+            'i18nStrings.pagesCompactText': '{currentPage} / {pagesCount}',
             'i18nStrings.itemAriaRoleDescription': 'custom slide',
           },
         }}
@@ -623,9 +696,9 @@ describe('i18n', () => {
     );
     const [dots, numbers] = createWrapper(container).findAllCarousels();
     expect(dots.findPreviousButton().getElement()).toHaveAttribute('aria-label', 'Custom previous');
-    expect(dots.findIndicatorByIndex(2)!.getElement()).toHaveAttribute('aria-label', 'Custom page 2');
+    expect(dots.findPageIndicatorByIndex(2)!.getElement()).toHaveAttribute('aria-label', 'Custom page 2');
     expect(dots.findItems()[0].getElement()).toHaveAttribute('aria-roledescription', 'custom slide');
-    expect(numbers.findPagesNumberText()!.getElement()).toHaveTextContent('1 / 3');
+    expect(numbers.findPagesCompactText()!.getElement()).toHaveTextContent('1 / 3');
   });
 });
 

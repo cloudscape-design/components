@@ -159,6 +159,6 @@ export namespace CarouselProps {
     playButtonAriaLabel?: string;
     pageIndicatorsAriaLabel?: string;
     pageIndicatorAriaLabel?: (pageNumber: number) => string;
-    pagesNumberText?: (options: { currentPage: number; pagesCount: number }) => string;
+    pagesCompactText?: (options: { currentPage: number; pagesCount: number }) => string;
   }
 }

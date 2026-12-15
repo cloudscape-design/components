@@ -4,6 +4,7 @@ import React from 'react';
 
 import Box from '~components/box';
 import Carousel, { CarouselProps } from '~components/carousel';
+import Container from '~components/container';
 import Header from '~components/header';
 import I18nProvider from '~components/i18n';
 import messages from '~components/i18n/messages/all.en';
@@ -17,9 +18,9 @@ function createItems(count: number): CarouselProps.Item[] {
     id: `item-${index + 1}`,
     label: `Item ${index + 1}`,
     content: (
-      <Box padding="m" textAlign="center">
-        Item {index + 1}
-      </Box>
+      <Container>
+        <Box textAlign="center">Item {index + 1}</Box>
+      </Container>
     ),
   }));
 }

@@ -144,7 +144,7 @@ exports[`test-utils selectors 1`] = `
     "awsui_item-active_nbkys",
     "awsui_item_nbkys",
     "awsui_next-button_nbkys",
-    "awsui_pages-number_nbkys",
+    "awsui_pages-compact_nbkys",
     "awsui_play-pause-button_nbkys",
     "awsui_previous-button_nbkys",
     "awsui_root_nbkys",

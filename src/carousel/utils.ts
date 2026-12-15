@@ -1,5 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
+import { getLayoutForWidth } from '../internal/utils/responsive-layout';
 import { CarouselProps } from './interfaces';
 
 // With more pages than this, the `dots` variant displays as `numbers`.
@@ -21,11 +22,7 @@ function normalizeItemsCount(items: number): number {
 
 // Same rules as Cards `cardsPerRow`: the entry with the largest `minWidth` that fits the width wins.
 export function getItemsPerPage(width: number, config: ReadonlyArray<CarouselProps.ItemsLayout>): number {
-  const sorted = config
-    .map(layout => ({ minWidth: layout.minWidth ?? 0, items: layout.items }))
-    .sort((a, b) => b.minWidth - a.minWidth);
-  const match = sorted.find(layout => width >= layout.minWidth);
-  return normalizeItemsCount(match ? match.items : 1);
+  return normalizeItemsCount(getLayoutForWidth(width, config)?.items ?? 1);
 }
 
 export function groupIntoPages<T>(items: ReadonlyArray<T>, itemsPerPage: number): T[][] {

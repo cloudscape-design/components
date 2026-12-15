@@ -98,7 +98,7 @@
     "i18nStrings.nextButtonAriaLabel": "Next page",
     "i18nStrings.pageIndicatorAriaLabel": "Page {pageNumber}",
     "i18nStrings.pageIndicatorsAriaLabel": "Choose page to display",
-    "i18nStrings.pagesNumberText": "{currentPage} of {pagesCount}",
+    "i18nStrings.pagesCompactText": "{currentPage} of {pagesCount}",
     "i18nStrings.pauseButtonAriaLabel": "Pause automatic rotation",
     "i18nStrings.playButtonAriaLabel": "Start automatic rotation",
     "i18nStrings.previousButtonAriaLabel": "Previous page"

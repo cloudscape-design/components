@@ -31,7 +31,10 @@ import {
 import styles from './styles.css.js';
 import testStyles from './test-classes/styles.css.js';
 
-type InternalCarouselProps = CarouselProps & InternalBaseComponentProps;
+// `index.tsx` sets the defaults of these properties.
+type InternalCarouselProps = CarouselProps &
+  Required<Pick<CarouselProps, 'controlsPosition' | 'pageIndicatorVariant' | 'loop' | 'autoRotate'>> &
+  InternalBaseComponentProps;
 
 export default function InternalCarousel({
   items,
@@ -39,10 +42,10 @@ export default function InternalCarousel({
   activeItemId: controlledActiveItemId,
   onChange,
   itemsPerPage = DEFAULT_ITEMS_PER_PAGE,
-  controlsPosition = 'bottom',
-  pageIndicatorVariant = 'dots',
-  loop = true,
-  autoRotate = false,
+  controlsPosition,
+  pageIndicatorVariant,
+  loop,
+  autoRotate,
   autoRotateInterval: requestedInterval = DEFAULT_AUTO_ROTATE_INTERVAL,
   fitHeight,
   renderAriaLive,
@@ -85,24 +88,10 @@ export default function InternalCarousel({
   });
   const activePage = getPageIndex(items, activeItemId, itemsPerPageCount);
 
-  // The page the user asked for, identified by its first item and the number of items per page. It is announced
-  // only while it is the page shown, so a controlled carousel whose parent rejects or delays the change doesn't
-  // announce the old page, and a resize or a later change in code doesn't announce anything. Rotation clears it.
-  const [announcement, setAnnouncement] = useState<{ itemId: string; itemsPerPage: number } | null>(null);
-  const isAnnouncedPageShown =
-    announcement !== null &&
-    announcement.itemsPerPage === itemsPerPageCount &&
-    pages[activePage]?.[0]?.id === announcement.itemId;
-  const wasAnnouncedPageShown = useRef(false);
-  useEffect(() => {
-    if (isAnnouncedPageShown) {
-      wasAnnouncedPageShown.current = true;
-    } else if (wasAnnouncedPageShown.current) {
-      // The announced page was shown and has been left, so a later return to it isn't announced.
-      wasAnnouncedPageShown.current = false;
-      setAnnouncement(null);
-    }
-  }, [isAnnouncedPageShown]);
+  // The page the user asked for. It is announced once it is the page shown, so a controlled carousel whose parent
+  // rejects or delays the change doesn't announce the old page. Rotation, resizes and changes in code aren't announced.
+  const requestedItemId = useRef<string | null>(null);
+  const [liveText, setLiveText] = useState('');
 
   const goToPage = useStableCallback((index: number, source: 'user' | 'rotation') => {
     const targetPage = getTargetPage(index, pagesCount, loop);
@@ -110,21 +99,23 @@ export default function InternalCarousel({
       return;
     }
     const nextActiveItemId = pages[targetPage][0].id;
-    wasAnnouncedPageShown.current = false;
-    setAnnouncement(source === 'user' ? { itemId: nextActiveItemId, itemsPerPage: itemsPerPageCount } : null);
+    requestedItemId.current = source === 'user' ? nextActiveItemId : null;
     setActiveItemId(nextActiveItemId);
     fireNonCancelableEvent(onChange, { activeItemId: nextActiveItemId });
   });
 
   // Pressing pause, or moving keyboard focus into the carousel, stops rotation until the user presses play.
   const [isPlaying, setIsPlaying] = useState(true);
-  // Rotation pauses while the pointer is over the carousel and continues when it leaves.
+  // Rotation pauses while the pointer is over the carousel, or a finger is on it, and continues when it leaves.
   const [isHovered, setIsHovered] = useState(false);
   // Rotation also pauses while the browser tab is in the background and continues when the user returns.
   const isPageHidden = usePageHidden();
   // Without loop, rotation stops on the last page.
   const hasNextPage = loop || activePage < pagesCount - 1;
-  const isRotating = autoRotate && pagesCount > 1 && isPlaying && !isHovered && !isPageHidden && hasNextPage;
+  // Rotation is on unless the user pressed pause, or it reached the last page without loop. It is paused while
+  // the pointer is over the carousel or the tab is hidden, and then continues with the time that was left.
+  const isRotationOn = autoRotate && pagesCount > 1 && isPlaying && hasNextPage;
+  const isRotating = isRotationOn && !isHovered && !isPageHidden;
   // Without loop, rotation ends on the last page, so the button offers to play again from the first page.
   const showsPause = isPlaying && hasNextPage;
 
@@ -149,12 +140,28 @@ export default function InternalCarousel({
     }
   };
 
+  // The time left on the current page. A new page, or turning rotation on again, starts the full interval.
+  const remainingTime = useRef(interval);
+  useEffect(() => {
+    remainingTime.current = interval;
+  }, [activePage, interval, isRotationOn]);
+
   useEffect(() => {
     if (!isRotating) {
       return;
     }
-    const timeout = setTimeout(() => goToPage(activePage + 1, 'rotation'), interval);
-    return () => clearTimeout(timeout);
+    const startTime = Date.now();
+    let hasFired = false;
+    const timeout = setTimeout(() => {
+      hasFired = true;
+      goToPage(activePage + 1, 'rotation');
+    }, remainingTime.current);
+    return () => {
+      clearTimeout(timeout);
+      // If the timer fired and the page didn't change (a controlled carousel whose parent ignored the change),
+      // the next timer gets the full interval instead of firing at once.
+      remainingTime.current = hasFired ? interval : Math.max(0, remainingTime.current - (Date.now() - startTime));
+    };
   }, [isRotating, activePage, interval, goToPage]);
 
   // Items that aren't shown stay in the DOM for the transition, so `inert` keeps their content out of
@@ -183,9 +190,9 @@ export default function InternalCarousel({
     i18nStrings?.pageIndicatorAriaLabel,
     format => pageNumber => format({ pageNumber })
   );
-  const getPagesNumberText = i18n(
-    'i18nStrings.pagesNumberText',
-    i18nStrings?.pagesNumberText,
+  const getPagesCompactText = i18n(
+    'i18nStrings.pagesCompactText',
+    i18nStrings?.pagesCompactText,
     format =>
       ({ currentPage, pagesCount }) =>
         format({ currentPage, pagesCount })
@@ -211,7 +218,6 @@ export default function InternalCarousel({
 
   // `header` names the carousel unless `ariaLabel` or `ariaLabelledby` is set.
   const labelledBy = ariaLabelledby ?? (!ariaLabel && header ? headerId : undefined);
-  const hasLabel = !!(ariaLabel || labelledBy);
   const indicatorVariant = pageIndicatorVariant === 'dots' && pagesCount <= MAX_DOTS ? 'dots' : 'numbers';
   const hasIndicators = pagesCount > 1;
   // Dots are a tab list (one Tab stop, arrow keys) and pages are its tab panels, as in the WAI-ARIA carousel pattern.
@@ -224,17 +230,39 @@ export default function InternalCarousel({
   const firstIndex = activePage * itemsPerPageCount + 1;
   const lastIndex = firstIndex + (pages[activePage]?.length ?? 1) - 1;
 
+  // For example "Item 3, 3 of 5", or the text from `renderAriaLive`.
+  const getAnnouncement = () =>
+    renderAriaLive
+      ? renderAriaLive({ firstIndex, lastIndex, totalItemsCount: items.length })
+      : [
+          ...(pages[activePage] ?? []).map(item => item.label),
+          getPagesCompactText?.({ currentPage: activePage + 1, pagesCount }),
+        ]
+          .filter(Boolean)
+          .join(', ');
+
+  useEffect(() => {
+    const isRequestedPage = requestedItemId.current !== null && pages[activePage]?.[0]?.id === requestedItemId.current;
+    setLiveText(isRequestedPage ? getAnnouncement() : '');
+    if (isRequestedPage) {
+      requestedItemId.current = null;
+    }
+    // Runs only when the page shown changes, or the number of items per page changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePage, itemsPerPageCount]);
+
   return (
     <div
       {...baseProps}
       ref={mergedRef}
       className={clsx(baseProps.className, styles.root, testStyles.root, fitHeight && styles['fit-height'])}
-      role={hasLabel ? 'region' : 'group'}
+      role="group"
       aria-roledescription={carouselRoleDescription}
       aria-label={ariaLabel}
       aria-labelledby={labelledBy}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      // Pointer events, so that on touch devices lifting the finger continues rotation.
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={() => setIsHovered(false)}
       onFocus={onFocus}
     >
       {header && (
@@ -243,7 +271,7 @@ export default function InternalCarousel({
         </div>
       )}
 
-      {/* The controls come before the items in the DOM, so the play/pause button is the first Tab stop.
+      {/* The Tab order follows the reading order: items, play/pause, previous, page indicators, next.
           `controlsPosition` only changes the grid layout. */}
       <div
         className={clsx(
@@ -252,6 +280,48 @@ export default function InternalCarousel({
           autoRotate && styles['has-play-pause']
         )}
       >
+        {/* Items are direct children of the track for every `itemsPerPage`, so React keeps their state and focus
+            when the number of items per page changes. With dots, the viewport is the tab panel of the current tab. */}
+        <div
+          className={clsx(styles.viewport, fitHeight && styles['fit-height'])}
+          {...(isTabbed ? { role: 'tabpanel', id: panelId, 'aria-labelledby': getTabId(activePage), tabIndex: 0 } : {})}
+        >
+          <div className={clsx(styles.slider, fitHeight && styles['fit-height'])}>
+            <div
+              className={clsx(styles.track, fitHeight && styles['fit-height'])}
+              style={{ marginInlineStart: `${-activePage * 100}%` }}
+            >
+              {items.map((item, itemIndex) => {
+                const isActive = Math.floor(itemIndex / itemsPerPageCount) === activePage;
+                return (
+                  <div
+                    key={item.id}
+                    ref={element => {
+                      slotRefs.current[itemIndex] = element;
+                    }}
+                    className={clsx(
+                      styles['item-slot'],
+                      fitHeight && styles['fit-height'],
+                      !isActive && styles['item-slot-inactive']
+                    )}
+                    style={{ flexBasis: `${100 / itemsPerPageCount}%` }}
+                  >
+                    <div
+                      role="group"
+                      aria-roledescription={itemRoleDescription}
+                      aria-label={item.label}
+                      data-testid={item.id}
+                      className={clsx(styles.item, testStyles.item, isActive && testStyles['item-active'])}
+                    >
+                      {item.content}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         {autoRotate && (
           <div className={styles['play-pause']}>
             <InternalButton
@@ -297,7 +367,7 @@ export default function InternalCarousel({
                       styles.indicator,
                       testStyles.indicator,
                       isActive && styles['indicator-active'],
-                      isActive && isRotating && styles['indicator-rotating'],
+                      isActive && isRotationOn && styles['indicator-rotating'],
                       isActive && testStyles['indicator-active']
                     )}
                     aria-label={getIndicatorLabel?.(index + 1)}
@@ -306,11 +376,15 @@ export default function InternalCarousel({
                     onKeyDown={onIndicatorKeyDown}
                   >
                     <span className={styles['indicator-dot']}>
-                      {isActive && isRotating && (
+                      {isActive && isRotationOn && (
                         <span
                           key={activePage}
                           className={styles['indicator-progress']}
-                          style={{ animationDuration: `${interval}ms` }}
+                          // While rotation is paused, the fill stops where it is.
+                          style={{
+                            animationDuration: `${interval}ms`,
+                            animationPlayState: isRotating ? 'running' : 'paused',
+                          }}
                         />
                       )}
                     </span>
@@ -319,8 +393,8 @@ export default function InternalCarousel({
               })}
             </div>
           ) : (
-            <div className={clsx(styles.indicators, styles['pages-number'], testStyles['pages-number'])}>
-              {getPagesNumberText?.({ currentPage: activePage + 1, pagesCount })}
+            <div className={clsx(styles.indicators, styles['pages-compact'], testStyles['pages-compact'])}>
+              {getPagesCompactText?.({ currentPage: activePage + 1, pagesCount })}
             </div>
           ))}
 
@@ -336,62 +410,11 @@ export default function InternalCarousel({
             onClick={() => goToPage(activePage + 1, 'user')}
           />
         </div>
-
-        {/* Items are direct children of the track for every `itemsPerPage`, so React keeps their state and focus
-            when the number of items per page changes. With dots, the viewport is the tab panel of the current tab. */}
-        <div
-          className={clsx(styles.viewport, fitHeight && styles['fit-height'])}
-          {...(isTabbed ? { role: 'tabpanel', id: panelId, 'aria-labelledby': getTabId(activePage), tabIndex: 0 } : {})}
-        >
-          <div className={clsx(styles.slider, fitHeight && styles['fit-height'])}>
-            <div
-              className={clsx(styles.track, fitHeight && styles['fit-height'])}
-              style={{ marginInlineStart: `${-activePage * 100}%` }}
-            >
-              {items.map((item, itemIndex) => {
-                const isActive = Math.floor(itemIndex / itemsPerPageCount) === activePage;
-                return (
-                  <div
-                    key={item.id}
-                    ref={element => {
-                      slotRefs.current[itemIndex] = element;
-                    }}
-                    className={clsx(
-                      styles['item-slot'],
-                      fitHeight && styles['fit-height'],
-                      !isActive && styles['item-slot-inactive']
-                    )}
-                    style={{ flexBasis: `${100 / itemsPerPageCount}%` }}
-                  >
-                    <div
-                      role="group"
-                      aria-roledescription={itemRoleDescription}
-                      aria-label={item.label}
-                      data-testid={item.id}
-                      className={clsx(styles.item, testStyles.item, isActive && testStyles['item-active'])}
-                    >
-                      {item.content}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Page changes by the user are announced, for example "Item 3, 3 of 5". Rotation is silent. */}
       <InternalLiveRegion hidden={true} tagName="span">
-        {isAnnouncedPageShown && pagesCount > 0
-          ? renderAriaLive
-            ? renderAriaLive({ firstIndex, lastIndex, totalItemsCount: items.length })
-            : [
-                ...(pages[activePage] ?? []).map(item => item.label),
-                getPagesNumberText?.({ currentPage: activePage + 1, pagesCount }),
-              ]
-                .filter(Boolean)
-                .join(', ')
-          : ''}
+        {liveText}
       </InternalLiveRegion>
     </div>
   );

@@ -32,26 +32,26 @@ export default class CarouselWrapper extends ComponentWrapper {
   /**
    * Returns an empty array for the numbers variant.
    */
-  findIndicators(): Array<ElementWrapper<HTMLButtonElement>> {
+  findPageIndicators(): Array<ElementWrapper<HTMLButtonElement>> {
     return this.findAllByClassName<HTMLButtonElement>(testStyles.indicator);
   }
 
   /**
-   * @param index 1-based index of the indicator to return.
+   * @param index 1-based index of the page indicator to return.
    */
-  findIndicatorByIndex(index: number): ElementWrapper<HTMLButtonElement> | null {
+  findPageIndicatorByIndex(index: number): ElementWrapper<HTMLButtonElement> | null {
     return this.find<HTMLButtonElement>(`.${testStyles.indicator}:nth-child(${index})`);
   }
 
-  findActiveIndicator(): ElementWrapper<HTMLButtonElement> | null {
+  findActivePageIndicator(): ElementWrapper<HTMLButtonElement> | null {
     return this.findByClassName<HTMLButtonElement>(testStyles['indicator-active']);
   }
 
   /**
    * Returns the visible text for the numbers variant.
    */
-  findPagesNumberText(): ElementWrapper | null {
-    return this.findByClassName(testStyles['pages-number']);
+  findPagesCompactText(): ElementWrapper | null {
+    return this.findByClassName(testStyles['pages-compact']);
   }
 
   /**

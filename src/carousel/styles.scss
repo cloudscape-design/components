@@ -23,7 +23,7 @@
   min-inline-size: 0;
 }
 
-// The controls come before the items in the DOM. The grid places them visually, so the DOM and Tab order
+// The items come before the controls in the DOM. The grid places them visually, so the DOM and Tab order
 // are the same for every `controlsPosition`.
 .body {
   display: grid;
@@ -159,7 +159,7 @@
   justify-content: center;
 }
 
-.pages-number {
+.pages-compact {
   @include styles.font-body-m;
   color: awsui.$color-text-body-secondary;
   white-space: nowrap;

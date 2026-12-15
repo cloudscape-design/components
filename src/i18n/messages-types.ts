@@ -139,7 +139,7 @@ export interface I18nFormatArgTypes {
       "pageNumber": string | number;
     }
     "i18nStrings.pageIndicatorsAriaLabel": never;
-    "i18nStrings.pagesNumberText": {
+    "i18nStrings.pagesCompactText": {
       "currentPage": string | number;
       "pagesCount": string | number;
     }

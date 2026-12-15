@@ -8960,7 +8960,7 @@ Without this property, the carousel is as tall as its tallest item.",
               "returnType": "string",
               "type": "function",
             },
-            "name": "pagesNumberText",
+            "name": "pagesCompactText",
             "optional": true,
             "type": "((options: { currentPage: number; pagesCount: number; }) => string)",
           },
@@ -43378,19 +43378,6 @@ Note that, despite its typings, this may return null for group items since group
     {
       "methods": [
         {
-          "name": "findActiveIndicator",
-          "parameters": [],
-          "returnType": {
-            "isNullable": true,
-            "name": "ElementWrapper",
-            "typeArguments": [
-              {
-                "name": "HTMLButtonElement",
-              },
-            ],
-          },
-        },
-        {
           "description": "Returns the items on the current page.",
           "name": "findActiveItems",
           "parameters": [],
@@ -43405,30 +43392,8 @@ Note that, despite its typings, this may return null for group items since group
           },
         },
         {
-          "name": "findHeader",
+          "name": "findActivePageIndicator",
           "parameters": [],
-          "returnType": {
-            "isNullable": true,
-            "name": "ElementWrapper",
-            "typeArguments": [
-              {
-                "name": "HTMLElement",
-              },
-            ],
-          },
-        },
-        {
-          "name": "findIndicatorByIndex",
-          "parameters": [
-            {
-              "description": "1-based index of the indicator to return.",
-              "flags": {
-                "isOptional": false,
-              },
-              "name": "index",
-              "typeName": "number",
-            },
-          ],
           "returnType": {
             "isNullable": true,
             "name": "ElementWrapper",
@@ -43440,15 +43405,14 @@ Note that, despite its typings, this may return null for group items since group
           },
         },
         {
-          "description": "Returns an empty array for the numbers variant.",
-          "name": "findIndicators",
+          "name": "findHeader",
           "parameters": [],
           "returnType": {
-            "isNullable": false,
-            "name": "Array",
+            "isNullable": true,
+            "name": "ElementWrapper",
             "typeArguments": [
               {
-                "name": "ElementWrapper<HTMLButtonElement>",
+                "name": "HTMLElement",
               },
             ],
           },
@@ -43498,8 +43462,44 @@ Note that, despite its typings, this may return null for group items since group
           },
         },
         {
+          "name": "findPageIndicatorByIndex",
+          "parameters": [
+            {
+              "description": "1-based index of the page indicator to return.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "index",
+              "typeName": "number",
+            },
+          ],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLButtonElement",
+              },
+            ],
+          },
+        },
+        {
+          "description": "Returns an empty array for the numbers variant.",
+          "name": "findPageIndicators",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "Array",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper<HTMLButtonElement>",
+              },
+            ],
+          },
+        },
+        {
           "description": "Returns the visible text for the numbers variant.",
-          "name": "findPagesNumberText",
+          "name": "findPagesCompactText",
           "parameters": [],
           "returnType": {
             "isNullable": true,
@@ -55939,14 +55939,6 @@ Note that, despite its typings, this may return null for group items since group
     {
       "methods": [
         {
-          "name": "findActiveIndicator",
-          "parameters": [],
-          "returnType": {
-            "isNullable": false,
-            "name": "ElementWrapper",
-          },
-        },
-        {
           "description": "Returns the items on the current page.",
           "name": "findActiveItems",
           "parameters": [],
@@ -55961,42 +55953,19 @@ Note that, despite its typings, this may return null for group items since group
           },
         },
         {
+          "name": "findActivePageIndicator",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
           "name": "findHeader",
           "parameters": [],
           "returnType": {
             "isNullable": false,
             "name": "ElementWrapper",
-          },
-        },
-        {
-          "name": "findIndicatorByIndex",
-          "parameters": [
-            {
-              "description": "1-based index of the indicator to return.",
-              "flags": {
-                "isOptional": false,
-              },
-              "name": "index",
-              "typeName": "number",
-            },
-          ],
-          "returnType": {
-            "isNullable": false,
-            "name": "ElementWrapper",
-          },
-        },
-        {
-          "description": "Returns an empty array for the numbers variant.",
-          "name": "findIndicators",
-          "parameters": [],
-          "returnType": {
-            "isNullable": false,
-            "name": "MultiElementWrapper",
-            "typeArguments": [
-              {
-                "name": "ElementWrapper",
-              },
-            ],
           },
         },
         {
@@ -56039,8 +56008,39 @@ Note that, despite its typings, this may return null for group items since group
           },
         },
         {
+          "name": "findPageIndicatorByIndex",
+          "parameters": [
+            {
+              "description": "1-based index of the page indicator to return.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "index",
+              "typeName": "number",
+            },
+          ],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
+          },
+        },
+        {
+          "description": "Returns an empty array for the numbers variant.",
+          "name": "findPageIndicators",
+          "parameters": [],
+          "returnType": {
+            "isNullable": false,
+            "name": "MultiElementWrapper",
+            "typeArguments": [
+              {
+                "name": "ElementWrapper",
+              },
+            ],
+          },
+        },
+        {
           "description": "Returns the visible text for the numbers variant.",
-          "name": "findPagesNumberText",
+          "name": "findPagesCompactText",
           "parameters": [],
           "returnType": {
             "isNullable": false,
