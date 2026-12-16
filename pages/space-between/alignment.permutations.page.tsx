@@ -10,6 +10,7 @@ import SpaceBetween, { SpaceBetweenProps } from '~components/space-between';
 import createPermutations from '../utils/permutations';
 import PermutationsView from '../utils/permutations-view';
 import ScreenshotArea from '../utils/screenshot-area';
+import unwrapFragments from '../utils/unwrap-fragments';
 
 import styles from './styles.scss';
 
@@ -40,7 +41,7 @@ const NestedExample = createPermutations([
       Direction: {direction}, alignment: {alignItems || 'default'}
     </h3>
     <SpaceBetween size={size} direction={direction} alignItems={alignItems}>
-      {ExampleChildren}
+      {unwrapFragments(ExampleChildren)}
     </SpaceBetween>
   </div>
 ));
@@ -68,7 +69,9 @@ export default function SpaceBetweenPermutations() {
                 </Header>
               }
             >
-              <SpaceBetween {...permutation} size={size} />
+              <SpaceBetween {...permutation} size={size}>
+                {unwrapFragments(permutation.children)}
+              </SpaceBetween>
             </Container>
           )}
         />

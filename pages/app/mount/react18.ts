@@ -8,6 +8,11 @@ import { createRoot, Root } from 'react-dom/client';
 
 console.log(`Using React ${React.version}`);
 
+// Suspense in React 18 and later commits a lazy page up to 300 ms after its chunk loads, when the images of the page are
+// already loaded. React 16 commits it in the same task. Components that measure on mount (the top navigation) then
+// render differently, so the page is rendered when its chunk loads instead.
+export const RENDER_PAGE_AFTER_LOAD = true;
+
 const mountedRoots = new WeakMap<HTMLElement, Root>();
 const unmountingTasks = new WeakMap<HTMLElement, number>();
 
