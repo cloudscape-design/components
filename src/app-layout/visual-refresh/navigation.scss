@@ -72,7 +72,7 @@ nav.show-navigation {
       display: block;
       &.animating {
         @include styles.with-motion {
-          animation: showButtons awsui.$motion-duration-refresh-only-fast;
+          animation: showButtons awsui.$motion-duration-animation-fast;
         }
       }
     }
@@ -118,7 +118,7 @@ nav.navigation {
   &.is-navigation-open {
     &.animating {
       @include styles.with-motion {
-        animation: openNavigation awsui.$motion-duration-refresh-only-fast;
+        animation: openNavigation awsui.$motion-duration-animation-fast;
       }
     }
   }

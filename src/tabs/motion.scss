@@ -15,8 +15,8 @@
 .tabs-active-indicator {
   @include tabs-expressive-with-motion {
     transition:
-      inset-inline-start awsui.$motion-duration-complex awsui.$motion-easing-refresh-only-c,
-      inline-size awsui.$motion-duration-complex awsui.$motion-easing-refresh-only-c,
-      opacity awsui.$motion-duration-complex awsui.$motion-easing-refresh-only-c;
+      inset-inline-start awsui.$motion-duration-complex awsui.$motion-easing-animation-in-out,
+      inline-size awsui.$motion-duration-complex awsui.$motion-easing-animation-in-out,
+      opacity awsui.$motion-duration-complex awsui.$motion-easing-animation-in-out;
   }
 }

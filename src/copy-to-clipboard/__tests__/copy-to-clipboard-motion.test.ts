@@ -21,10 +21,10 @@ function compile(artefactThemes: string[]): string {
     inline: {
       tokens: `
         ${sharedStubs.tokens}
-        $motion-duration-refresh-only-fast: 115ms;
-        $motion-duration-refresh-only-medium: 165ms;
-        $motion-easing-refresh-only-a: cubic-bezier(0, 0, 0, 1);
-        $motion-easing-refresh-only-b: cubic-bezier(1, 0, 1, 1);
+        $motion-duration-animation-fast: 115ms;
+        $motion-duration-animation-medium: 165ms;
+        $motion-easing-animation-out: cubic-bezier(0, 0, 0, 1);
+        $motion-easing-animation-in: cubic-bezier(1, 0, 1, 1);
       `,
     },
   });

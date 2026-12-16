@@ -66,13 +66,6 @@ const tokens: StyleDictionary.ColorPaletteDictionary = {
     'colorRed600',
     'colorRed900',
     'colorRed1000',
-    'colorOneThemeYellow50',
-    'colorOneThemeYellow300',
-    'colorOneThemeYellow400',
-    'colorOneThemeYellow500',
-    'colorOneThemeYellow800',
-    'colorOneThemeYellow900',
-    'colorOneThemeYellow1000',
     'colorPurple400',
     'colorPurple700',
     'colorAmber400',
@@ -82,6 +75,20 @@ const tokens: StyleDictionary.ColorPaletteDictionary = {
     'colorBlack',
     'colorWhite',
   ]),
+};
+
+// One Theme's warning scale. It differs from the shared yellow palette in the lighter steps.
+const warningPalette = {
+  50: '#fffde5',
+  100: '#fffbbd',
+  200: '#fff78a',
+  300: '#fced69',
+  400: '#fce255',
+  500: '#fbd332',
+  800: '#9e6900',
+  900: '#855900',
+  950: '#573a00',
+  1000: '#191100',
 };
 
 // Reference tokens for one-theme theme
@@ -148,16 +155,16 @@ const referenceTokens: ReferenceTokens = {
       1000: brand.colorGreen1000,
     },
     warning: {
-      50: brand.colorOneThemeYellow50,
-      100: brand.colorOneThemeYellow100,
-      200: brand.colorOneThemeYellow200,
-      300: brand.colorOneThemeYellow300,
-      400: brand.colorOneThemeYellow400,
-      500: brand.colorOneThemeYellow500,
-      800: brand.colorOneThemeYellow800,
-      900: brand.colorOneThemeYellow900,
-      950: brand.colorOneThemeYellow950,
-      1000: brand.colorOneThemeYellow1000,
+      50: warningPalette[50],
+      100: warningPalette[100],
+      200: warningPalette[200],
+      300: warningPalette[300],
+      400: warningPalette[400],
+      500: warningPalette[500],
+      800: warningPalette[800],
+      900: warningPalette[900],
+      950: warningPalette[950],
+      1000: warningPalette[1000],
     },
     info: {
       50: brand.colorIndigo50,

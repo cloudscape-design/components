@@ -23,8 +23,8 @@ function compile(artefactThemes: string[]): string {
       tokens: `
         ${sharedStubs.tokens}
         $motion-duration-fast: 90ms;
-        $motion-duration-refresh-only-medium: 165ms;
-        $motion-easing-refresh-only-a: cubic-bezier(0, 0, 0, 1);
+        $motion-duration-animation-medium: 165ms;
+        $motion-easing-animation-out: cubic-bezier(0, 0, 0, 1);
       `,
     },
   });

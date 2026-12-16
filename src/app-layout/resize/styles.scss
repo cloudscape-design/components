@@ -9,7 +9,7 @@
 .with-motion-vertical {
   @include styles.media-breakpoint-up(styles.$breakpoint-x-small) {
     @include styles.with-motion {
-      transition: awsui.$motion-duration-refresh-only-medium;
+      transition: awsui.$motion-duration-animation-medium;
       transition-property: border-color, opacity, block-size, inset-block-start, inset-block-end;
     }
   }
@@ -17,7 +17,7 @@
 .with-motion-horizontal {
   @include styles.media-breakpoint-up(styles.$breakpoint-x-small) {
     @include styles.with-motion {
-      transition: awsui.$motion-duration-refresh-only-medium;
+      transition: awsui.$motion-duration-animation-medium;
       transition-property: border-color, opacity, inline-size, inset-inline-start;
     }
   }

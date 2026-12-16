@@ -16,8 +16,8 @@
 }
 
 $travel-duration: awsui.$motion-duration-fast;
-$settle-easing: awsui.$motion-easing-refresh-only-a;
-$tail-duration: awsui.$motion-duration-refresh-only-medium;
+$settle-easing: awsui.$motion-easing-animation-out;
+$tail-duration: awsui.$motion-duration-animation-medium;
 $tail-stretch: 4px;
 
 // Include inside the track rule.
