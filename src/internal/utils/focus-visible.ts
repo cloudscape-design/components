@@ -18,3 +18,11 @@ export function isKeyboardInteraction(element?: Element | null): boolean {
   const ownerDocument = element?.ownerDocument ?? document;
   return !!ownerDocument.body.dataset.awsuiFocusVisible;
 }
+
+/**
+ * Turns on keyboard focus rings for a key press that `useFocusVisible` cannot see: since React 17, a React handler that
+ * calls `event.stopPropagation()` stops the native event at the React root, before it reaches the document.
+ */
+export function markKeyboardInteraction(element?: Element | null): void {
+  (element?.ownerDocument ?? document).body.dataset.awsuiFocusVisible = 'true';
+}

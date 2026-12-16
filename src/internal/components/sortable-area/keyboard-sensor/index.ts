@@ -41,6 +41,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   private referenceCoordinates: Coordinates | undefined;
   private listeners: Listeners;
   private windowListeners: Listeners;
+  private attachTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private props: SensorProps<KeyboardAndUAPSensorOptions>) {
     const {
@@ -51,6 +52,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     this.listeners = new Listeners(getOwnerDocument(target));
     this.windowListeners = new Listeners(getWindow(target));
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleCancelKeyDown = this.handleCancelKeyDown.bind(this);
     this.handleCustomDirectionEvent = this.handleCustomDirectionEvent.bind(this);
     this.handleEnd = this.handleEnd.bind(this);
     this.handleCancel = this.handleCancel.bind(this);
@@ -66,7 +68,11 @@ export class KeyboardAndUAPSensor implements SensorInstance {
 
     this.props.event.target?.addEventListener(EventName.Blur, this.handleEnd);
 
-    setTimeout(() => {
+    this.attachTimeoutId = setTimeout(() => {
+      if (this.cancelIfDragNodeRemoved()) {
+        return;
+      }
+      this.listeners.add(EventName.Keydown, this.handleCancelKeyDown, true);
       this.listeners.add(EventName.Keydown, this.handleKeyDown);
       this.listeners.add(EventName.CustomDown, this.handleCustomDirectionEvent);
       this.listeners.add(EventName.CustomUp, this.handleCustomDirectionEvent);
@@ -84,6 +90,17 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     onStart(defaultCoordinates);
   }
 
+  // dnd-kit does not tell a sensor when its context unmounts (for example a modal that closes),
+  // so a drag ends when its element is gone.
+  private cancelIfDragNodeRemoved() {
+    if (this.props.activeNode.node.current?.isConnected) {
+      return false;
+    }
+    this.detach();
+    this.props.onCancel();
+    return true;
+  }
+
   private handleKeyDown(event: Event) {
     if (isKeyboardEvent(event)) {
       const { options } = this.props;
@@ -92,11 +109,6 @@ export class KeyboardAndUAPSensor implements SensorInstance {
 
       if (keyboardCodes.end.indexOf(code) !== -1) {
         this.handleEnd(event);
-        return;
-      }
-
-      if (keyboardCodes.cancel.indexOf(code) !== -1) {
-        this.handleCancel(event);
         return;
       }
 
@@ -111,7 +123,22 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     }
   }
 
+  // Capture phase: since React 17 the sortable area stops Escape at the React root, so it never bubbles to the document.
+  private handleCancelKeyDown(event: Event) {
+    if (this.cancelIfDragNodeRemoved()) {
+      return;
+    }
+    const { keyboardCodes = defaultKeyboardCodes } = this.props.options;
+    if (isKeyboardEvent(event) && keyboardCodes.cancel.indexOf(event.code) !== -1) {
+      event.stopPropagation();
+      this.handleCancel(event);
+    }
+  }
+
   private handleCustomDirectionEvent(event: Event) {
+    if (this.cancelIfDragNodeRemoved()) {
+      return;
+    }
     switch (event.type) {
       case EventName.CustomUp:
         this.handleDirectionalMove(event, 'up');
@@ -177,6 +204,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   }
 
   private detach() {
+    clearTimeout(this.attachTimeoutId);
     this.props.event.target?.removeEventListener(EventName.Blur, this.handleEnd);
 
     this.listeners.removeAll();

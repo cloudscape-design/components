@@ -10,7 +10,7 @@ interface FileOptionThumbnailProps {
 }
 
 export function FileOptionThumbnail({ file }: FileOptionThumbnailProps) {
-  const [imageSrc, setImageSrc] = useState('');
+  const [imageSrc, setImageSrc] = useState<string | undefined>();
 
   useEffect(() => {
     // The URL.createObjectURL is not available in jsdom.
