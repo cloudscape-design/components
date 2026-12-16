@@ -39,8 +39,6 @@ export interface LinkProps extends BaseComponentProps {
   /**
    * Determines the font size and line height.
    * This property is overridden if the variant is `info`.
-   *
-   * The default is `body-m`, except inside a form field's `description` and `constraintText`, where it defaults to `body-s`.
    */
   fontSize?: LinkProps.FontSize;
 
