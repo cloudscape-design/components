@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
-import { fireEvent, render as testingLibraryRender, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render as testingLibraryRender, screen } from '@testing-library/react';
 
 import '../../__a11y__/to-validate-a11y';
 import FileTokenGroup, { FileTokenGroupProps } from '../../../lib/components/file-token-group';
@@ -131,6 +131,25 @@ describe('File upload tokens', () => {
     expect(wrapper.findFileToken(1)!.findFileThumbnail()).toBe(null);
 
     expect(wrapper.findFileToken(2)!.findFileThumbnail()).not.toBe(null);
+  });
+
+  test('thumbnail image has no src attribute until the preview URL exists', () => {
+    const wrapper = render({ items: [{ file: file2 }], showFileThumbnail: true });
+    const image = wrapper.findFileToken(1)!.findFileThumbnail().find('img')!.getElement();
+    expect(image).not.toHaveAttribute('src');
+  });
+
+  test('thumbnail image uses the preview URL once it exists', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:preview', revokeObjectURL: () => {} });
+    try {
+      const wrapper = render({ items: [{ file: file2 }], showFileThumbnail: true });
+      const image = wrapper.findFileToken(1)!.findFileThumbnail().find('img')!.getElement();
+      expect(image).toHaveAttribute('src', 'blob:preview');
+      cleanup();
+    } finally {
+      delete (URL as Partial<typeof URL>).createObjectURL;
+      delete (URL as Partial<typeof URL>).revokeObjectURL;
+    }
   });
 
   test('selected file size can be customized', () => {

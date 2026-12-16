@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
-import { waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 
 import { getIsRtl } from '@cloudscape-design/component-toolkit/internal';
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
@@ -969,6 +969,28 @@ describe('Details popover', () => {
     // Can be unpinned
     wrapper.findDetailPopover()?.findDismissButton()?.click();
     expect(wrapper.findByClassName(styles.exiting)).not.toBeNull();
+  });
+
+  test('stays pinned when the pointer leaves the chart while focus moves to the popover', () => {
+    const { wrapper } = renderMixedChart(<MixedLineBarChart {...mixedChartProps} />);
+    wrapper.findApplication()!.focus();
+
+    // Pinning moves the focus to the dismiss button. In a scrollable container this scrolls the chart away from a
+    // stationary pointer, and the browser reports that as a mouseout, before the chart has re-rendered.
+    const onFocusIn = (event: FocusEvent) => {
+      if (wrapper.findDetailPopover()?.findDismissButton()?.getElement() === event.target) {
+        fireEvent.mouseOut(wrapper.findChart()!.getElement(), { relatedTarget: document.body });
+      }
+    };
+    document.addEventListener('focusin', onFocusIn);
+    try {
+      wrapper.findChart()!.click();
+    } finally {
+      document.removeEventListener('focusin', onFocusIn);
+    }
+
+    expect(wrapper.findDetailPopover()?.findDismissButton()).not.toBeNull();
+    expect(wrapper.findByClassName(styles.exiting)).toBeNull();
   });
 
   test('can be hidden with Escape and then reopened', async () => {

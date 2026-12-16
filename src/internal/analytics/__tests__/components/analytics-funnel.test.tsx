@@ -538,6 +538,7 @@ describe('AnalyticsFunnelStep', () => {
 });
 
 describe('AnalyticsFunnelSubStep', () => {
+  mockInnerText();
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
@@ -739,6 +740,79 @@ describe('AnalyticsFunnelSubStep', () => {
     await runPendingPromises();
 
     expect(FunnelMetrics.funnelSubStepStart).toHaveBeenCalledTimes(1);
+  });
+
+  describe('substep number', () => {
+    const SubStep = ({ name }: { name: string }) => {
+      const { subStepRef, funnelSubStepProps } = useFunnelSubStep();
+      return (
+        <div ref={subStepRef} {...funnelSubStepProps}>
+          <span data-analytics-funnel-key="substep-name">{name}</span>
+          <input data-testid={name} />
+        </div>
+      );
+    };
+    const Funnel = ({ showSubSteps }: { showSubSteps: boolean }) => (
+      <AnalyticsFunnel funnelType="single-page" optionalStepNumbers={[]} totalFunnelSteps={1}>
+        <AnalyticsFunnelStep stepNumber={1} stepNameSelector={''}>
+          {showSubSteps && (
+            <>
+              <AnalyticsFunnelSubStep>
+                <SubStep name="first" />
+              </AnalyticsFunnelSubStep>
+              <AnalyticsFunnelSubStep>
+                <SubStep name="second" />
+              </AnalyticsFunnelSubStep>
+            </>
+          )}
+        </AnalyticsFunnelStep>
+      </AnalyticsFunnel>
+    );
+
+    async function focusSecondSubStep(getByTestId: (id: string) => HTMLElement) {
+      getByTestId('second').focus();
+      await act(async () => {
+        jest.advanceTimersByTime(5);
+        await Promise.resolve();
+      });
+    }
+
+    test('is reported when a substep is focused before the step has cached its substeps', async () => {
+      const { getByTestId } = render(<Funnel showSubSteps={true} />);
+      // Starts the funnel (1ms timer), but stays below the 50ms after which the step caches its substeps.
+      act(() => void jest.advanceTimersByTime(5));
+
+      await focusSecondSubStep(getByTestId);
+
+      expect(FunnelMetrics.funnelSubStepStart).toHaveBeenCalledWith(
+        expect.objectContaining({ subStepName: 'second', subStepNumber: 2 })
+      );
+    });
+
+    test('is reported when the step cached its substeps before they were rendered', async () => {
+      const { getByTestId, rerender } = render(<Funnel showSubSteps={false} />);
+      act(() => void jest.advanceTimersByTime(100));
+      rerender(<Funnel showSubSteps={true} />);
+
+      await focusSecondSubStep(getByTestId);
+
+      expect(FunnelMetrics.funnelSubStepStart).toHaveBeenCalledWith(
+        expect.objectContaining({ subStepName: 'second', subStepNumber: 2 })
+      );
+    });
+
+    test('is reported on the substep complete event as well, when the step cached its substeps before they rendered', async () => {
+      const { getByTestId, rerender } = render(<Funnel showSubSteps={false} />);
+      act(() => void jest.advanceTimersByTime(100));
+      rerender(<Funnel showSubSteps={true} />);
+
+      await focusSecondSubStep(getByTestId);
+      getByTestId('second').blur();
+
+      expect(FunnelMetrics.funnelSubStepComplete).toHaveBeenCalledWith(
+        expect.objectContaining({ subStepName: 'second', subStepNumber: 2 })
+      );
+    });
   });
 
   test('calls funnelSubStepStart for a Wizard that starts its own funnel from inside a Container', async () => {

@@ -1,5 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
+import { SubStepConfiguration } from './interfaces';
+
 const DATA_ATTR_FUNNEL = 'data-analytics-funnel';
 export const DATA_ATTR_FUNNEL_INTERACTION_ID = `${DATA_ATTR_FUNNEL}-interaction-id`;
 export const DATA_ATTR_FUNNEL_KEY = `${DATA_ATTR_FUNNEL}-key`;
@@ -33,3 +35,19 @@ export const getFieldSlotSeletor = (id: string | undefined) => (id ? `[id="${id}
 
 export const getTextFromSelector = (selector: string | undefined): string | undefined =>
   selector ? document.querySelector<HTMLElement>(selector)?.textContent?.trim() : undefined;
+
+export function getSubStepConfiguration(): SubStepConfiguration[] {
+  const subSteps = Array.from(document.querySelectorAll<HTMLElement>(getSubStepAllSelector()));
+
+  const subStepConfiguration = subSteps.map((substep, index) => {
+    const subStepIdentifier = (substep as any)?.__awsuiMetadata__?.analytics?.instanceIdentifier;
+    const name = substep.querySelector<HTMLElement>(getSubStepNameSelector())?.innerText?.trim() ?? '';
+
+    return {
+      name,
+      number: index + 1,
+      subStepIdentifier,
+    };
+  });
+  return subStepConfiguration;
+}
