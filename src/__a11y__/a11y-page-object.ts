@@ -12,6 +12,12 @@ import tableStyles from '../../lib/components/table/styles.selectors.js';
 declare const axe: typeof Axe;
 
 export default class A11yPageObject extends BasePageObject {
+  // With a concurrent React root, `main` is visible before the page content is committed. Every dev page has an `h1`.
+  async waitForPageContent() {
+    await this.waitForVisible('main');
+    await this.waitForExist('h1');
+  }
+
   getUndefinedTexts() {
     return this.browser.execute(function findUndefinedNodes() {
       const result: string[] = [];

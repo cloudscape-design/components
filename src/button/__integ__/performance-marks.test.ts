@@ -19,10 +19,8 @@ function setupTest(
   return useBrowser(async browser => {
     const page = new BasePageObject(browser);
     await browser.url(`#/button/${pageName}`);
-    await page.waitForVisible(wrapper.toSelector());
-    if (process.env.REACT_VERSION === '18') {
-      return;
-    }
+    // Waiting for the body would not wait for the lazily loaded page to render.
+    await page.waitForVisible(wrapper.findButton().toSelector());
 
     const getMarks = async () => {
       await new Promise(r => setTimeout(r, 200));

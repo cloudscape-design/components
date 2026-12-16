@@ -32,6 +32,11 @@ class MultiPageCreate extends BasePageObject {
     return { funnelLog, actions };
   }
 
+  // Funnel events are logged asynchronously, so the log can lag behind the page.
+  async waitForFunnelLogLength(length: number) {
+    await this.browser.waitUntil(async () => (await this.getFunnelLog()).funnelLog.length >= length);
+  }
+
   async getFunnelLogItem(index: number) {
     const item = await this.browser.execute(index => window.__awsuiFunnelMetrics__[index], index);
     if (!item) {
@@ -44,9 +49,6 @@ class MultiPageCreate extends BasePageObject {
 describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
   function setupTest(testFn: (page: MultiPageCreate) => Promise<void>) {
     return useBrowser(async browser => {
-      if (process.env.REACT_VERSION === '18') {
-        return;
-      }
       const page = new MultiPageCreate(browser);
       await browser.url(`#/funnel-analytics/static-multi-page-flow?${getUrlParams(theme, {})}`);
       await testFn(page);
@@ -56,6 +58,7 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
   test(
     'Starts funnel and funnel step and page is loaded',
     setupTest(async page => {
+      await page.waitForFunnelLogLength(2);
       const { funnelLog, actions } = await page.getFunnelLog();
       expect(actions).toEqual(['funnelStart', 'funnelStepStart']);
 
@@ -130,6 +133,7 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
       await page.click('[data-testid=field1]');
       await page.keys('Tab'); // Input 1 -> Input 2
       await page.keys('Tab'); // Input 2 -> Form Field 3 External Link
+      await page.waitForFunnelLogLength(5);
 
       const { funnelLog, actions } = await page.getFunnelLog();
       const [, , funnelSubStep1StartEvent, funnelSubStep1CompleteEvent, funnelSubStep2StartEvent] = funnelLog;

@@ -143,7 +143,7 @@ describe('Collection preferences - Content Display preference', () => {
   });
 
   describe('reorders content with keyboard', () => {
-    (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+    test(
       'cancels reordering when pressing Escape',
       setupTest(async page => {
         page.wrapper = createWrapper().findCollectionPreferences('.cp-1');
@@ -160,6 +160,8 @@ describe('Collection preferences - Content Display preference', () => {
 
         await expect(await page.containsOptionsInOrder(['Item 1', 'Item 2'])).toBe(true);
         await page.expectAnnouncement('Reordering canceled');
+        // Escape only cancels the reordering, it does not dismiss the modal.
+        await expect(page.isExisting(page.wrapper.findModal().toSelector())).resolves.toBe(true);
       })
     );
 

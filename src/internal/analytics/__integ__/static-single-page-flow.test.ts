@@ -35,6 +35,11 @@ class SinglePageCreate extends BasePageObject {
     const actions = funnelLog.map(item => item.action);
     return { funnelLog, actions };
   }
+
+  // Funnel events are logged asynchronously, so the log can lag behind the page.
+  async waitForFunnelLogLength(length: number) {
+    await this.browser.waitUntil(async () => (await this.getFunnelLog()).funnelLog.length >= length);
+  }
 }
 
 describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
@@ -42,7 +47,8 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
     return useBrowser(async browser => {
       const page = new SinglePageCreate(browser);
       await page.visit(`#/funnel-analytics/static-single-page-flow?${getUrlParams(theme, {})}`);
-      await new Promise(r => setTimeout(r, 10));
+      // The step caches its substeps 50ms after mounting.
+      await new Promise(r => setTimeout(r, 100));
       await testFn(page);
     });
   }
@@ -101,14 +107,17 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
     })
   );
 
-  (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+  test(
     'Starts and ends substep when navigating between containers',
     setupTest(async page => {
       await page.click('[data-testid=field1]');
+      await page.waitForFunnelLogLength(3);
       await page.keys('Tab'); // From Input -> S3 Resource selector Info
+      await page.waitForFunnelLogLength(5);
       await page.keys('Tab'); // S3 Resource selector Info -> S3 Resource Selector Input
       await page.keys('Tab'); // S3 Resource selector Input -> S3 Resource selector Browse button
       await page.keys('Tab'); // S3 Resource selector Browse button -> Additional configuration header
+      await page.waitForFunnelLogLength(7);
       const { funnelLog, actions } = await page.getFunnelLog();
       expect(actions).toEqual([
         'funnelStart',
@@ -384,7 +393,8 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
       const { funnelLog, actions } = await page.getFunnelLog();
       expect(actions.includes('externalLinkInteracted')).toBe(true);
 
-      const [, , externalLinkInteractedEvent] = funnelLog;
+      // The substep start for the focused link is logged asynchronously, so the event can be at index 2 or 3.
+      const externalLinkInteractedEvent = funnelLog.find(event => event.action === 'externalLinkInteracted');
       expect(externalLinkInteractedEvent.props).toEqual({
         elementSelector: expect.any(String),
         stepNameSelector: expect.any(String),
@@ -416,7 +426,7 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
       const { funnelLog, actions } = await page.getFunnelLog();
       expect(actions.includes('helpPanelInteracted')).toBe(true);
 
-      const [, , helpPanelInteractedEvent] = funnelLog;
+      const helpPanelInteractedEvent = funnelLog.find(event => event.action === 'helpPanelInteracted');
       expect(helpPanelInteractedEvent.props).toEqual({
         elementSelector: expect.any(String),
         stepNameSelector: expect.any(String),
