@@ -181,8 +181,8 @@ describe('filtering input', () => {
 
     describe('when the content key changes', () => {
       test.each([
-        ['a free text to an operator step', 'str', 'string', '401px', '335px', '335px'],
-        ['an operator to a property value step', 'string', 'string=', '335px', '305px', '305px'],
+        ['a free text to an operator step', 'rang', 'range', '300px', '347px', '347px'],
+        ['an operator to a property value step', 'string', 'string=', '401px', '305px', '305px'],
       ])('the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s', checkLayout);
     });
 
