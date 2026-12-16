@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import { useMergeRefs, useResizeObserver } from '@cloudscape-design/component-toolkit/internal';
@@ -151,7 +151,10 @@ const AutosuggestInput = React.forwardRef(
     const inlineTokensRef = useRef<InlineTokensRef>(null);
 
     const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
-    useResizeObserver(inputContainerRef, entry => setTriggerWidth(entry.borderBoxWidth));
+    // Switching token mode remounts the input, so observe its replacement.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const getInputContainer = useCallback(() => inputContainerRef.current, [isTokenMode]);
+    useResizeObserver(getInputContainer, entry => setTriggerWidth(entry.borderBoxWidth));
 
     const [open, setOpen] = useState(false);
     const [tokensOverflowOpen, setTokensOverflowOpen] = useState(false);

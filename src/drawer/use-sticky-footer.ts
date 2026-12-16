@@ -30,6 +30,8 @@ export function useStickyFooter({
     () => (isPositioned ? drawerRef.current : rootRef?.current?.parentElement) ?? null,
     [drawerRef, rootRef, isPositioned]
   );
+  // In-flow drawers can change height without resizing their parent. Positioned drawers are already observed.
+  const getInFlowDrawer = useCallback(() => (isPositioned ? null : drawerRef.current), [drawerRef, isPositioned]);
   const checkStickyState = useMemo(
     () =>
       throttle((availableHeight: number) => {
@@ -47,11 +49,13 @@ export function useStickyFooter({
     containerHeight.current = entry.borderBoxHeight;
     checkStickyState(entry.borderBoxHeight);
   });
-  useResizeObserver(footerRef, () => {
+  const recheckStickyState = () => {
     if (containerHeight.current !== null) {
       checkStickyState(containerHeight.current);
     }
-  });
+  };
+  useResizeObserver(getInFlowDrawer, recheckStickyState);
+  useResizeObserver(footerRef, recheckStickyState);
   useEffect(() => () => checkStickyState.cancel(), [checkStickyState]);
 
   return { isSticky };
