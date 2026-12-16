@@ -10,11 +10,17 @@ import styles from '../../../lib/components/drawer/styles.css.js';
 
 const resize = mockResizeObserver();
 
-// A 300px footer leaves less than the minimum scrollable space in a 400px drawer.
+// By default, a 300px footer leaves less than the minimum scrollable space in a 400px drawer.
+let heights: { footer: number; drawer: number };
+
 beforeEach(() => {
+  heights = { footer: 300, drawer: 400 };
   jest.useFakeTimers();
   jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    return { height: this.classList.contains(styles.footer) ? 300 : 400 } as DOMRect;
+    if (this.classList.contains(styles.footer)) {
+      return { height: heights.footer } as DOMRect;
+    }
+    return { height: this.classList.contains(styles.drawer) ? heights.drawer : 400 } as DOMRect;
   });
 });
 
@@ -48,4 +54,16 @@ test('measures a footer that is added after the drawer mounts', () => {
   rerender(<Drawer footer="Footer">Content</Drawer>);
 
   expect(findFooter()).not.toHaveClass(styles['is-sticky']);
+});
+
+test('re-measures an in-flow drawer whose content grows inside a parent of fixed height', () => {
+  heights = { footer: 100, drawer: 200 };
+  const { container } = render(<Drawer footer="Footer">Content</Drawer>);
+  resizeAndWait(container, 1000);
+  expect(findFooter()).not.toHaveClass(styles['is-sticky']);
+
+  heights.drawer = 400;
+  resizeAndWait(document.querySelector(`.${styles.drawer}`)!, 400);
+
+  expect(findFooter()).toHaveClass(styles['is-sticky']);
 });
