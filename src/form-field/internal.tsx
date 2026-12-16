@@ -48,7 +48,6 @@ interface FormFieldWarningProps {
 
 const CHARACTER_COUNT_DEBOUNCE_MS = 1000;
 
-// The description and the constraint text are body-s text, where a link must stand out without relying on color.
 const textLinkDefaults = { defaultVariant: 'primary', defaultFontSize: 'body-s' } as const;
 
 export function FormFieldError({ id, children, errorIconAriaLabel }: FormFieldErrorProps) {
