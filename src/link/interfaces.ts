@@ -32,12 +32,15 @@ export interface LinkProps extends BaseComponentProps {
    * - Alert
    * - Popover
    * - Help Panel (main `content` only)
+   * - Form field (`description` and `constraintText` only)
    */
   variant?: LinkProps.Variant;
 
   /**
    * Determines the font size and line height.
    * This property is overridden if the variant is `info`.
+   *
+   * The default is `body-m`, except inside a form field's `description` and `constraintText`, where it defaults to `body-s`.
    */
   fontSize?: LinkProps.FontSize;
 

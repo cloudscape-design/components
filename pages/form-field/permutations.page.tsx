@@ -114,7 +114,7 @@ const permutations = createPermutations<FormFieldProps>([
     description: [
       <div>
         Icon at end of description{' '}
-        <Link variant="primary" fontSize="body-s" external={true} href="#">
+        <Link external={true} href="#">
           External link
         </Link>
       </div>,
@@ -122,17 +122,13 @@ const permutations = createPermutations<FormFieldProps>([
         <Icon name="external" size="small" /> Icon at start of description
       </>,
       <div>
-        Icon in the middle of description{' '}
-        <Link variant="primary" fontSize="body-s" external={true}>
-          External link
-        </Link>{' '}
-        Icon in the middle of description
+        Icon in the middle of description <Link external={true}>External link</Link> Icon in the middle of description
       </div>,
       <>
         Icon in the middle of long description. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
         tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
         laboris nisi ut aliquip ex ea commodo consequat.
-        <Link variant="primary" fontSize="body-s" external={true} href="#">
+        <Link external={true} href="#">
           External link
         </Link>{' '}
         Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur
@@ -150,6 +146,18 @@ const permutations = createPermutations<FormFieldProps>([
     children: [
       'LongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableText',
     ],
+  },
+  {
+    label: ['Normal label'],
+    constraintText: [
+      <>
+        Link in the constraint text{' '}
+        <Link external={true} href="#">
+          External link
+        </Link>
+      </>,
+    ],
+    children: [<Input value="" onChange={() => {}} />],
   },
 ]);
 /* eslint-enable react/jsx-key */
