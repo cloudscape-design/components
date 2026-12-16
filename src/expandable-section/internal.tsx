@@ -11,13 +11,13 @@ import { Transition } from '../internal/components/transition';
 import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useControllable } from '../internal/hooks/use-controllable';
-import { useOneTheme } from '../internal/hooks/use-visual-mode';
+import { useOneTheme, useVisualRefresh } from '../internal/hooks/use-visual-mode';
 import { KeyCode } from '../internal/keycode';
 import { ExpandableSectionContainer } from './expandable-section-container';
 import { ExpandableSectionHeader } from './expandable-section-header';
 import { ExpandableSectionProps } from './interfaces';
 import { InternalVariant } from './internal-interfaces';
-import { variantSupportsDescription, variantSupportsHeaderSecondaryContent } from './utils';
+import { getHeaderDivider, variantSupportsDescription, variantSupportsHeaderSecondaryContent } from './utils';
 
 import analyticsSelectors from './analytics-metadata/styles.css.js';
 import styles from './styles.css.js';
@@ -56,6 +56,7 @@ export default function InternalExpandableSection({
   defaultExpanded,
   onChange,
   variant = 'default',
+  showHeaderDivider,
   children,
   header,
   headerText,
@@ -78,6 +79,7 @@ export default function InternalExpandableSection({
 }: InternalExpandableSectionProps) {
   const contentInnerRef = useRef<HTMLDivElement>(null);
   const isOneTheme = useOneTheme();
+  const isRefresh = useVisualRefresh();
   const controlId = useUniqueId();
   const triggerControlId = `${controlId}-trigger`;
   const descriptionId = `${controlId}-description`;
@@ -142,6 +144,9 @@ export default function InternalExpandableSection({
   const baseVariant: InternalVariant = variant === 'stacked' ? 'container' : variant;
 
   const headerTextHidden = hideHeaderText && variantSupportsHeaderSecondaryContent(baseVariant);
+  const divider = getHeaderDivider(baseVariant, showHeaderDivider, !!headerActions);
+  // Container variants draw the divider on the container, which hides it while collapsed.
+  const isDivided = isRefresh && baseVariant === 'container' && divider.expanded;
 
   return (
     <ExpandableSectionContainer
@@ -149,6 +154,7 @@ export default function InternalExpandableSection({
       expanded={expanded}
       className={clsx(baseProps.className, styles.root, analyticsSelectors.root)}
       variant={variant}
+      showHeaderDivider={isDivided}
       {...(headerTextHidden
         ? {
             role: 'region',
@@ -164,7 +170,8 @@ export default function InternalExpandableSection({
             styles.header,
             styles[`header-${baseVariant}`],
             screenReaderTextClass,
-            __disableHeaderPaddings && styles['disable-header-paddings']
+            __disableHeaderPaddings && styles['disable-header-paddings'],
+            isDivided && styles['header-divided']
           )}
           variant={baseVariant}
           expanded={!!expanded}
@@ -174,6 +181,7 @@ export default function InternalExpandableSection({
           headerCounter={headerCounter}
           headerInfo={headerInfo}
           headerActions={headerActions}
+          showDivider={expanded ? divider.expanded : divider.collapsed}
           headerSecondaryContent={headerSecondaryContent}
           secondaryContentId={secondaryContentId}
           hideHeaderText={hideHeaderText}
@@ -219,7 +227,8 @@ export default function InternalExpandableSection({
                   className={clsx(
                     styles['content-inner-body'],
                     styles[`content-inner-body-${baseVariant}`],
-                    disableContentPaddings && styles['disable-content-paddings']
+                    disableContentPaddings && styles['disable-content-paddings'],
+                    isDivided && styles['content-inner-body-divided']
                   )}
                 >
                   {children}
