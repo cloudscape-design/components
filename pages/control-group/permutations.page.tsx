@@ -7,6 +7,7 @@ import ControlGroup, { ControlGroupProps } from '~components/control-group';
 import { PermutationsPage } from '../app/templates';
 import createPermutations from '../utils/permutations';
 import PermutationsView from '../utils/permutations-view';
+import unwrapFragments from '../utils/unwrap-fragments';
 import {
   autosuggest,
   autosuggestTokens,
@@ -99,7 +100,11 @@ export default function ControlGroupPermutations() {
     >
       <PermutationsView
         permutations={permutations}
-        render={permutation => <ControlGroup {...permutation} direction={direction} />}
+        render={permutation => (
+          <ControlGroup {...permutation} direction={direction}>
+            {unwrapFragments(permutation.children)}
+          </ControlGroup>
+        )}
       />
     </PermutationsPage>
   );

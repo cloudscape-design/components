@@ -9,6 +9,14 @@ interface PermutationsViewProps<T> {
   render: (props: T, index?: number) => React.ReactElement;
 }
 
+function hasOwn(value: object, property: string) {
+  return Object.prototype.hasOwnProperty.call(value, property);
+}
+
+function isElementWithoutOwner(value: any) {
+  return Boolean(value && value.$$typeof && hasOwn(value, 'props') && hasOwn(value, 'key') && !hasOwn(value, '_owner'));
+}
+
 function formatValue(key: string, value: any) {
   if (typeof value === 'function') {
     // Function source changes with minification, so it would make the permutation ID differ between builds.
@@ -17,7 +25,11 @@ function formatValue(key: string, value: any) {
   if (value && value.$$typeof) {
     // serialize React content to string
     // TODO: Pretty-print original JSX, currently this are bare VDOM nodes
-    return JSON.stringify(value);
+    // React 16 to 18 elements have an enumerable `_owner`, React 19 elements do not. Add it so that the permutation ID
+    // is the same in every React version.
+    return JSON.stringify(value, (innerKey, nested) =>
+      isElementWithoutOwner(nested) ? { ...nested, _owner: null } : nested
+    );
   }
   return value;
 }

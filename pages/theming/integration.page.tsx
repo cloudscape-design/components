@@ -100,6 +100,24 @@ const sharedItems = [
   },
 ];
 
+// The one-theme dev pages only provide the base theme 'one-theme', all other dev pages provide 'visual-refresh'.
+function withBaseTheme<Result>(secondaryTheme: boolean, apply: (baseThemeId: string | undefined) => Result): Result {
+  if (!secondaryTheme) {
+    return apply(undefined);
+  }
+  try {
+    return apply('visual-refresh');
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      !error.message.includes("Specified baseThemeId 'visual-refresh' is not available")
+    ) {
+      throw error;
+    }
+    return apply('one-theme');
+  }
+}
+
 export default function () {
   const { urlParams } = useContext(AppContext);
   const [themed, setThemed] = useState<boolean>(false);
@@ -110,13 +128,12 @@ export default function () {
     let reset: () => void = () => {};
     if (themed) {
       if (themeMethod === 'applyTheme') {
-        const result = applyTheme({ theme, baseThemeId: secondaryTheme ? 'visual-refresh' : undefined });
+        const result = withBaseTheme(secondaryTheme, baseThemeId => applyTheme({ theme, baseThemeId }));
         reset = result.reset;
       } else {
-        const stylesheet = generateThemeStylesheet({
-          theme,
-          baseThemeId: secondaryTheme ? 'visual-refresh' : undefined,
-        });
+        const stylesheet = withBaseTheme(secondaryTheme, baseThemeId =>
+          generateThemeStylesheet({ theme, baseThemeId })
+        );
 
         const styleNode = document.createElement('style');
         styleNode.appendChild(document.createTextNode(stylesheet));
