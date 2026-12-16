@@ -17,7 +17,6 @@ import {
 import { ExpandableSectionProps } from './interfaces';
 import { InternalVariant } from './internal-interfaces';
 import {
-  variantRequiresActionsDivider,
   variantSupportsActions,
   variantSupportsDescription,
   variantSupportsHeaderSecondaryContent,
@@ -132,6 +131,7 @@ interface ExpandableSectionHeaderProps extends Omit<ExpandableDefaultHeaderProps
   headerCounter?: string;
   headerInfo?: ReactNode;
   headerActions?: ReactNode;
+  showDivider: boolean;
   headerSecondaryContent?: ReactNode;
   secondaryContentId?: string;
   hideHeaderText?: boolean;
@@ -462,6 +462,7 @@ export const ExpandableSectionHeader = ({
   headerCounter,
   headerInfo,
   headerActions,
+  showDivider,
   headerSecondaryContent,
   secondaryContentId,
   hideHeaderText,
@@ -477,7 +478,6 @@ export const ExpandableSectionHeader = ({
   hideExpandIcon,
   headerEndInfo,
 }: ExpandableSectionHeaderProps) => {
-  const alwaysShowDivider = variantRequiresActionsDivider(variant) && headerActions;
   const icons = useInternalComponentIcons('expandable-section');
   const icon = (
     <CustomizableIcon
@@ -538,7 +538,8 @@ export const ExpandableSectionHeader = ({
   const wrapperClassName = clsx(
     styles.wrapper,
     styles[`wrapper-${variant}`],
-    (expanded || alwaysShowDivider) && styles['wrapper-expanded']
+    expanded && styles['wrapper-expanded'],
+    showDivider && styles['wrapper-divider']
   );
   if (variant === 'navigation') {
     return (

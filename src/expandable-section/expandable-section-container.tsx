@@ -21,6 +21,7 @@ interface ExpandableSectionContainerProps extends InternalBaseComponentProps {
   header: React.ReactNode;
   children?: React.ReactNode;
   variant: InternalVariant;
+  showHeaderDivider: boolean;
   expanded: boolean | undefined;
   role?: string;
   ariaLabel?: string;
@@ -33,6 +34,7 @@ export const ExpandableSectionContainer = ({
   children,
   header,
   variant,
+  showHeaderDivider,
   expanded,
   role,
   ariaLabel,
@@ -65,6 +67,7 @@ export const ExpandableSectionContainer = ({
           className={className}
           header={header}
           variant={variant === 'stacked' ? 'stacked' : 'default'}
+          showHeaderDivider={showHeaderDivider}
           disableContentPaddings={true}
           disableHeaderPaddings={true}
           __hiddenContent={!expanded}
