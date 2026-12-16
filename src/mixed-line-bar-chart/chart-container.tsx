@@ -237,9 +237,8 @@ export default function ChartContainer<T extends ChartDataTypes>({
       return () => clearTimeout(timeoutId);
     }
   }, [isPopoverPinned]);
-  // The state above is only updated in an effect, after the popover has been pinned. Pinning moves the focus to the
-  // popover, which can scroll the chart away from the pointer. The resulting mouseout must not unpin the popover,
-  // even if it arrives before the effect has re-rendered the chart.
+  // Pinning moves the focus to the popover, which can scroll the chart away from the pointer. The resulting mouseout
+  // must not unpin the popover, even before the effect above has run.
   const isHandlersDisabled = isHandlersDisabledState || isPopoverPinned;
 
   const highlightSeries = useCallback(

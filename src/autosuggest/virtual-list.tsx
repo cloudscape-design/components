@@ -43,8 +43,8 @@ const VirtualList = ({
   // Scroll when the highlight changes and moveFocus is true. The scrollToIndex identity changes
   // whenever the number of items changes (e.g. when the next page of options is loaded), which
   // shouldn't reset the scroll position either.
-  // With no items there is nothing to scroll to. react-virtual retries the scroll in an animation frame, and a retry
-  // queued for an empty list would scroll the list down by one option when the first items arrive.
+  // react-virtual retries a scroll in an animation frame. A retry queued for an empty list scrolls past the first option
+  // once items arrive.
   const scrollToHighlightedIndex = useStableCallback((index: number) => {
     if (autosuggestItemsState.items.length > 0) {
       scrollToIndex(index);

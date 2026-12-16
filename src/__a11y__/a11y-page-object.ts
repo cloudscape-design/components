@@ -12,13 +12,10 @@ import tableStyles from '../../lib/components/table/styles.selectors.js';
 declare const axe: typeof Axe;
 
 export default class A11yPageObject extends BasePageObject {
-  /**
-   * Waits for the page content to render. With a concurrent React root, `main` can become visible before the page
-   * content is committed. Pages without a level-one heading are reported by axe, so a timeout here is not an error.
-   */
+  // With a concurrent React root, `main` is visible before the page content is committed. Every dev page has an `h1`.
   async waitForPageContent() {
     await this.waitForVisible('main');
-    await this.waitForExist('h1', true, 5000).catch(() => undefined);
+    await this.waitForExist('h1');
   }
 
   getUndefinedTexts() {

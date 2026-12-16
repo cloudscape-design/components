@@ -5,9 +5,6 @@ import useBrowser from '@cloudscape-design/browser-test-tools/use-browser';
 
 import createWrapper from '../../../lib/components/test-utils/selectors';
 
-// These tests run on every React version of the integration matrix (16, 18, 19) and have no version-specific skips.
-// Page: pages/list/sortable-escape.page.tsx. The container is a component that closes on Escape by itself.
-
 const list = createWrapper().findList();
 const dragHandle = (position: number) => list.findItemByIndex(position).findDragHandle().toSelector();
 const closeCount = '[data-testid="close-count"]';
@@ -30,7 +27,6 @@ class SortableEscapePage extends BasePageObject {
     await this.focusDragHandle(1);
   }
 
-  // Tabs to the handle, so that the focus comes from the keyboard as it does for keyboard users.
   async focusDragHandle(position: number) {
     for (let attempt = 0; attempt < 20; attempt++) {
       if (await this.isFocused(dragHandle(position))) {
@@ -54,7 +50,6 @@ class SortableEscapePage extends BasePageObject {
     await this.expectAnnouncement('Moving item to position 2 of 4');
   }
 
-  // Clicks through script so that the focus stays where it is.
   async clickWithoutFocus(testId: string) {
     await this.browser.execute(id => (document.querySelector(`[data-testid="${id}"]`) as HTMLElement).click(), testId);
   }
@@ -162,8 +157,7 @@ describe.each<Container>(['modal', 'drawer', 'popover'])('Sortable list in a %s 
       await page.focusDragHandle(1);
       await page.keys('Space');
       await page.expectAnnouncement('Picked up item at position 1 of 3');
-      // The sensor attaches its key listeners in a timeout after the drag started. An arrow key that is announced
-      // proves they are attached, so that the Escape below does not race with them.
+      // The sensor attaches its key listeners in a timeout: wait for a move so that the Escape does not race with it.
       await page.keys('ArrowDown');
       await page.expectAnnouncement('Moving item to position 2 of 3');
       await page.keys('Escape');

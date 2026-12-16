@@ -25,9 +25,8 @@ function formatValue(key: string, value: any) {
   if (value && value.$$typeof) {
     // serialize React content to string
     // TODO: Pretty-print original JSX, currently this are bare VDOM nodes
-    // React 16 to 18 elements have an enumerable `_owner`, React 19 elements do not. Add it where it is missing, so that
-    // the permutation ID is the same in every React version, and the same as the ID in the builds the screenshot
-    // tests compare with.
+    // React 16 to 18 elements have an enumerable `_owner`, React 19 elements do not. Add it so that the permutation ID
+    // is the same in every React version.
     return JSON.stringify(value, (innerKey, nested) =>
       isElementWithoutOwner(nested) ? { ...nested, _owner: null } : nested
     );

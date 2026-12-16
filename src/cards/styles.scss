@@ -22,7 +22,7 @@
     padding-inline-start: 0;
     padding-inline-end: 0;
     padding-block-end: calc(
-      #{awsui.$space-container-header-bottom} + #{awsui.$space-table-header-tools-full-page-bottom}
+      #{awsui.$space-container-header-to-content} + #{awsui.$space-table-header-tools-full-page-bottom}
     );
   }
 }

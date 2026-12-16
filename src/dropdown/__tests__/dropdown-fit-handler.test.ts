@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import { getDropdownPosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
+import { calculatePosition, getDropdownPosition } from '../../../lib/components/dropdown/dropdown-fit-handler';
 
 const windowSize = {
   insetBlockStart: 0,
@@ -309,5 +309,132 @@ describe('getDropdownPosition', () => {
         blockSize: 'min(605px, 200px)',
       });
     });
+  });
+
+  describe('with keepDropBlockStart', () => {
+    // The trigger sits at 400-450 (350px free above, 500px free below): automatic placement drops down.
+    const roomBelow = () => getSizedElement(100, 50, 400, 100);
+    // The trigger sits at 700-750 (650px free above, 200px free below): automatic placement drops up.
+    const roomAbove = () => getSizedElement(100, 50, 700, 100);
+    const getPosition = (triggerElement: HTMLElement, keepDropBlockStart?: boolean) =>
+      getDropdownPosition({
+        triggerElement,
+        dropdownElement: getSizedElement(100, 300),
+        overflowParents: [windowSize],
+        keepDropBlockStart,
+      });
+
+    test('keeps automatic placement below when undefined', () => {
+      expect(getPosition(roomBelow())).toEqual({ ...defaults, dropBlockStart: false, blockSize: '512px' });
+    });
+
+    test('keeps automatic placement above when undefined', () => {
+      expect(getPosition(roomAbove())).toEqual({ ...defaults, dropBlockStart: true, blockSize: '636px' });
+    });
+
+    test('drops up with the height available above when true, although there is more room below', () => {
+      expect(getPosition(roomBelow(), true)).toEqual({ ...defaults, dropBlockStart: true, blockSize: '357px' });
+    });
+
+    test('drops down with the height available below when false, although there is more room above', () => {
+      expect(getPosition(roomAbove(), false)).toEqual({ ...defaults, dropBlockStart: false, blockSize: '202px' });
+    });
+  });
+});
+
+describe('calculatePosition for an interior dropdown with keepDropBlockStart', () => {
+  // jsdom's window is 768px high. The flyout is the closest overflow parent, so it is not an available-space limit.
+  const getInteriorPosition = (triggerTop: number, keepDropBlockStart?: boolean) => {
+    const flyout = getSizedElement(300, 700, 0, 0);
+    flyout.style.overflow = 'hidden';
+    const trigger = getSizedElement(100, 50, triggerTop, 100);
+    const dropdown = getSizedElement(100, 300, 0, 0);
+    flyout.append(trigger, dropdown);
+    document.body.append(flyout);
+    const [position] = calculatePosition(
+      dropdown as HTMLDivElement,
+      trigger,
+      document.createElement('div'),
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      keepDropBlockStart
+    );
+    return position;
+  };
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  // Trigger at 200-250: 200px free above, 518px free below, so automatic placement drops down.
+  test('keeps automatic placement below when undefined', () => {
+    expect(getInteriorPosition(200)).toMatchObject({ dropBlockStart: false, blockSize: '512px', insetBlockEnd: '0px' });
+  });
+
+  // Trigger at 500-550: 500px free above, 218px free below, so automatic placement drops up.
+  test('keeps automatic placement above when undefined', () => {
+    expect(getInteriorPosition(500)).toMatchObject({
+      dropBlockStart: true,
+      blockSize: '512px',
+      insetBlockEnd: '150px',
+    });
+  });
+
+  test('drops up with the height available above when true, although there is more room below', () => {
+    expect(getInteriorPosition(200, true)).toMatchObject({
+      dropBlockStart: true,
+      blockSize: '202px',
+      insetBlockEnd: '450px',
+    });
+  });
+
+  test('drops down with the height available below when false, although there is more room above', () => {
+    expect(getInteriorPosition(500, false)).toMatchObject({
+      dropBlockStart: false,
+      blockSize: '233px',
+      insetBlockEnd: '0px',
+    });
+  });
+});
+
+describe('calculatePosition for a dropdown with keepDropBlockStart', () => {
+  // jsdom's window is 768px high: the trigger at 200-250 has 200px free above and 518px free below.
+  const getExteriorPosition = (keepDropBlockStart?: boolean) => {
+    const trigger = getSizedElement(100, 50, 200, 100);
+    const dropdown = getSizedElement(100, 300, 0, 0);
+    document.body.append(trigger, dropdown);
+    const [position] = calculatePosition(
+      dropdown as HTMLDivElement,
+      trigger,
+      document.createElement('div'),
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      keepDropBlockStart
+    );
+    return position;
+  };
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  test('keeps automatic placement below when undefined', () => {
+    expect(getExteriorPosition()).toMatchObject({ dropBlockStart: false });
+  });
+
+  test('drops up when true, although there is more room below', () => {
+    expect(getExteriorPosition(true)).toMatchObject({ dropBlockStart: true });
   });
 });

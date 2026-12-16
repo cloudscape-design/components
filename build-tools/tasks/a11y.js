@@ -9,7 +9,9 @@ const { getReactVersion } = require('../../pages/webpack.react-versions.cjs');
 
 module.exports = task('test:a11y', async () => {
   const options = {
-    shard: { type: 'string' },
+    shard: {
+      type: 'string',
+    },
     reactVersion: { type: 'string' },
   };
   const { shard, reactVersion: reactVersionArg } = parseArgs({ options, strict: false }).values;

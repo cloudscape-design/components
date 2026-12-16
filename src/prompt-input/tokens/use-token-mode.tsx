@@ -1099,8 +1099,7 @@ export function useTokenMode(config: UseTokenModeConfig): UseTokenModeResult {
     'aria-disabled': disabled ? 'true' : undefined,
     'aria-readonly': readOnly ? 'true' : undefined,
     'aria-required': ariaRequired ? 'true' : undefined,
-    // The placeholder is drawn by CSS from `data-placeholder`, which assistive technologies do not read.
-    // `aria-placeholder` exposes it while it is visible, like the native `placeholder` of the textarea mode.
+    // The placeholder is drawn by CSS from `data-placeholder`. Expose it while it is visible, like the textarea mode.
     'aria-placeholder': showPlaceholder ? placeholder : undefined,
     'data-placeholder': placeholder,
     className: clsx(styleClassNames?.textarea, styles.textarea, testutilStyles.textarea, {

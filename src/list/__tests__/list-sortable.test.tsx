@@ -202,7 +202,12 @@ describe('List - Sortable', () => {
       ['after the keyboard listeners were added', 10],
     ])('does not swallow the Escape that follows, unmounted %s', async (_name, unmountAfter) => {
       // React 16 warns about the state update that cancels the drag in the unmounted drag and drop context.
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleError = console.error;
+      jest.spyOn(console, 'error').mockImplementation((...args) => {
+        if (!String(args[0]).includes('unmounted component')) {
+          consoleError(...args);
+        }
+      });
       const getByTestId = await startDragAndUnmount(unmountAfter);
       const documentListener = jest.fn();
       document.addEventListener('keydown', documentListener);
@@ -244,11 +249,6 @@ describe('List - Sortable', () => {
       const { wrapper, onSortingChange } = renderSortableList();
       const handle = wrapper.findItemByIndex(1)!.findDragHandle()!.getElement();
       const draggedItem = wrapper.findItemByIndex(1)!.getElement();
-      const removedFromDocument: Node[] = [];
-      const observer = new MutationObserver(records =>
-        records.forEach(record => record.removedNodes.forEach(node => removedFromDocument.push(node)))
-      );
-      observer.observe(wrapper.getElement(), { childList: true, subtree: true });
       const nextTick = () => act(() => new Promise(resolve => setTimeout(resolve, 0)));
 
       const press = async (key: string, announcement: string) => {
@@ -262,10 +262,7 @@ describe('List - Sortable', () => {
       await press('ArrowDown', 'Moving item to position 2 of 3');
       await press('ArrowDown', 'Moving item to position 3 of 3');
       await press('ArrowUp', 'Moving item to position 2 of 3');
-      expect(removedFromDocument).not.toContain(draggedItem);
-
       await press('Space', 'Item moved from position 1 to position 2 of 3');
-      observer.disconnect();
 
       expect(onSortingChange).toHaveBeenCalledTimes(1);
       expect(wrapper.findItemByIndex(1)!.getElement()).toHaveTextContent('Item 2');

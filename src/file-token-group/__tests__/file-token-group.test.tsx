@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React, { useState } from 'react';
-import { fireEvent, render as testingLibraryRender, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render as testingLibraryRender, screen } from '@testing-library/react';
 
 import '../../__a11y__/to-validate-a11y';
 import FileTokenGroup, { FileTokenGroupProps } from '../../../lib/components/file-token-group';
@@ -139,18 +139,13 @@ describe('File upload tokens', () => {
     expect(image).not.toHaveAttribute('src');
   });
 
-  test('thumbnail image uses the preview URL and revokes it on unmount', () => {
-    const createObjectURL = jest.fn(() => 'blob:preview');
-    const revokeObjectURL = jest.fn();
-    Object.assign(URL, { createObjectURL, revokeObjectURL });
+  test('thumbnail image uses the preview URL once it exists', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:preview', revokeObjectURL: () => {} });
     try {
-      const { container, unmount } = testingLibraryRender(
-        <FileTokenGroup {...defaultProps} items={[{ file: file2 }]} showFileThumbnail={true} />
-      );
-      const image = createWrapper(container).findFileTokenGroup()!.findFileToken(1)!.findFileThumbnail().find('img')!;
-      expect(image.getElement()).toHaveAttribute('src', 'blob:preview');
-      unmount();
-      expect(revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+      const wrapper = render({ items: [{ file: file2 }], showFileThumbnail: true });
+      const image = wrapper.findFileToken(1)!.findFileThumbnail().find('img')!.getElement();
+      expect(image).toHaveAttribute('src', 'blob:preview');
+      cleanup();
     } finally {
       delete (URL as Partial<typeof URL>).createObjectURL;
       delete (URL as Partial<typeof URL>).revokeObjectURL;

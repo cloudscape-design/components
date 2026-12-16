@@ -41,8 +41,7 @@ function LoadedPage({ result }: { result: LoadResult }) {
   return <result.Page />;
 }
 
-// Renders the page in the task that gets its chunk, like Suspense does in React 16. Suspense in React 18 and later
-// renders in time slices and waits up to 300 ms after the fallback. See the mount implementations.
+// Renders the page in the task that loads its chunk, like Suspense does in React 16.
 function LoadedPageView({ pageId }: { pageId: string }) {
   const [result, setResult] = useState<LoadResult>();
 

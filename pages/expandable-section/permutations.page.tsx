@@ -170,6 +170,14 @@ const permutations = createPermutations<ExpandableSectionProps>([
     headerDescription: [undefined, 'Description'],
     children: ['Sample content'],
   },
+  {
+    defaultExpanded: [false, true],
+    variant: ['default', 'inline'],
+    showHeaderDivider: [true, 'always', false],
+    headerText: ['With header divider'],
+    headerActions: [undefined, <Button variant="inline-link">Some action</Button>],
+    children: ['Sample content'],
+  },
 ]);
 
 const endIconPermutations = createPermutations<ExpandableSectionProps>([

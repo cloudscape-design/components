@@ -194,7 +194,6 @@ export default function () {
             stickyColumns={{ last: stickyActions ? 1 : 0 }}
           />
           <Table
-            data-testid="table-with-multiple-actions"
             ariaLabels={selectionLabels}
             header={<Header>Table with multiple actions</Header>}
             columnDefinitions={columnDefinitionsMultiple}

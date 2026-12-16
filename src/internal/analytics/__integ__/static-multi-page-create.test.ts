@@ -32,6 +32,7 @@ class MultiPageCreate extends BasePageObject {
     return { funnelLog, actions };
   }
 
+  // Funnel events are logged asynchronously, so the log can lag behind the page.
   async waitForFunnelLogLength(length: number) {
     await this.browser.waitUntil(async () => (await this.getFunnelLog()).funnelLog.length >= length);
   }
@@ -49,9 +50,7 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
   function setupTest(testFn: (page: MultiPageCreate) => Promise<void>) {
     return useBrowser(async browser => {
       const page = new MultiPageCreate(browser);
-      await page.visit(`#/funnel-analytics/static-multi-page-flow?${getUrlParams(theme, {})}`);
-      // The step reads its substep numbers 50ms after mounting. Focusing a substep earlier reports a null number.
-      await page.pause(100);
+      await browser.url(`#/funnel-analytics/static-multi-page-flow?${getUrlParams(theme, {})}`);
       await testFn(page);
     });
   }
@@ -59,7 +58,6 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
   test(
     'Starts funnel and funnel step and page is loaded',
     setupTest(async page => {
-      // The funnel starts asynchronously after the page content is visible.
       await page.waitForFunnelLogLength(2);
       const { funnelLog, actions } = await page.getFunnelLog();
       expect(actions).toEqual(['funnelStart', 'funnelStepStart']);
@@ -135,7 +133,6 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
       await page.click('[data-testid=field1]');
       await page.keys('Tab'); // Input 1 -> Input 2
       await page.keys('Tab'); // Input 2 -> Form Field 3 External Link
-      // Focus events reach the funnel asynchronously, so the log can lag behind the keyboard input.
       await page.waitForFunnelLogLength(5);
 
       const { funnelLog, actions } = await page.getFunnelLog();

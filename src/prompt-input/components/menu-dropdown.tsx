@@ -19,7 +19,6 @@ interface MenuDropdownProps {
   highlightedOptionId?: string;
   highlightText: string;
   listId: string;
-  /** Accessible name of the list: the same name as the input that controls it. */
   ariaLabel?: string;
   ariaLabelledby?: string;
   handleLoadMore: () => void;
@@ -92,8 +91,7 @@ export default function MenuDropdown({
         hasDropdownStatus={hasDropdownStatus}
         menuProps={{
           id: listId,
-          // Not `aria-labelledby={controlId}`: the input is an editable text field, so browsers name the list
-          // after what the user typed ("@jo") instead of after the input's label.
+          // Named like the input. Pointing at the editable input would name the list after the typed text ("@jo").
           ariaLabel: ariaLabelledby ? undefined : ariaLabel,
           ariaLabelledby,
           onMouseUp: handleMouseUp,

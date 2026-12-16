@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, createEvent, fireEvent, render } from '@testing-library/react';
 
 import ButtonDropdown from '../../../lib/components/button-dropdown';
 import createWrapper from '../../../lib/components/test-utils/dom';
@@ -21,26 +21,25 @@ function renderOpenedWithMouse() {
   return wrapper;
 }
 
+// Since React 17, stopping the event in a React handler keeps it from the document-level focus-visible tracker.
+// React 16 handles events on the document, so the tracker would still see it. Stopping the other document listeners
+// as well gives React 16 the same behavior.
+function pressEscape(element: HTMLElement) {
+  const event = createEvent.keyDown(element, { keyCode: KeyCode.escape });
+  event.stopPropagation = () => event.stopImmediatePropagation();
+  act(() => void fireEvent(element, event));
+}
+
 afterEach(() => {
-  jest.restoreAllMocks();
   document.body.removeAttribute('data-awsui-focus-visible');
 });
 
 describe('ButtonDropdown focus ring after Escape', () => {
-  // Since React 17, a React handler that calls `event.stopPropagation()` stops the native event at the React root, and
-  // the document-level focus-visible tracker never sees the key. React 16 listens on the document itself, so the
-  // tracker still sees it. This makes the stop reach the other document listeners, as it does on React 17 and newer.
-  beforeEach(() => {
-    jest.spyOn(Event.prototype, 'stopPropagation').mockImplementation(function (this: Event) {
-      this.stopImmediatePropagation();
-    });
-  });
-
   test('keeps the keyboard focus ring on when Escape closes a dropdown that was opened with the mouse', () => {
     const wrapper = renderOpenedWithMouse();
     expect(document.body).not.toHaveAttribute('data-awsui-focus-visible');
 
-    act(() => wrapper.findOpenDropdown()!.keydown(KeyCode.escape));
+    pressEscape(wrapper.findOpenDropdown()!.getElement());
 
     expect(wrapper.findOpenDropdown()).toBe(null);
     expect(document.body).toHaveAttribute('data-awsui-focus-visible', 'true');
@@ -48,7 +47,7 @@ describe('ButtonDropdown focus ring after Escape', () => {
 
   test('turns the keyboard focus ring off again on the next mouse down', () => {
     const wrapper = renderOpenedWithMouse();
-    act(() => wrapper.findOpenDropdown()!.keydown(KeyCode.escape));
+    pressEscape(wrapper.findOpenDropdown()!.getElement());
     expect(document.body).toHaveAttribute('data-awsui-focus-visible', 'true');
 
     fireEvent.mouseDown(wrapper.findNativeButton().getElement());

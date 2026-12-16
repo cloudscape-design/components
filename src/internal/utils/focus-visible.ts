@@ -20,11 +20,8 @@ export function isKeyboardInteraction(element?: Element | null): boolean {
 }
 
 /**
- * Turns on keyboard focus rings for a key press that the shared tracker (`useFocusVisible`) cannot
- * see. The tracker listens on the document, but since React 17 a handler that calls
- * `event.stopPropagation()` stops the native event at the React root, below the document.
- *
- * @param element Optional element used to resolve the owning document (for iframe support).
+ * Turns on keyboard focus rings for a key press that `useFocusVisible` cannot see: since React 17, a React handler that
+ * calls `event.stopPropagation()` stops the native event at the React root, before it reaches the document.
  */
 export function markKeyboardInteraction(element?: Element | null): void {
   (element?.ownerDocument ?? document).body.dataset.awsuiFocusVisible = 'true';

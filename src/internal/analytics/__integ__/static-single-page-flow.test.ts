@@ -36,7 +36,7 @@ class SinglePageCreate extends BasePageObject {
     return { funnelLog, actions };
   }
 
-  // Focus events reach the funnel asynchronously, so the log can lag behind the keyboard input.
+  // Funnel events are logged asynchronously, so the log can lag behind the page.
   async waitForFunnelLogLength(length: number) {
     await this.browser.waitUntil(async () => (await this.getFunnelLog()).funnelLog.length >= length);
   }
@@ -47,7 +47,7 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
     return useBrowser(async browser => {
       const page = new SinglePageCreate(browser);
       await page.visit(`#/funnel-analytics/static-single-page-flow?${getUrlParams(theme, {})}`);
-      // The step reads its substep numbers 50ms after mounting. Focusing a substep earlier reports a null number.
+      // The step caches its substeps 50ms after mounting.
       await new Promise(r => setTimeout(r, 100));
       await testFn(page);
     });
@@ -111,7 +111,9 @@ describe.each(['refresh', 'refresh-toolbar'] as Theme[])('%s', theme => {
     'Starts and ends substep when navigating between containers',
     setupTest(async page => {
       await page.click('[data-testid=field1]');
+      await page.waitForFunnelLogLength(3);
       await page.keys('Tab'); // From Input -> S3 Resource selector Info
+      await page.waitForFunnelLogLength(5);
       await page.keys('Tab'); // S3 Resource selector Info -> S3 Resource Selector Input
       await page.keys('Tab'); // S3 Resource selector Input -> S3 Resource selector Browse button
       await page.keys('Tab'); // S3 Resource selector Browse button -> Additional configuration header

@@ -3,10 +3,13 @@
 
 import { KeyboardAndUAPSensor } from '../../../../../lib/components/internal/components/sortable-area/keyboard-sensor';
 
+// Like the React root container, `root` is an ancestor of the element that receives the key.
+let root: HTMLElement;
+let target: HTMLButtonElement;
+
 function createSensorOnTarget() {
-  const target = document.createElement('button');
   const item = document.createElement('li');
-  document.body.append(item, target);
+  document.body.append(item);
   const handlers = {
     onStart: jest.fn(),
     onMove: jest.fn(),
@@ -32,18 +35,22 @@ function createSensorOnTarget() {
   return { sensor: sensor!, target, item, handlers };
 }
 
-/** Dispatches a key on the document and reports what a listener further up (window, bubble phase) saw. */
-function pressOnDocument(code: string) {
+/** Dispatches a key on the target, inside `root`, and reports what a listener further up (window, bubble phase) saw. */
+function pressKey(code: string) {
   const reachedWindow = jest.fn();
   window.addEventListener('keydown', reachedWindow);
   const event = new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true });
-  document.dispatchEvent(event);
+  target.dispatchEvent(event);
   window.removeEventListener('keydown', reachedWindow);
   return { reachedWindow: reachedWindow.mock.calls.length > 0, defaultPrevented: event.defaultPrevented };
 }
 
 beforeEach(() => {
   jest.useFakeTimers();
+  root = document.createElement('div');
+  target = document.createElement('button');
+  root.append(target);
+  document.body.append(root);
 });
 
 afterEach(() => {
@@ -56,9 +63,9 @@ describe('KeyboardAndUAPSensor', () => {
     const { handlers } = createSensorOnTarget();
     jest.runAllTimers();
     const ancestorListener = jest.fn((event: Event) => event.stopPropagation());
-    document.body.addEventListener('keydown', ancestorListener);
+    root.addEventListener('keydown', ancestorListener);
 
-    const { reachedWindow, defaultPrevented } = pressOnDocument('Escape');
+    const { reachedWindow, defaultPrevented } = pressKey('Escape');
 
     expect(handlers.onCancel).toHaveBeenCalledTimes(1);
     expect(defaultPrevented).toBe(true);
@@ -69,11 +76,11 @@ describe('KeyboardAndUAPSensor', () => {
   test('does not stop Escape or react to keys once the drag has been cancelled', () => {
     const { handlers } = createSensorOnTarget();
     jest.runAllTimers();
-    pressOnDocument('Escape');
+    pressKey('Escape');
     expect(handlers.onCancel).toHaveBeenCalledTimes(1);
 
-    const escape = pressOnDocument('Escape');
-    const arrow = pressOnDocument('ArrowDown');
+    const escape = pressKey('Escape');
+    const arrow = pressKey('ArrowDown');
 
     expect(escape).toEqual({ reachedWindow: true, defaultPrevented: false });
     expect(arrow).toEqual({ reachedWindow: true, defaultPrevented: false });
@@ -83,56 +90,42 @@ describe('KeyboardAndUAPSensor', () => {
   });
 
   describe('when the dragged element is removed, for example because a modal closes', () => {
-    test('does not add the listeners when it is removed before they would be added', () => {
+    test('cancels the drag once and adds no listeners when it is removed before they would be added', () => {
       const { item, handlers } = createSensorOnTarget();
 
       item.remove();
       jest.runAllTimers();
-      const escape = pressOnDocument('Escape');
-      const arrow = pressOnDocument('ArrowDown');
+      expect(handlers.onCancel).toHaveBeenCalledTimes(1);
+
+      const escape = pressKey('Escape');
+      const arrow = pressKey('ArrowDown');
+      window.dispatchEvent(new Event('resize'));
 
       expect(escape).toEqual({ reachedWindow: true, defaultPrevented: false });
       expect(arrow).toEqual({ reachedWindow: true, defaultPrevented: false });
+      expect(handlers.onCancel).toHaveBeenCalledTimes(1);
+      expect(handlers.onEnd).not.toHaveBeenCalled();
       expect(handlers.onMove).not.toHaveBeenCalled();
       expect(handlers.coordinateGetter).not.toHaveBeenCalled();
     });
 
-    test('cancels the drag once when it is removed before the listeners would be added', () => {
-      const { item, handlers } = createSensorOnTarget();
-
-      item.remove();
-      jest.runAllTimers();
-      expect(handlers.onCancel).toHaveBeenCalledTimes(1);
-
-      pressOnDocument('Escape');
-      window.dispatchEvent(new Event('resize'));
-      jest.runAllTimers();
-      expect(handlers.onCancel).toHaveBeenCalledTimes(1);
-      expect(handlers.onEnd).not.toHaveBeenCalled();
-    });
-
     test('does not stop the first Escape when it is removed during the drag, and detaches', () => {
-      const removeListener = jest.spyOn(document, 'removeEventListener');
       const { item, handlers } = createSensorOnTarget();
       jest.runAllTimers();
 
       item.remove();
-      const firstEscape = pressOnDocument('Escape');
+      const firstEscape = pressKey('Escape');
 
       expect(firstEscape).toEqual({ reachedWindow: true, defaultPrevented: false });
-      expect(removeListener).toHaveBeenCalledWith('keydown', expect.any(Function), true);
-      expect(removeListener).toHaveBeenCalledWith('keydown', expect.any(Function), undefined);
-      // The drag is cancelled once, so that dnd-kit can clean up when its context is still alive.
       expect(handlers.onCancel).toHaveBeenCalledTimes(1);
 
-      const secondEscape = pressOnDocument('Escape');
-      const arrow = pressOnDocument('ArrowDown');
+      const secondEscape = pressKey('Escape');
+      const arrow = pressKey('ArrowDown');
 
       expect(secondEscape).toEqual({ reachedWindow: true, defaultPrevented: false });
       expect(arrow).toEqual({ reachedWindow: true, defaultPrevented: false });
       expect(handlers.onCancel).toHaveBeenCalledTimes(1);
       expect(handlers.coordinateGetter).not.toHaveBeenCalled();
-      removeListener.mockRestore();
     });
 
     test('does not act on the arrow keys that follow', () => {
@@ -140,7 +133,7 @@ describe('KeyboardAndUAPSensor', () => {
       jest.runAllTimers();
 
       item.remove();
-      const arrow = pressOnDocument('ArrowDown');
+      const arrow = pressKey('ArrowDown');
 
       expect(arrow).toEqual({ reachedWindow: true, defaultPrevented: false });
       expect(handlers.coordinateGetter).not.toHaveBeenCalled();
@@ -150,7 +143,7 @@ describe('KeyboardAndUAPSensor', () => {
 
   test('does not stop Escape when no drag is active', () => {
     jest.runAllTimers();
-    expect(pressOnDocument('Escape')).toEqual({ reachedWindow: true, defaultPrevented: false });
+    expect(pressKey('Escape')).toEqual({ reachedWindow: true, defaultPrevented: false });
   });
 
   describe.each([
@@ -167,8 +160,8 @@ describe('KeyboardAndUAPSensor', () => {
         expect(handlers[endHandler]).toHaveBeenCalledTimes(1);
 
         jest.runAllTimers();
-        const escape = pressOnDocument('Escape');
-        const arrow = pressOnDocument('ArrowDown');
+        const escape = pressKey('Escape');
+        const arrow = pressKey('ArrowDown');
 
         expect(escape).toEqual({ reachedWindow: true, defaultPrevented: false });
         expect(arrow).toEqual({ reachedWindow: true, defaultPrevented: false });

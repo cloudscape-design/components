@@ -238,9 +238,6 @@ describe('token mode rendering and props', () => {
     expect(editable).toHaveAttribute('contenteditable', 'false');
   });
 
-  // `aria-expanded` is not allowed on role="textbox" (WAI-ARIA 1.2, 1.3 draft; axe `aria-allowed-attr`) and browsers do not
-  // expose it for that role. The closed state is the absence of the relationship attributes; the open state is asserted
-  // in 'menu accessibility state' below.
   test('has no menu relationship attributes when the menu is not open', () => {
     const { wrapper } = renderTokenMode({ props: { tokens: [{ type: 'text', value: 'hello' }] } });
     const editable = wrapper.findContentEditableElement()!.getElement();
@@ -355,7 +352,6 @@ describe('token mode disabled, readOnly, and state', () => {
     expect(wrapper.findContentEditableElement()!.getElement()).toHaveAttribute('aria-haspopup', 'listbox');
   });
 
-  // The textbox keeps `aria-haspopup="listbox"` (above) and `aria-multiline`, and never carries `aria-expanded`.
   test('contentEditable keeps role="textbox" and aria-multiline and has no aria-expanded', () => {
     const { wrapper } = renderTokenMode({ props: { tokens: [{ type: 'text', value: 'hello' }] } });
     const editable = wrapper.findContentEditableElement()!.getElement();

@@ -1,14 +1,8 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-/**
- * React versions the dev pages can be built and tested with. To add or remove a version, edit this map
- * (plus the matching npm aliases in package.json and the CI matrix).
- *
- * - `packages`: npm alias names for react and react-dom; omitted for the default version installed as `react`.
- * - `types`: npm alias names for @types/react and @types/react-dom; omitted for the default version.
- * - `mount`: mount implementation in pages/app/mount.
- */
+// React versions the dev pages can be built and tested with. Versions other than 16 are installed under the npm aliases
+// named here (see package.json). `mount` is the file in pages/app/mount that renders the pages.
 const reactVersions = {
   16: { mount: 'react16.ts' },
   18: {
@@ -23,9 +17,7 @@ const reactVersions = {
   },
 };
 
-const defaultReactVersion = '16';
-
-function getReactVersion(version = process.env.REACT_VERSION || defaultReactVersion) {
+function getReactVersion(version = process.env.REACT_VERSION || '16') {
   const config = reactVersions[version];
   if (!config) {
     throw new Error(`Unsupported REACT_VERSION "${version}". Supported: ${Object.keys(reactVersions).join(', ')}`);
@@ -33,4 +25,4 @@ function getReactVersion(version = process.env.REACT_VERSION || defaultReactVers
   return { version: String(version), ...config };
 }
 
-module.exports = { reactVersions, defaultReactVersion, getReactVersion };
+module.exports = { getReactVersion };

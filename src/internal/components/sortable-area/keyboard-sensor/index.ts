@@ -90,15 +90,10 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     onStart(defaultCoordinates);
   }
 
-  // dnd-kit has no hook to tell a sensor that its context was unmounted, so a drag that is interrupted by an unmount
-  // (for example a modal that closes) never ends by itself. The dragged element being gone is the signal for it.
-  private isDragNodeRemoved() {
-    return !this.props.activeNode.node.current?.isConnected;
-  }
-
-  // Ends a drag whose element was removed without acting on the event, so that the keys that follow are not affected.
+  // dnd-kit does not tell a sensor when its context unmounts (for example a modal that closes),
+  // so a drag ends when its element is gone.
   private cancelIfDragNodeRemoved() {
-    if (!this.isDragNodeRemoved()) {
+    if (this.props.activeNode.node.current?.isConnected) {
       return false;
     }
     this.detach();
@@ -107,9 +102,6 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   }
 
   private handleKeyDown(event: Event) {
-    if (this.cancelIfDragNodeRemoved()) {
-      return;
-    }
     if (isKeyboardEvent(event)) {
       const { options } = this.props;
       const { keyboardCodes = defaultKeyboardCodes } = options;
@@ -131,9 +123,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     }
   }
 
-  // Cancelling is handled in the capture phase. From React 17 on, React listens on the root container instead of
-  // the document, and the sortable area stops Escape from propagating from there so that it does not also close
-  // e.g. a modal. Escape would then never reach a document listener in the bubble phase.
+  // Capture phase: since React 17 the sortable area stops Escape at the React root, so it never bubbles to the document.
   private handleCancelKeyDown(event: Event) {
     if (this.cancelIfDragNodeRemoved()) {
       return;
@@ -214,7 +204,6 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   }
 
   private detach() {
-    // The keyboard listeners are added asynchronously. If the drag ends before that, they must not be added at all.
     clearTimeout(this.attachTimeoutId);
     this.props.event.target?.removeEventListener(EventName.Blur, this.handleEnd);
 

@@ -25,7 +25,6 @@ interface TokenModeProps {
   triggerWrapperRef: React.MutableRefObject<HTMLElement | null>;
 
   controlId?: string;
-  /** Name of the input (`ariaLabel` / `ariaLabelledby` of the component), reused as the name of the menu list. */
   ariaLabel?: string;
   ariaLabelledby?: string;
   menuListId: string;
@@ -92,8 +91,7 @@ export default function TokenMode({
   handleLoadMore,
   editableElementAttributes,
 }: TokenModeProps) {
-  // The menu is on screen: same condition as the dropdown's `open`. `aria-controls`, `aria-owns` and the active option
-  // are set only then, so they never point at a list that is not rendered.
+  // Same condition as the dropdown's `open`, so `aria-controls` and `aria-owns` never point at a list that is not rendered.
   const menuIsShown = !!(
     shouldRenderMenuDropdown &&
     triggerWrapperReady &&
@@ -113,9 +111,7 @@ export default function TokenMode({
           role="textbox"
           aria-multiline="true"
           aria-haspopup="listbox"
-          // No `aria-expanded`: WAI-ARIA 1.2 and 1.3 do not allow it on `role="textbox"`, and Chrome, Firefox and
-          // WebKit do not expose it for that role. The open menu is conveyed by `aria-controls`, `aria-owns` and
-          // `aria-activedescendant` (set only while the menu is open) and by the live region of the menu.
+          // No `aria-expanded`: WAI-ARIA does not allow it on `role="textbox"`.
           contentEditable={
             !editableElementAttributes['aria-disabled'] && !editableElementAttributes['aria-readonly']
               ? 'true'

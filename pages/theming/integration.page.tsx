@@ -107,7 +107,13 @@ function withBaseTheme<Result>(secondaryTheme: boolean, apply: (baseThemeId: str
   }
   try {
     return apply('visual-refresh');
-  } catch {
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      !error.message.includes("Specified baseThemeId 'visual-refresh' is not available")
+    ) {
+      throw error;
+    }
     return apply('one-theme');
   }
 }
