@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as glob from 'glob';
 
+export const isReact18OrNewer = Number(process.env.REACT_VERSION ?? '16') >= 18;
+
 export type Theme = 'refresh' | 'refresh-toolbar';
 export type Size = 'desktop' | 'mobile';
 

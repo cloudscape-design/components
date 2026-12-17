@@ -55,8 +55,8 @@ test(
     const page = new ButtonDropdownPage('ButtonDropdown1', browser);
     await browser.url('#/button-dropdown/simple');
 
-    await page.setWindowSize({ width: 400, height: 800 });
     await page.waitForVisible(page.getTrigger());
+    await page.setWindowSize({ width: 400, height: 800 });
     await page.clickTrigger();
 
     await expect(page.getFocusedElementText()).resolves.toBe('Two');

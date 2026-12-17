@@ -140,10 +140,13 @@ describe('async select tests', () => {
       setup({ virtualScrolling }, async page => {
         await page.respondWith(0, true);
         await page.keys(['ArrowDown', 'ArrowDown', 'ArrowDown']);
-        const { bottom: optionBottom } = await page.getHighlightedPosition();
-        const { bottom: dropdownBottom } = await page.getDropdownPosition();
-        // a small give for borders and negative margins
-        expect(Math.abs(optionBottom - dropdownBottom)).toBeLessThanOrEqual(3);
+        // Wait until the highlighted option lines up with the dropdown instead of reading the positions once.
+        await page.waitForAssertion(async () => {
+          const { bottom: optionBottom } = await page.getHighlightedPosition();
+          const { bottom: dropdownBottom } = await page.getDropdownPosition();
+          // a small give for borders and negative margins
+          expect(Math.abs(optionBottom - dropdownBottom)).toBeLessThanOrEqual(3);
+        });
       })
     );
     test(
@@ -152,10 +155,12 @@ describe('async select tests', () => {
         await page.respondWith(0, true);
         await page.keys(['ArrowDown', 'ArrowDown', 'ArrowDown']);
         await page.keys(['ArrowUp', 'ArrowUp']);
-        const { top: optionTop } = await page.getHighlightedPosition();
-        const { top: dropdownTop } = await page.getDropdownPosition();
-        // a small give for borders
-        expect(Math.abs(optionTop - dropdownTop)).toBeLessThan(2);
+        await page.waitForAssertion(async () => {
+          const { top: optionTop } = await page.getHighlightedPosition();
+          const { top: dropdownTop } = await page.getDropdownPosition();
+          // a small give for borders
+          expect(Math.abs(optionTop - dropdownTop)).toBeLessThan(2);
+        });
       })
     );
   });

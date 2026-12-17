@@ -11,6 +11,12 @@ export default class StrictModeWrapper extends React.Component<{ pageId?: string
     if (pageId && pageId.indexOf('code-editor') !== -1) {
       return children;
     }
+    // The wizard funnel integration tests assert the exact sequence of funnel events. In React 18+, StrictMode
+    // re-runs the layout effects of every newly mounted wizard step (cleanup, then setup). That emits an extra
+    // funnelStepComplete and funnelStepStart per step, in development builds only.
+    if (pageId && pageId.indexOf('funnel-analytics/static-multi-page-flow') !== -1) {
+      return children;
+    }
     return <React.StrictMode>{children}</React.StrictMode>;
   }
 }

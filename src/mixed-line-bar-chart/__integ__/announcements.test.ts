@@ -34,7 +34,7 @@ describe('Popover content is announced as plain text on hover', () => {
       })
     );
 
-    (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+    test(
       'with expandable sub-items',
       setupTest(`#/mixed-line-bar-chart/drilldown?useLinks=${useLinks}&expandableSubItems=true`, async page => {
         const wrapper = createWrapper().findMixedLineBarChart();
