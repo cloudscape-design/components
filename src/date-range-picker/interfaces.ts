@@ -265,7 +265,8 @@ export namespace DateRangePickerProps {
   export interface RelativeValue {
     /**
      * Used to match this value to a provided relative option.
-     * If the option or the value has no key, they are matched by `amount` and `unit`.
+     * With the `grid` layout of `relativeOptionsLayout`, if the option or the value has no key,
+     * they are matched by `amount` and `unit`.
      */
     key?: string;
     amount: number;

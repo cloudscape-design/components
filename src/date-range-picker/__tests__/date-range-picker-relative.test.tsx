@@ -84,6 +84,19 @@ describe('Date range picker', () => {
           await expect(container).toValidateA11y();
         });
 
+        test(`${testMessagePrefix}a value without key selects the custom option, also when an option has its amount and unit`, () => {
+          const { wrapper } = renderDateRangePicker({
+            ...defaultProps,
+            granularity,
+            dateOnly,
+            value: { type: 'relative', amount: 5, unit: 'minute' },
+          });
+          wrapper.findTrigger().click();
+          expect(
+            wrapper.findDropdown()!.findRelativeRangeRadioGroup()!.findInputByValue('previous-5-minutes')!.getElement()
+          ).not.toBeChecked();
+          expect(wrapper.findDropdown()!.findCustomRelativeRangeDuration()).not.toBeNull();
+        });
         test(`${testMessagePrefix}selecting a pre-defined option`, () => {
           const onChangeSpy: jest.Mock<NonCancelableEventHandler<DateRangePickerProps.ChangeDetail>> = jest.fn();
           const { wrapper } = renderDateRangePicker({
