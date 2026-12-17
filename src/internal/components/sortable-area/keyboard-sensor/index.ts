@@ -114,11 +114,8 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     }
   }
 
-  // React 17+ handles events at its root container, so when the drag handle stops a cancel key from propagating (to
-  // keep a surrounding modal open), the key never reaches the bubble-phase listener on the document.
-  // The capture-phase listener still sees it, and cancels after the key has been handled, unless the bubble-phase
-  // listener has cancelled already. Cancelling right away would re-render before the drag handle receives the key,
-  // so the handle would no longer stop it and the surrounding modal would close too.
+  // React 17+ can stop Escape before it bubbles to the document, so also catch it in the capture phase.
+  // Cancel after the event is handled, so the drag handle still prevents it from closing a parent modal.
   private handleCancelKeyCapture(event: Event) {
     const { keyboardCodes = defaultKeyboardCodes } = this.props.options;
     if (isKeyboardEvent(event) && keyboardCodes.cancel.indexOf(event.code) !== -1) {
