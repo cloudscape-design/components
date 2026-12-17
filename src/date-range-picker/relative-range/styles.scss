@@ -85,13 +85,15 @@ $options-grid-border-width: awsui.$border-width-field;
   );
   grid-template-columns: repeat(auto-fill, #{$options-grid-option-size});
   justify-content: space-between;
-  column-gap: clamp(
+  column-gap: max(
     #{$options-grid-min-gap},
-    calc(
-      (100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) /
-        (var(#{$options-grid-columns-prop}) - 1)
-    ),
-    #{$options-grid-max-gap}
+    min(
+      calc(
+        (100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) /
+          (var(#{$options-grid-columns-prop}) - 1)
+      ),
+      #{$options-grid-max-gap}
+    )
   );
 }
 
