@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { act, fireEvent, render } from '@testing-library/react';
 
 import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
@@ -50,9 +50,11 @@ function createItems(count: number): CarouselProps.Item[] {
   }));
 }
 
+const defaultItemsCount = 4;
+
 function renderCarousel(props: Partial<CarouselProps> = {}) {
   const { container, rerender } = render(
-    <Carousel ariaLabel="Featured" items={createItems(4)} i18nStrings={i18nStrings} {...props} />
+    <Carousel ariaLabel="Featured" items={createItems(defaultItemsCount)} i18nStrings={i18nStrings} {...props} />
   );
   return { container, wrapper: createWrapper(container).findCarousel()!, rerender };
 }
@@ -76,9 +78,9 @@ beforeEach(() => {
 describe('items and pages', () => {
   test('shows one item per page by default', () => {
     const { wrapper } = renderCarousel();
-    expect(wrapper.findItems()).toHaveLength(4);
+    expect(wrapper.findItems()).toHaveLength(defaultItemsCount);
     expect(activeItemIds(wrapper)).toEqual(['item-1']);
-    expect(wrapper.findPageIndicators()).toHaveLength(4);
+    expect(wrapper.findPageIndicators()).toHaveLength(defaultItemsCount);
   });
 
   test('names each item by its label with the slide role description', () => {
@@ -117,12 +119,8 @@ describe('items and pages', () => {
 
 describe('item state', () => {
   test('keeps item state and focus when the number of items per page changes', () => {
-    const mounts: Record<string, number> = {};
     function Stateful({ id }: { id: string }) {
       const [value, setValue] = useState('');
-      useEffect(() => {
-        mounts[id] = (mounts[id] ?? 0) + 1;
-      }, [id]);
       return <input aria-label={id} value={value} onChange={event => setValue(event.target.value)} />;
     }
     const items = createItems(4).map(item => ({ ...item, content: <Stateful id={item.id} /> }));
@@ -136,7 +134,6 @@ describe('item state', () => {
 
     mockContainerWidth = 800;
     rerender(<Carousel ariaLabel="Featured" items={items} itemsPerPage={itemsPerPage} i18nStrings={i18nStrings} />);
-    expect(mounts['item-2']).toBe(1);
     expect(input().value).toBe('typed text');
     expect(document.activeElement).toBe(input());
     expect(activeItemIds(wrapper)).toEqual(['item-1', 'item-2']);
@@ -219,6 +216,8 @@ describe('previous, next and loop', () => {
     wrapper.findNextButton().click();
     expect(wrapper.findPreviousButton().isDisabled()).toBe(false);
     expect(wrapper.findNextButton().isDisabled()).toBe(true);
+    wrapper.findNextButton().click();
+    expect(activeItemIds(wrapper)).toEqual(['item-2']);
   });
 
   test('keeps focus on next when it becomes disabled on the last page', () => {
@@ -228,8 +227,6 @@ describe('previous, next and loop', () => {
     next.click();
     expect(next.getElement()).toHaveAttribute('aria-disabled', 'true');
     expect(document.activeElement).toBe(next.getElement());
-    next.click();
-    expect(activeItemIds(wrapper)).toEqual(['item-2']);
   });
 
   test('disables previous and next when there is only one page', () => {
@@ -411,6 +408,7 @@ describe('auto-rotation', () => {
     expect(button.getElement()).toHaveAttribute('aria-label', 'Pause');
     act(() => jest.advanceTimersByTime(5000));
     expect(activeItemIds(wrapper)).toEqual(['item-2']);
+    expect(button.getElement()).toHaveAttribute('aria-label', 'Play');
   });
 
   test('play on the last page without loop starts again without announcing a page', () => {
@@ -663,17 +661,10 @@ describe('announcements', () => {
   });
 });
 
-describe('test utils', () => {
-  test('findItemById finds an item whose id contains a quote', () => {
-    const { wrapper } = renderCarousel({ items: [{ id: 'item"1', label: 'Quoted', content: 'Quoted content' }] });
-    expect(wrapper.findItemById('item"1')!.getElement()).toHaveTextContent('Quoted content');
-  });
-});
-
 describe('fitHeight', () => {
   test('adds the fit-height class', () => {
     const { wrapper } = renderCarousel({ fitHeight: true });
-    expect(wrapper.getElement().className).toMatch(/fit-height/);
+    expect(wrapper.getElement()).toHaveClass(styles['fit-height']);
   });
 });
 

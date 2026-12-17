@@ -80,7 +80,7 @@ export interface CarouselProps extends BaseComponentProps {
 
   /**
    * Time, in milliseconds, each page is shown during automatic rotation. The minimum is 5000.
-   * A lower value is raised to 5000 and logs a development warning.
+   * A lower value is raised to 5000.
    * Defaults to `5000`.
    */
   autoRotateInterval?: number;

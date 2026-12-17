@@ -74,10 +74,11 @@ test(
   setupTest(async page => {
     await page.focusBefore();
     await page.keys(['Tab']);
-    await page.pause(6000);
-    await expect(page.activeItemIds()).resolves.toEqual(['item-1']);
-    await expect(page.getElementAttribute(carousel.findPlayPauseButton().toSelector(), 'aria-label')).resolves.toBe(
-      'Start automatic rotation'
+    await page.waitForAssertion(() =>
+      expect(page.getElementAttribute(carousel.findPlayPauseButton().toSelector(), 'aria-label')).resolves.toBe(
+        'Start automatic rotation'
+      )
     );
+    await expect(page.activeItemIds()).resolves.toEqual(['item-1']);
   })
 );
