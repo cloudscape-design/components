@@ -15,7 +15,7 @@ import InternalRadioGroup from '../../radio-group/internal';
 import InternalSelect from '../../select/internal';
 import InternalSpaceBetween from '../../space-between/internal';
 import { DateRangePickerProps } from '../interfaces';
-import { getOptionKey } from './option-key';
+import { getOptionKey, isOptionMatching } from './option-key';
 import { RelativeOptionsGrid } from './options-grid';
 
 import testutilStyles from '../test-classes/styles.css.js';
@@ -85,6 +85,10 @@ export default function RelativeRangePicker({
 
   const isGrid = layout === 'grid';
   const [selectedRadio, setSelectedRadio] = useState(() => {
+    const initialOption = initialRange && clientOptions.find(option => isOptionMatching(option, initialRange));
+    if (initialOption) {
+      return getOptionKey(initialOption);
+    }
     if (initialRange && !initialRange.key) {
       return isGrid ? null : CUSTOM_OPTION_SELECT_KEY;
     }

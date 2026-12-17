@@ -141,8 +141,34 @@ describe('Date range picker: relative options grid', () => {
     expect(dropdown.findCustomRelativeRangeDuration()!.findNativeInput().getElement()).toHaveValue(6);
   });
 
-  test('does not select any option when the value has no key', () => {
+  test('selects the option with the same amount and unit when the value has no key', () => {
     const { dropdown } = renderDateRangePicker({ value: { type: 'relative', amount: 6, unit: 'hour' } });
+
+    expect(getCheckedStates(dropdown)).toEqual([false, false, false, true, false]);
+  });
+
+  test('selects the option with the same amount and unit when the option has no key', () => {
+    const { dropdown } = renderDateRangePicker({
+      value: { type: 'relative', amount: 1, unit: 'hour', key: 'other-key' },
+      relativeOptions: [
+        { amount: 5, unit: 'minute', type: 'relative' },
+        { amount: 1, unit: 'hour', type: 'relative' },
+      ],
+    });
+
+    expect(getCheckedStates(dropdown)).toEqual([false, true]);
+  });
+
+  test('does not select an option with another key when both have a key', () => {
+    const { dropdown } = renderDateRangePicker({
+      value: { type: 'relative', amount: 6, unit: 'hour', key: 'other-key' },
+    });
+
+    expect(getCheckedStates(dropdown)).toEqual([false, false, false, false, false]);
+  });
+
+  test('does not select any option when the value matches none', () => {
+    const { dropdown } = renderDateRangePicker({ value: { type: 'relative', amount: 7, unit: 'hour' } });
 
     expect(getCheckedStates(dropdown)).toEqual([false, false, false, false, false]);
   });
