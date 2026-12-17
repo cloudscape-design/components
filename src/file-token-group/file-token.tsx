@@ -1,14 +1,13 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import { useResizeObserver, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
 
 import InternalBox from '../box/internal.js';
 import { FormFieldError, FormFieldWarning } from '../form-field/internal';
-import { useEffectOnUpdate } from '../internal/hooks/use-effect-on-update';
 import InternalSpaceBetween from '../space-between/internal.js';
 import InternalSpinner from '../spinner/internal.js';
 import InternalToken from '../token/internal.js';
@@ -87,8 +86,9 @@ function InternalFileToken({
   }
 
   useResizeObserver(fileNameContainerRef, measureTruncation);
-  // Replacing a file can change the text width without resizing the token.
-  useEffectOnUpdate(measureTruncation, [file.name]);
+  // The file name can get wider without resizing its container, for example after a style change or when the
+  // file is replaced. The name is an inline element, which resize observers do not report, so re-measure on render.
+  useLayoutEffect(measureTruncation);
 
   const fileIsSingleRow =
     !showFileLastModified && !showFileSize && (!groupContainsImage || (groupContainsImage && !showFileThumbnail));

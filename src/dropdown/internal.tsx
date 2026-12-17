@@ -5,7 +5,12 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
-import { useMergeRefs, useResizeObserver, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
+import {
+  useMergeRefs,
+  useResizeObserver,
+  useStableCallback,
+  useUniqueId,
+} from '@cloudscape-design/component-toolkit/internal';
 import { getLogicalBoundingClientRect } from '@cloudscape-design/component-toolkit/internal';
 
 import { getBaseProps } from '../internal/base-component';
@@ -154,7 +159,26 @@ const TransitionContent = ({
   styleClassNames,
 }: TransitionContentProps) => {
   const contentRef = useMergeRefs(dropdownRef, transitionRef);
-  useResizeObserver(dropdownRef, onResize);
+  const stableOnResize = useStableCallback(onResize);
+  const resizeFrameRef = useRef<number | null>(null);
+  // The check can resize the dropdown, which throws a loop error during observer delivery, and its first
+  // synchronous run happens before the dropdown is positioned. Running it in the next frame avoids both.
+  useResizeObserver(dropdownRef, () => {
+    if (resizeFrameRef.current === null) {
+      resizeFrameRef.current = requestAnimationFrame(() => {
+        resizeFrameRef.current = null;
+        stableOnResize();
+      });
+    }
+  });
+  useEffect(
+    () => () => {
+      if (resizeFrameRef.current !== null) {
+        cancelAnimationFrame(resizeFrameRef.current);
+      }
+    },
+    []
+  );
   const dropdownStyles: Record<string, string> = {};
   if (minWidth) {
     dropdownStyles[customCssProps.dropdownDefaultMinWidth] = minWidth;
