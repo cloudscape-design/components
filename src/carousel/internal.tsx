@@ -26,6 +26,7 @@ import {
   groupIntoPages,
   MAX_DOTS,
   MIN_AUTO_ROTATE_INTERVAL,
+  usePageHidden,
 } from './utils';
 
 import styles from './styles.css.js';
@@ -418,14 +419,4 @@ export default function InternalCarousel({
       </InternalLiveRegion>
     </div>
   );
-}
-
-function usePageHidden() {
-  const [isHidden, setIsHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
-  useEffect(() => {
-    const onChange = () => setIsHidden(document.hidden);
-    document.addEventListener('visibilitychange', onChange);
-    return () => document.removeEventListener('visibilitychange', onChange);
-  }, []);
-  return isHidden;
 }

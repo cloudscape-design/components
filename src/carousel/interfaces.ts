@@ -54,7 +54,7 @@ export interface CarouselProps extends BaseComponentProps {
   controlsPosition?: CarouselProps.ControlsPosition;
 
   /**
-   * Determines how the pages are shown:
+   * Determines how the carousel's pagination is displayed:
    * * `dots` - One dot per page.
    * * `numbers` - The current page and page count, for example "3 of 12".
    *

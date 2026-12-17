@@ -9026,7 +9026,7 @@ Defaults to \`true\`.",
     },
     {
       "defaultValue": "'dots'",
-      "description": "Determines how the pages are shown:
+      "description": "Determines how the carousel's pagination is displayed:
 * \`dots\` - One dot per page.
 * \`numbers\` - The current page and page count, for example "3 of 12".
 

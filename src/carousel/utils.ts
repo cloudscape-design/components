@@ -1,5 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
+import { useEffect, useState } from 'react';
+
 import { getLayoutForWidth } from '../internal/utils/responsive-layout';
 import { CarouselProps } from './interfaces';
 
@@ -60,4 +62,15 @@ export function getTargetPage(index: number, pagesCount: number, loop: boolean):
     return index;
   }
   return loop ? ((index % pagesCount) + pagesCount) % pagesCount : null;
+}
+
+// Returns true while the browser tab is in the background.
+export function usePageHidden() {
+  const [isHidden, setIsHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const onChange = () => setIsHidden(document.hidden);
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  }, []);
+  return isHidden;
 }
