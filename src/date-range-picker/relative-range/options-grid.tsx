@@ -8,6 +8,7 @@ import {
   SingleTabStopNavigationProvider,
   useSingleTabStopNavigation,
   useUniqueId,
+  warnOnce,
 } from '@cloudscape-design/component-toolkit/internal';
 
 import { useFormFieldContext } from '../../contexts/form-field';
@@ -17,6 +18,8 @@ import { getOptionKey } from './option-key';
 
 import testutilStyles from '../test-classes/styles.css.js';
 import styles from './styles.css.js';
+
+const maxValuesPerUnit = 10;
 
 interface RelativeOptionsGridProps {
   // The unit headings are above the rows of options, instead of next to them.
@@ -95,6 +98,15 @@ export function RelativeOptionsGrid({
 
   // Every row has as many columns as the longest one, so the options stay aligned across rows.
   const columns = Math.max(...units.map(unit => options.filter(option => option.unit === unit).length));
+  for (const unit of units) {
+    const values = new Set(options.filter(option => option.unit === unit).map(option => option.amount)).size;
+    if (values > maxValuesPerUnit) {
+      warnOnce(
+        'DateRangePicker',
+        `The relativeOptions with the grid layout have ${values} distinct values for the unit "${unit}". The grid is designed for up to ${maxValuesPerUnit} values per unit.`
+      );
+    }
+  }
   return (
     <SingleTabStopNavigationProvider
       ref={navigationAPI}

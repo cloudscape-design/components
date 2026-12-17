@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { render, screen, within } from '@testing-library/react';
 
+import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
+
 import '../../__a11y__/to-validate-a11y';
 import DateRangePicker, { DateRangePickerProps } from '../../../lib/components/date-range-picker';
 import createWrapper, { DateRangePickerWrapper } from '../../../lib/components/test-utils/dom';
@@ -10,6 +12,10 @@ import { KeyCode } from '../../internal/keycode';
 import { i18nStrings } from './i18n-strings';
 import { isValidRange } from './is-valid-range';
 
+jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
+  ...jest.requireActual('@cloudscape-design/component-toolkit/internal'),
+  warnOnce: jest.fn(),
+}));
 jest.mock('../../../lib/components/internal/hooks/use-mobile', () => ({
   useMobile: jest.fn().mockReturnValue(false),
 }));
@@ -54,6 +60,10 @@ function getCheckedStates(dropdown: Dropdown) {
 }
 
 describe('Date range picker: relative options grid', () => {
+  afterEach(() => {
+    jest.mocked(warnOnce).mockReset();
+  });
+
   test('groups the options by unit, from the smallest unit, keeping the given order inside each unit', () => {
     const { dropdown } = renderDateRangePicker();
 
@@ -189,6 +199,32 @@ describe('Date range picker: relative options grid', () => {
     const { container } = renderDateRangePicker();
 
     await expect(container).toValidateA11y();
+  });
+
+  describe('values per unit', () => {
+    const getMinuteOptions = (amounts: number[]): DateRangePickerProps.RelativeOption[] =>
+      amounts.map(amount => ({ amount, unit: 'minute', type: 'relative' }));
+
+    test('does not warn with up to 10 distinct values for a unit', () => {
+      renderDateRangePicker({ relativeOptions: getMinuteOptions([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) });
+
+      expect(warnOnce).not.toHaveBeenCalled();
+    });
+
+    test('warns with more than 10 distinct values for a unit', () => {
+      renderDateRangePicker({ relativeOptions: getMinuteOptions([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) });
+
+      expect(warnOnce).toHaveBeenCalledWith(
+        'DateRangePicker',
+        'The relativeOptions with the grid layout have 11 distinct values for the unit "minute". The grid is designed for up to 10 values per unit.'
+      );
+    });
+
+    test('does not count repeated values', () => {
+      renderDateRangePicker({ relativeOptions: getMinuteOptions([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]) });
+
+      expect(warnOnce).not.toHaveBeenCalled();
+    });
   });
 
   describe('default options', () => {
