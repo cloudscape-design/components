@@ -4,11 +4,11 @@ import React, { useRef } from 'react';
 import clsx from 'clsx';
 
 import PanelResizeHandle from '../../internal/components/panel-resize-handle';
-import { getLimitedValue } from '../../split-panel/utils/size-utils';
-import { SizeControlProps } from '../utils/interfaces';
+import { SizeControlProps } from '../../internal/components/panel-resize-handle/interfaces';
+import { useKeyboardEvents } from '../../internal/components/panel-resize-handle/use-keyboard-events';
+import { usePointerEvents } from '../../internal/components/panel-resize-handle/use-pointer-events';
+import { getLimitedValue } from '../../internal/utils/get-limited-value';
 import { TOOLS_DRAWER_ID } from '../utils/use-drawers';
-import { useKeyboardEvents } from '../utils/use-keyboard-events';
-import { usePointerEvents } from '../utils/use-pointer-events';
 import { Drawer } from './index';
 import { ResizableDrawerProps } from './interfaces';
 
