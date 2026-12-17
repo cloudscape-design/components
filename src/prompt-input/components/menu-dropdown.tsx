@@ -19,7 +19,8 @@ interface MenuDropdownProps {
   highlightedOptionId?: string;
   highlightText: string;
   listId: string;
-  controlId: string;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
   handleLoadMore: () => void;
   hasDropdownStatus?: boolean;
   listBottom?: React.ReactNode;
@@ -42,7 +43,8 @@ export default function MenuDropdown({
   highlightedOptionId,
   highlightText,
   listId,
-  controlId,
+  ariaLabel,
+  ariaLabelledby,
   handleLoadMore,
   hasDropdownStatus,
   listBottom,
@@ -89,7 +91,9 @@ export default function MenuDropdown({
         hasDropdownStatus={hasDropdownStatus}
         menuProps={{
           id: listId,
-          ariaLabelledby: controlId,
+          // Named like the input. Pointing at the editable input would name the list after the typed text ("@jo").
+          ariaLabel: ariaLabelledby ? undefined : ariaLabel,
+          ariaLabelledby,
           onMouseUp: handleMouseUp,
           onMouseMove: handleMouseMove,
           ariaDescribedby,

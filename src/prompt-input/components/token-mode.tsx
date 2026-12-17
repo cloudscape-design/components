@@ -25,6 +25,8 @@ interface TokenModeProps {
   triggerWrapperRef: React.MutableRefObject<HTMLElement | null>;
 
   controlId?: string;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
   menuListId: string;
   menuFooterControlId: string;
   highlightedMenuOptionId?: string;
@@ -66,6 +68,8 @@ export default function TokenMode({
   editableElementRef,
   triggerWrapperRef,
   controlId,
+  ariaLabel,
+  ariaLabelledby,
   menuListId,
   menuFooterControlId,
   highlightedMenuOptionId,
@@ -87,6 +91,15 @@ export default function TokenMode({
   handleLoadMore,
   editableElementAttributes,
 }: TokenModeProps) {
+  // Same condition as the dropdown's `open`, so `aria-controls` and `aria-owns` never point at a list that is not rendered.
+  const menuIsShown = !!(
+    shouldRenderMenuDropdown &&
+    triggerWrapperReady &&
+    menuIsOpen &&
+    menuItemsState &&
+    (menuItemsState.items.length > 0 || menuDropdownStatus?.content)
+  );
+
   return (
     <>
       {/* Hidden input enables native form submission with the plain text value when a name is provided */}
@@ -98,7 +111,7 @@ export default function TokenMode({
           role="textbox"
           aria-multiline="true"
           aria-haspopup="listbox"
-          aria-expanded={menuIsOpen && shouldRenderMenuDropdown}
+          // No `aria-expanded`: WAI-ARIA does not allow it on `role="textbox"`.
           contentEditable={
             !editableElementAttributes['aria-disabled'] && !editableElementAttributes['aria-readonly']
               ? 'true'
@@ -108,9 +121,9 @@ export default function TokenMode({
           // We suppress this because we intentionally manage the DOM directly via token-renderer
           // to avoid React's reconciliation conflicting with browser-native editing behavior.
           suppressContentEditableWarning={true}
-          aria-controls={menuIsOpen ? menuListId : undefined}
+          aria-controls={menuIsShown ? menuListId : undefined}
           // aria-owns needed for Safari+VoiceOver to announce activedescendant content
-          aria-owns={menuIsOpen ? menuListId : undefined}
+          aria-owns={menuIsShown ? menuListId : undefined}
           aria-activedescendant={highlightedMenuOptionId}
           onInput={handleInput}
           {...editableElementAttributes}
@@ -138,15 +151,7 @@ export default function TokenMode({
                 } satisfies DropdownProps.Style)
               : undefined
           }
-          open={
-            !!(
-              shouldRenderMenuDropdown &&
-              triggerWrapperReady &&
-              menuIsOpen &&
-              menuItemsState &&
-              (menuItemsState.items.length > 0 || menuDropdownStatus?.content)
-            )
-          }
+          open={menuIsShown}
           trigger={null}
           triggerRef={triggerWrapperRef}
           triggerId={activeTriggerToken?.id}
@@ -182,7 +187,8 @@ export default function TokenMode({
                   highlightedOptionId={highlightedMenuOptionId}
                   highlightText={menuFilterText}
                   listId={menuListId}
-                  controlId={controlId ?? ''}
+                  ariaLabel={ariaLabel}
+                  ariaLabelledby={ariaLabelledby}
                   handleLoadMore={handleLoadMore}
                   hasDropdownStatus={menuDropdownStatus?.content !== null}
                   listBottom={
