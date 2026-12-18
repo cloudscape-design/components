@@ -271,20 +271,14 @@ describe('Date range picker: relative options grid', () => {
       expect(dropdown.findRelativeRangeGridOptions()).toHaveLength(0);
       expect(dropdown.findCustomRelativeRangeDuration()).not.toBeNull();
     });
-    test('shows only the days or longer units when there is no time', () => {
-      const { dropdown } = renderDateRangePicker({ relativeOptions: undefined, dateOnly: true });
+    test.each([{ dateOnly: true }, { granularity: 'month' as const }])(
+      'shows the same default options with %o',
+      props => {
+        const { dropdown } = renderDateRangePicker({ relativeOptions: undefined, ...props });
 
-      expect(getGridGroupSize('days')).toBe(5);
-      expect(getGridGroupSize('weeks')).toBe(5);
-      expect(getGridGroupSize('months')).toBe(5);
-      expect(dropdown.findRelativeRangeGridOptions()).toHaveLength(15);
-    });
-
-    test('shows only months with month granularity', () => {
-      const { dropdown } = renderDateRangePicker({ relativeOptions: undefined, granularity: 'month' });
-
-      expect(getGridOptionLabels(dropdown)).toEqual(['1', '2', '3', '6', '12']);
-    });
+        expect(dropdown.findRelativeRangeGridOptions()).toHaveLength(25);
+      }
+    );
 
     test('applies a default option without key', () => {
       const onChange = jest.fn();

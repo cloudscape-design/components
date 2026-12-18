@@ -18,7 +18,7 @@ import Calendar from './calendar';
 import { DateRangePickerProps } from './interfaces';
 import ModeSwitcher from './mode-switcher';
 import RelativeRangePicker from './relative-range';
-import { getDefaultRelativeOptions } from './relative-range/default-options';
+import { defaultRelativeOptions } from './relative-range/default-options';
 import { normalizeTimeOffset } from './time-offset';
 import { formatValue, getDefaultMode, joinAbsoluteValue, splitAbsoluteValue } from './utils';
 
@@ -102,8 +102,7 @@ export function DateRangePickerDropdown({
   const i18n = useInternalI18n('date-range-picker');
   const isMonthPicker = granularity === 'month';
   const hideTime = dateOnly || isMonthPicker;
-  const relativeOptions =
-    customRelativeOptions ?? (relativeOptionsLayout === 'grid' ? getDefaultRelativeOptions(dateOnly, granularity) : []);
+  const relativeOptions = customRelativeOptions ?? (relativeOptionsLayout === 'grid' ? defaultRelativeOptions : []);
   const liveRegionRef = useRef<InternalLiveRegionRef>(null);
 
   const [rangeSelectionMode, setRangeSelectionMode] = useState<'absolute' | 'relative'>(

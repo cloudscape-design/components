@@ -29,8 +29,6 @@ $grid-border: 1px solid $grid-border-color;
   @include styles.logical-radius(awsui.$border-radius-item);
 }
 
-// States of the items of calendar-like grids: days, months and options.
-
 @mixin grid-item-border($width, $color) {
   border-block: $width solid $color;
   border-inline: $width solid $color;
