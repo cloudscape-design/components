@@ -5,6 +5,7 @@
 
 @use '../../internal/styles/index' as styles;
 @use '../../internal/styles/tokens' as awsui;
+@use '../../internal/styles/typography/index' as typographyConstants;
 @use '../../calendar/calendar' as calendar;
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 
@@ -122,7 +123,7 @@ $options-grid-border-width: awsui.$border-width-field;
   color: calendar.$grid-date-color;
   // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
   @include calendar.grid-item-border($options-grid-border-width, transparent);
-  @include styles.logical-radius(awsui.$border-radius-item);
+  @include calendar.item-border-radius;
   // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
   &:focus-within {
     z-index: 1;
