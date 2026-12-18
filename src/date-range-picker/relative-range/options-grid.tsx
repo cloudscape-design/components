@@ -136,16 +136,14 @@ export function RelativeOptionsGrid({
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedby}
         className={clsx(styles['options-grid'], stacked && styles['options-grid-stacked'])}
+        style={{ '--awsui-internal-options-grid-columns': columns } as React.CSSProperties}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
       >
         {rows.map((row, rowIndex) => (
           <React.Fragment key={row.unit}>
             <span className={styles['options-grid-heading']}>{formatUnit?.(row.unit, NaN)}</span>
-            <div
-              className={styles['options-grid-row']}
-              style={{ '--awsui-internal-options-grid-columns': columns } as React.CSSProperties}
-            >
+            <div className={styles['options-grid-row']}>
               {row.options.map((option, columnIndex) => (
                 <RelativeOptionsGridOption
                   key={getOptionKey(option)}
