@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import clsx from 'clsx';
 
+import { useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
 import {
   GeneratedAnalyticsMetadataFragment,
   getAnalyticsMetadataAttribute,
@@ -77,6 +78,7 @@ const InternalToggle = React.forwardRef<ToggleProps.Ref, InternalToggleProps>(
       analyticsMetadata.action = !checked ? 'select' : 'deselect';
     }
     useForwardFocus(ref, checkboxRef);
+    const { tabIndex } = useSingleTabStopNavigation(checkboxRef);
 
     return (
       <AbstractSwitch
@@ -105,6 +107,7 @@ const InternalToggle = React.forwardRef<ToggleProps.Ref, InternalToggleProps>(
             componentName="Toggle"
             nativeAttributes={nativeInputAttributes}
             ref={checkboxRef}
+            tabIndex={tabIndex}
             type="checkbox"
             role="switch"
             checked={checked}

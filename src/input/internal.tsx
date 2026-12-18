@@ -14,6 +14,7 @@ import { useInternalI18n } from '../i18n/context';
 import { IconProps } from '../icon/interfaces';
 import InternalIcon from '../icon/internal';
 import { getBaseProps } from '../internal/base-component';
+import { useComplexContentElement } from '../internal/components/interactive-grid-content/complex-content-scope';
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireKeyboardEvent, fireNonCancelableEvent } from '../internal/events';
@@ -124,6 +125,7 @@ function InternalInput(
   };
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const { tabIndex } = useComplexContentElement(inputRef);
   const searchProps = useSearchProps(type, disabled, readOnly, value, inputRef, handleChange);
   __startIcon = __startIcon ?? searchProps.__startIcon;
   __endIcon = __endIcon ?? searchProps.__endIcon;
@@ -185,6 +187,7 @@ function InternalInput(
     name,
     placeholder,
     autoFocus,
+    tabIndex,
     id: controlId,
     className: clsx(
       styleClassNames?.input,
