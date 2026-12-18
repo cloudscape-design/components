@@ -1,16 +1,9 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useEffect, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import clsx from 'clsx';
 
-import {
-  SingleTabStopNavigationAPI,
-  SingleTabStopNavigationProvider,
-  useMergeRefs,
-  useSingleTabStopNavigation,
-  useUniqueId,
-  warnOnce,
-} from '@cloudscape-design/component-toolkit/internal';
+import { useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
 import { useFormFieldContext } from '../../contexts/form-field';
 import handleKey, { isEventLike } from '../../internal/utils/handle-key';
@@ -47,8 +40,7 @@ export function RelativeOptionsGrid({
 }: RelativeOptionsGridProps) {
   const { ariaDescribedby } = useFormFieldContext({});
   const name = useUniqueId('awsui-relative-options-grid-');
-  const navigationAPI = useRef<SingleTabStopNavigationAPI>(null);
-  const focusedOption = useRef<HTMLInputElement | null>(null);
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
   // The inputs of the options by row and column, in display order.
   const inputs = useRef<Array<Array<HTMLInputElement | null>>>([]);
@@ -62,27 +54,6 @@ export function RelativeOptionsGrid({
     inputs.current
       .map(row => row.filter((input): input is HTMLInputElement => input !== null))
       .filter(row => row.length > 0);
-
-  const getNextFocusTarget = () => {
-    const allInputs = getInputRows().flat();
-    return (
-      allInputs.find(input => input === focusedOption.current) ??
-      allInputs.find(input => input.checked) ??
-      allInputs[0] ??
-      null
-    );
-  };
-
-  // The tab stop is the focused option, else the selected one, else the first. It is only recomputed on request,
-  // and the selection can change without a focus event, so request it after every render.
-  useEffect(() => {
-    navigationAPI.current?.updateFocusTarget();
-  });
-
-  const onFocus = (event: React.FocusEvent) => {
-    focusedOption.current = event.target as HTMLInputElement;
-    navigationAPI.current?.updateFocusTarget();
-  };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const inputRows = getInputRows();
@@ -112,6 +83,10 @@ export function RelativeOptionsGrid({
     .map(unit => ({ unit, options: options.filter(option => option.unit === unit) }))
     .filter(row => row.options.length > 0);
 
+  // The only tab stop is the focused option, else the selected one, else the first.
+  const optionKeys = rows.flatMap(row => row.options.map(getOptionKey));
+  const tabStopKey = [focusedKey, selectedKey].find(key => key !== null && optionKeys.includes(key)) ?? optionKeys[0];
+
   // Every row has as many columns as the longest one, so that the options stay aligned across rows.
   const columns = Math.max(0, ...rows.map(row => row.options.length));
 
@@ -126,81 +101,47 @@ export function RelativeOptionsGrid({
   }
 
   return (
-    <SingleTabStopNavigationProvider
-      ref={navigationAPI}
-      navigationActive={true}
-      getNextFocusTarget={getNextFocusTarget}
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedby}
+      className={clsx(styles['options-grid'], stacked && styles['options-grid-stacked'])}
+      style={{ '--awsui-internal-options-grid-columns': columns } as React.CSSProperties}
+      onKeyDown={onKeyDown}
     >
-      <div
-        role="radiogroup"
-        aria-label={ariaLabel}
-        aria-describedby={ariaDescribedby}
-        className={clsx(styles['options-grid'], stacked && styles['options-grid-stacked'])}
-        style={{ '--awsui-internal-options-grid-columns': columns } as React.CSSProperties}
-        onFocus={onFocus}
-        onKeyDown={onKeyDown}
-      >
-        {rows.map((row, rowIndex) => (
-          <React.Fragment key={row.unit}>
-            <span className={styles['options-grid-heading']}>{formatUnit?.(row.unit, NaN)}</span>
-            <div className={styles['options-grid-row']}>
-              {row.options.map((option, columnIndex) => (
-                <RelativeOptionsGridOption
-                  key={getOptionKey(option)}
-                  inputRef={input => setInput(rowIndex, columnIndex, input)}
-                  name={name}
-                  amount={option.amount}
-                  unit={option.unit}
-                  ariaLabel={formatRelativeRange?.(option)}
-                  selected={getOptionKey(option) === selectedKey}
-                  onSelect={() => onSelect(option)}
-                />
-              ))}
-            </div>
-          </React.Fragment>
-        ))}
-      </div>
-    </SingleTabStopNavigationProvider>
-  );
-}
+      {rows.map((row, rowIndex) => (
+        <React.Fragment key={row.unit}>
+          <span className={styles['options-grid-heading']}>{formatUnit?.(row.unit, NaN)}</span>
+          <div className={styles['options-grid-row']}>
+            {row.options.map((option, columnIndex) => {
+              const key = getOptionKey(option);
+              const selected = key === selectedKey;
 
-interface RelativeOptionsGridOptionProps {
-  inputRef: React.Ref<HTMLInputElement>;
-  name: string;
-  amount: number;
-  unit: DateRangePickerProps.TimeUnit;
-  ariaLabel?: string;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-function RelativeOptionsGridOption({
-  inputRef,
-  name,
-  amount,
-  unit,
-  ariaLabel,
-  selected,
-  onSelect,
-}: RelativeOptionsGridOptionProps) {
-  const ref = useRef<HTMLInputElement>(null);
-  const mergedRef = useMergeRefs(ref, inputRef);
-  const { tabIndex } = useSingleTabStopNavigation(ref);
-  return (
-    <div className={clsx(styles['options-grid-option'], selected && styles['options-grid-option-selected'])}>
-      <input
-        ref={mergedRef}
-        type="radio"
-        name={name}
-        tabIndex={tabIndex}
-        className={clsx(styles['options-grid-input'], testutilStyles['relative-range-grid-option'])}
-        data-amount={amount}
-        data-unit={unit}
-        checked={selected}
-        aria-label={ariaLabel}
-        onChange={onSelect}
-      />
-      {amount}
+              return (
+                <div
+                  key={key}
+                  className={clsx(styles['options-grid-option'], selected && styles['options-grid-option-selected'])}
+                >
+                  <input
+                    ref={input => setInput(rowIndex, columnIndex, input)}
+                    type="radio"
+                    name={name}
+                    tabIndex={key === tabStopKey ? 0 : -1}
+                    className={clsx(styles['options-grid-input'], testutilStyles['relative-range-grid-option'])}
+                    data-amount={option.amount}
+                    data-unit={option.unit}
+                    checked={selected}
+                    aria-label={formatRelativeRange?.(option)}
+                    onFocus={() => setFocusedKey(key)}
+                    onChange={() => onSelect(option)}
+                  />
+                  {option.amount}
+                </div>
+              );
+            })}
+          </div>
+        </React.Fragment>
+      ))}
     </div>
   );
 }

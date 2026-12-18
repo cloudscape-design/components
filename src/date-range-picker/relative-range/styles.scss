@@ -78,7 +78,6 @@ $options-grid-border-width: awsui.$border-width-field;
   }
 }
 
-// The options look like the days of the calendar. The native radio button covers the box, so it receives the clicks.
 .options-grid-option {
   @include styles.styles-reset;
   @include styles.font-body-m;
@@ -95,7 +94,6 @@ $options-grid-border-width: awsui.$border-width-field;
   // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
   @include calendar.grid-item-border($options-grid-border-width, transparent);
   @include calendar.grid-item-border-radius;
-  // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
   &:focus-within {
     z-index: 1;
     @include focus-visible.when-visible-unfocused {
