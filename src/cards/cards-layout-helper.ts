@@ -1,5 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
+import { getLayoutForWidth } from '../internal/utils/responsive-layout';
 import { CardsProps } from './interfaces';
 
 const WIDTHS = [1920, 1400, 1200, 992, 768];
@@ -14,21 +15,6 @@ export const getCardsPerRow = (width: number, config: ReadonlyArray<CardsProps.C
   if (config.length === 0) {
     config = defaultCardsPerRow;
   }
-  let cardsPerRow = 1;
-  // sort them by descending order of minWidth
-  const sortedConfig: Required<CardsProps.CardsLayout>[] = config
-    .slice()
-    .map(value => ({
-      minWidth: value.minWidth || 0,
-      cards: value.cards,
-    }))
-    .sort((a, b) => b.minWidth - a.minWidth);
-
-  sortedConfig.some(layout => {
-    if (width >= layout.minWidth) {
-      cardsPerRow = layout.cards;
-      return true;
-    }
-  });
-  return cardsPerRow;
+  const layout = getLayoutForWidth(width, config);
+  return layout ? layout.cards : 1;
 };
