@@ -117,9 +117,15 @@ describe('Date range picker: relative options grid', () => {
   });
 
   test('deduplicates repeated values', () => {
-    renderDateRangePicker({ relativeOptions: getMinuteOptions([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]) });
+    const { dropdown } = renderDateRangePicker({
+      relativeOptions: getMinuteOptions([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]),
+    });
 
     expect(warnOnce).not.toHaveBeenCalled();
+    expect(dropdown.findRelativeRangeGridOptions()).toHaveLength(6);
+    expect(dropdown.findRelativeRangeGridOptions().map(option => Number(option.getElement().dataset.amount))).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
   });
 
   describe('dev warnings', () => {
