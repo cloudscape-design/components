@@ -31,4 +31,11 @@ export default class DrawerWrapper extends ComponentWrapper {
   findCloseAction(): ElementWrapper | null {
     return this.findByClassName(testUtilStyles['close-action']);
   }
+
+  /**
+   * Returns the resize handle of a resizable drawer.
+   */
+  findResizeHandle(): ElementWrapper | null {
+    return this.findByClassName(testUtilStyles['resize-handle']);
+  }
 }

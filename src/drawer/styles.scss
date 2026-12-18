@@ -212,3 +212,71 @@
     position: absolute;
   }
 }
+
+// Lays out a resizable drawer: holds the position styles and the size, and keeps the resize handle on the
+// drawer's edge while the drawer container scrolls its content.
+.resizable-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  > .drawer {
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+  }
+
+  // A static drawer draws no borders, so a resizable one gets a line on the edge that holds the handle.
+  &-end > .drawer.position-static {
+    border-inline-start: awsui.$border-divider-section-width solid awsui.$color-border-panel-header;
+  }
+  &-start > .drawer.position-static {
+    border-inline-end: awsui.$border-divider-section-width solid awsui.$color-border-panel-header;
+  }
+  &-top > .drawer.position-static {
+    border-block-end: awsui.$border-divider-section-width solid awsui.$color-border-panel-header;
+  }
+  &-bottom > .drawer.position-static {
+    border-block-start: awsui.$border-divider-section-width solid awsui.$color-border-panel-header;
+  }
+}
+
+// Handle offset from drawer edge (positive = further inside, negative = overlapping edge)
+$resize-handle-offset: -2px;
+
+.resize-handle-container {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 812; // one above the drawer's focus ring
+
+  // For start placement: handle is on the end edge (right in LTR)
+  &.handle-start {
+    inset-block: 0;
+    inline-size: 16px;
+    inset-inline-end: $resize-handle-offset;
+  }
+
+  // For end placement: handle is on the start edge (left in LTR)
+  &.handle-end {
+    inset-block: 0;
+    inline-size: 16px;
+    inset-inline-start: $resize-handle-offset;
+  }
+
+  // For top placement: handle is at the bottom edge
+  &.handle-top {
+    inset-inline: 0;
+    block-size: 16px;
+    inset-block-end: $resize-handle-offset;
+  }
+
+  // For bottom placement: handle is at the top edge
+  &.handle-bottom {
+    inset-inline: 0;
+    block-size: 16px;
+    inset-block-start: $resize-handle-offset;
+  }
+}
