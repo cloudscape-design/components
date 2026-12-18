@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import {
   SingleTabStopNavigationAPI,
   SingleTabStopNavigationProvider,
+  useMergeRefs,
   useSingleTabStopNavigation,
   useUniqueId,
   warnOnce,
@@ -22,7 +23,8 @@ import styles from './styles.css.js';
 const maxValuesPerUnit = 10;
 
 interface RelativeOptionsGridProps {
-  // The unit headings are above the rows of options, instead of next to them.
+  // When stacked, the unit headings are displayed above the rows of options,
+  // instead of next to them.
   stacked: boolean;
   ariaLabel?: string;
   options: ReadonlyArray<DateRangePickerProps.RelativeOption>;
@@ -45,21 +47,28 @@ export function RelativeOptionsGrid({
 }: RelativeOptionsGridProps) {
   const { ariaDescribedby } = useFormFieldContext({});
   const name = useUniqueId('awsui-relative-options-grid-');
-  const gridRef = useRef<HTMLDivElement>(null);
   const navigationAPI = useRef<SingleTabStopNavigationAPI>(null);
-  const focusedOption = useRef<HTMLElement | null>(null);
+  const focusedOption = useRef<HTMLInputElement | null>(null);
 
-  const getRows = () =>
-    Array.from(gridRef.current?.querySelectorAll<HTMLElement>(`.${styles['options-grid-row']}`) ?? []).map(row =>
-      Array.from(row.querySelectorAll<HTMLElement>('input'))
-    );
+  // The inputs of the options by row and column, in display order.
+  const inputs = useRef<Array<Array<HTMLInputElement | null>>>([]);
+
+  const setInput = (row: number, column: number, input: HTMLInputElement | null) => {
+    inputs.current[row] = inputs.current[row] ?? [];
+    inputs.current[row][column] = input;
+  };
+
+  const getInputRows = () =>
+    inputs.current
+      .map(row => row.filter((input): input is HTMLInputElement => input !== null))
+      .filter(row => row.length > 0);
 
   const getNextFocusTarget = () => {
-    const inputs = getRows().flat();
+    const allInputs = getInputRows().flat();
     return (
-      inputs.find(input => input === focusedOption.current) ??
-      inputs.find(input => input.matches(':checked')) ??
-      inputs[0] ??
+      allInputs.find(input => input === focusedOption.current) ??
+      allInputs.find(input => input.checked) ??
+      allInputs[0] ??
       null
     );
   };
@@ -70,21 +79,21 @@ export function RelativeOptionsGrid({
   });
 
   const onFocus = (event: React.FocusEvent) => {
-    focusedOption.current = event.target as HTMLElement;
+    focusedOption.current = event.target as HTMLInputElement;
     navigationAPI.current?.updateFocusTarget();
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    const rows = getRows();
-    const rowIndex = rows.findIndex(row => row.includes(event.target as HTMLElement));
+    const inputRows = getInputRows();
+    const rowIndex = inputRows.findIndex(row => row.includes(event.target as HTMLInputElement));
     if (rowIndex === -1 || !isEventLike(event)) {
       return;
     }
-    const columnIndex = rows[rowIndex].indexOf(event.target as HTMLElement);
+    const columnIndex = inputRows[rowIndex].indexOf(event.target as HTMLInputElement);
 
     const moveTo = (row: number, column: number) => {
       event.preventDefault();
-      const targetRow = rows[Math.min(Math.max(row, 0), rows.length - 1)];
+      const targetRow = inputRows[Math.min(Math.max(row, 0), inputRows.length - 1)];
       targetRow[Math.min(Math.max(column, 0), targetRow.length - 1)].focus();
     };
 
@@ -94,21 +103,27 @@ export function RelativeOptionsGrid({
       onBlockStart: () => moveTo(rowIndex - 1, columnIndex),
       onBlockEnd: () => moveTo(rowIndex + 1, columnIndex),
       onHome: () => (event.ctrlKey ? moveTo(0, 0) : moveTo(rowIndex, 0)),
-      onEnd: () => (event.ctrlKey ? moveTo(rows.length - 1, Infinity) : moveTo(rowIndex, Infinity)),
+      onEnd: () => (event.ctrlKey ? moveTo(inputRows.length - 1, Infinity) : moveTo(rowIndex, Infinity)),
     });
   };
 
-  // Every row has as many columns as the longest one, so the options stay aligned across rows.
-  const columns = Math.max(...units.map(unit => options.filter(option => option.unit === unit).length));
-  for (const unit of units) {
-    const values = new Set(options.filter(option => option.unit === unit).map(option => option.amount)).size;
+  const rows = units
+    .map(unit => ({ unit, options: options.filter(option => option.unit === unit) }))
+    .filter(row => row.options.length > 0);
+
+  // Every row has as many columns as the longest one, so that the options stay aligned across rows.
+  const columns = Math.max(0, ...rows.map(row => row.options.length));
+
+  for (const row of rows) {
+    const values = new Set(row.options.map(option => option.amount)).size;
     if (values > maxValuesPerUnit) {
       warnOnce(
         'DateRangePicker',
-        `The relativeOptions with the grid layout have ${values} distinct values for the unit "${unit}". The grid is designed for up to ${maxValuesPerUnit} values per unit.`
+        `The relativeOptions with the grid layout have ${values} distinct values for the unit "${row.unit}". The grid is designed for up to ${maxValuesPerUnit} values per unit.`
       );
     }
   }
+
   return (
     <SingleTabStopNavigationProvider
       ref={navigationAPI}
@@ -116,7 +131,6 @@ export function RelativeOptionsGrid({
       getNextFocusTarget={getNextFocusTarget}
     >
       <div
-        ref={gridRef}
         role="radiogroup"
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedby}
@@ -124,68 +138,35 @@ export function RelativeOptionsGrid({
         onFocus={onFocus}
         onKeyDown={onKeyDown}
       >
-        {units.map(unit => {
-          const unitOptions = options.filter(option => option.unit === unit);
-          return (
-            unitOptions.length > 0 && (
-              <RelativeOptionsGridRow
-                key={unit}
-                heading={formatUnit?.(unit, NaN)}
-                name={name}
-                columns={columns}
-                options={unitOptions}
-                selectedKey={selectedKey}
-                onSelect={onSelect}
-                formatRelativeRange={formatRelativeRange}
-              />
-            )
-          );
-        })}
+        {rows.map((row, rowIndex) => (
+          <React.Fragment key={row.unit}>
+            <span className={styles['options-grid-heading']}>{formatUnit?.(row.unit, NaN)}</span>
+            <div
+              className={styles['options-grid-row']}
+              style={{ '--awsui-internal-options-grid-columns': columns } as React.CSSProperties}
+            >
+              {row.options.map((option, columnIndex) => (
+                <RelativeOptionsGridOption
+                  key={getOptionKey(option)}
+                  inputRef={input => setInput(rowIndex, columnIndex, input)}
+                  name={name}
+                  amount={option.amount}
+                  unit={option.unit}
+                  ariaLabel={formatRelativeRange?.(option)}
+                  selected={getOptionKey(option) === selectedKey}
+                  onSelect={() => onSelect(option)}
+                />
+              ))}
+            </div>
+          </React.Fragment>
+        ))}
       </div>
     </SingleTabStopNavigationProvider>
   );
 }
 
-interface RelativeOptionsGridRowProps
-  extends Pick<RelativeOptionsGridProps, 'options' | 'selectedKey' | 'onSelect' | 'formatRelativeRange'> {
-  heading?: string;
-  name: string;
-  columns: number;
-}
-
-function RelativeOptionsGridRow({
-  heading,
-  name,
-  columns,
-  options,
-  selectedKey,
-  onSelect,
-  formatRelativeRange,
-}: RelativeOptionsGridRowProps) {
-  return (
-    <>
-      <span className={styles['options-grid-heading']}>{heading}</span>
-      <div
-        className={styles['options-grid-row']}
-        style={{ '--awsui-internal-options-grid-columns': columns } as React.CSSProperties}
-      >
-        {options.map(option => (
-          <RelativeOptionsGridOption
-            key={getOptionKey(option)}
-            name={name}
-            amount={option.amount}
-            unit={option.unit}
-            ariaLabel={formatRelativeRange?.(option)}
-            selected={getOptionKey(option) === selectedKey}
-            onSelect={() => onSelect(option)}
-          />
-        ))}
-      </div>
-    </>
-  );
-}
-
 interface RelativeOptionsGridOptionProps {
+  inputRef: React.Ref<HTMLInputElement>;
   name: string;
   amount: number;
   unit: DateRangePickerProps.TimeUnit;
@@ -195,6 +176,7 @@ interface RelativeOptionsGridOptionProps {
 }
 
 function RelativeOptionsGridOption({
+  inputRef,
   name,
   amount,
   unit,
@@ -203,12 +185,12 @@ function RelativeOptionsGridOption({
   onSelect,
 }: RelativeOptionsGridOptionProps) {
   const ref = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergeRefs(ref, inputRef);
   const { tabIndex } = useSingleTabStopNavigation(ref);
-  // The native radio button covers the box, so the box needs no role and clicks and focus go to the input.
   return (
     <div className={clsx(styles['options-grid-option'], selected && styles['options-grid-option-selected'])}>
       <input
-        ref={ref}
+        ref={mergedRef}
         type="radio"
         name={name}
         tabIndex={tabIndex}
