@@ -274,7 +274,7 @@ export namespace DateRangePickerProps {
   }
 
   /* eslint-disable-next-line @typescript-eslint/no-empty-object-type --
-   * Required to create a distinct named type for the documenter.
+   * Required to keep a distinct named type for the documenter.
    **/
   export interface RelativeOption extends RelativeValue {}
 

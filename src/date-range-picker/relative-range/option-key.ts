@@ -13,7 +13,7 @@ export function isOptionMatching(
   return option.amount === value.amount && option.unit === value.unit;
 }
 
-// Identifies an option in the selection state when the builder did not provide a key.
+// Identifies an option in the selection state when no key was provided.
 export function getOptionKey({ key, amount, unit }: DateRangePickerProps.RelativeOption) {
   return key ?? `${amount}-${unit}`;
 }
