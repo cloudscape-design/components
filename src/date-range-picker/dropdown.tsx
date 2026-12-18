@@ -102,7 +102,9 @@ export function DateRangePickerDropdown({
   const i18n = useInternalI18n('date-range-picker');
   const isMonthPicker = granularity === 'month';
   const hideTime = dateOnly || isMonthPicker;
-  const relativeOptions = customRelativeOptions ?? (relativeOptionsLayout === 'grid' ? defaultRelativeOptions : []);
+  const relativeOptions =
+    customRelativeOptions ??
+    (relativeOptionsLayout === 'grid' && !renderRelativeRangeContent ? defaultRelativeOptions : []);
   const liveRegionRef = useRef<InternalLiveRegionRef>(null);
 
   const [rangeSelectionMode, setRangeSelectionMode] = useState<'absolute' | 'relative'>(
