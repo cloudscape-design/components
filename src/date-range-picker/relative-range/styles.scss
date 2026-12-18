@@ -6,6 +6,13 @@
 @use '../../internal/styles/index' as styles;
 @use '../../internal/styles/tokens' as awsui;
 @use '../../internal/styles/typography/index' as typographyConstants;
+@use '../../calendar/calendar' as calendar;
+@use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
+@use './options-grid-row' as row;
+
+$options-grid-focus-gutter: 2px;
+
+$options-grid-border-width: awsui.$border-width-field;
 
 .custom-range {
   // This padding aligns the custom range selection with the radio labels
@@ -43,4 +50,77 @@
       margin-block-start: awsui.$space-s;
     }
   }
+}
+
+.options-grid {
+  display: grid;
+  // The rows take all the remaining width, which is divided between the options.
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: awsui.$space-xxl;
+  row-gap: awsui.$space-xs;
+}
+
+.options-grid-heading {
+  color: awsui.$color-text-form-label;
+  font-weight: styles.$font-weight-bold;
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+// In narrow dropdowns the headings are above the rows.
+.options-grid-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: awsui.$space-xxs;
+  > .options-grid-heading:not(:first-child) {
+    margin-block-start: awsui.$space-s;
+  }
+}
+
+.options-grid-option {
+  @include styles.styles-reset;
+  @include styles.font-body-m;
+  box-sizing: border-box;
+  inline-size: row.$options-grid-option-size;
+  padding-block: awsui.$space-xxs;
+  padding-inline: 0;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  background-color: transparent;
+  color: calendar.$grid-date-color;
+  // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
+  @include calendar.grid-item-border($options-grid-border-width, transparent);
+  @include calendar.grid-item-border-radius;
+  &:focus-within {
+    z-index: 1;
+    @include focus-visible.when-visible-unfocused {
+      @include styles.focus-highlight($options-grid-focus-gutter, awsui.$border-radius-item);
+    }
+  }
+}
+
+.options-grid-input {
+  position: absolute;
+  inset-block: calc(-1 * #{$options-grid-border-width});
+  inset-inline: calc(-1 * #{$options-grid-border-width});
+  inline-size: calc(100% + 2 * #{$options-grid-border-width});
+  block-size: calc(100% + 2 * #{$options-grid-border-width});
+  margin-block: 0;
+  margin-inline: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.options-grid-option:not(.options-grid-option-selected):hover {
+  @include calendar.grid-item-hover;
+  border-color: calendar.$grid-hover-border-color;
+}
+
+.options-grid-option-selected {
+  @include calendar.grid-item-selected($options-grid-border-width);
+  color: calendar.$grid-selected-text-color;
+  font-weight: styles.$font-weight-bold;
 }
