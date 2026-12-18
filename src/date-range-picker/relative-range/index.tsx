@@ -15,7 +15,7 @@ import InternalRadioGroup from '../../radio-group/internal';
 import InternalSelect from '../../select/internal';
 import InternalSpaceBetween from '../../space-between/internal';
 import { DateRangePickerProps } from '../interfaces';
-import { getOptionKey, isOptionMatching } from './option-key';
+import { getOptionKey, isOptionMatching, removeDuplicateKeylessOptions } from './option-key';
 import { RelativeOptionsGrid } from './options-grid';
 
 import testutilStyles from '../test-classes/styles.css.js';
@@ -46,7 +46,7 @@ const CUSTOM_OPTION_SELECT_KEY = 'awsui-internal-custom-duration-key';
 
 export default function RelativeRangePicker({
   dateOnly,
-  options: clientOptions = [],
+  options = [],
   initialSelection: initialRange,
   onChange: onChangeRangeSize,
   i18nStrings,
@@ -57,6 +57,7 @@ export default function RelativeRangePicker({
   layout,
 }: RelativeRangePickerProps) {
   const i18n = useInternalI18n('date-range-picker');
+  const clientOptions = removeDuplicateKeylessOptions(options);
   const formatRelativeRange = i18n(
     'i18nStrings.formatRelativeRange',
     i18nStrings?.formatRelativeRange,
@@ -89,18 +90,10 @@ export default function RelativeRangePicker({
     if (initialOption) {
       return getOptionKey(initialOption);
     }
-    if (initialRange && !initialRange.key) {
+    if (initialRange && initialRange.key === undefined) {
       return isGrid ? null : CUSTOM_OPTION_SELECT_KEY;
     }
     return initialRange?.key ?? null;
-  });
-
-  const [customDuration, setCustomDuration] = useState(() => {
-    if (initialRange) {
-      return initialRange.amount;
-    }
-    // NaN represents an empty duration
-    return NaN;
   });
 
   let finalUnits = granularity === 'month' ? monthUnits : dateOnly ? dayUnits : units;
@@ -122,8 +115,20 @@ export default function RelativeRangePicker({
   if (!finalUnits.includes(initialCustomTimeUnit)) {
     initialCustomTimeUnit = finalUnits[0];
   }
+
+  // In the grid, the custom range fields only follow the initial range if its unit is one of the custom range units.
+  const initialCustomRange = initialRange && (!isGrid || finalUnits.includes(initialRange.unit)) ? initialRange : null;
+
+  const [customDuration, setCustomDuration] = useState(() => {
+    if (initialCustomRange) {
+      return initialCustomRange.amount;
+    }
+    // NaN represents an empty duration
+    return NaN;
+  });
+
   const [customUnitOfTime, setCustomUnitOfTime] = useState<DateRangePickerProps.TimeUnit>(
-    initialRange?.unit ?? initialCustomTimeUnit
+    initialCustomRange?.unit ?? initialCustomTimeUnit
   );
 
   if (renderRelativeRangeContent) {
