@@ -3,7 +3,6 @@
  SPDX-License-Identifier: Apache-2.0
 */
 
-@use 'sass:string';
 @use '../../internal/styles/index' as styles;
 @use '../../internal/styles/tokens' as awsui;
 @use '../../calendar/calendar' as calendar;
@@ -17,11 +16,6 @@ $options-grid-max-gap: 36px;
 
 // The number of columns of every row, set by the options grid.
 $options-grid-columns-prop: --awsui-internal-options-grid-columns;
-// The space between the options of a full row. It is a string so that Sass keeps the calc, which older CSS parsers need
-// to read the operators when it is inside clamp.
-$options-grid-free-space-gap: string.unquote(
-  'calc((100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) / (var(#{$options-grid-columns-prop}) - 1))'
-);
 $options-grid-focus-gutter: 2px;
 
 $options-grid-border-width: awsui.$border-width-field;
@@ -91,7 +85,16 @@ $options-grid-border-width: awsui.$border-width-field;
   );
   grid-template-columns: repeat(auto-fill, #{$options-grid-option-size});
   justify-content: space-between;
-  column-gap: clamp(#{$options-grid-min-gap}, #{$options-grid-free-space-gap}, #{$options-grid-max-gap});
+  column-gap: max(
+    #{$options-grid-min-gap},
+    min(
+      calc(
+        (100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) /
+          (var(#{$options-grid-columns-prop}) - 1)
+      ),
+      #{$options-grid-max-gap}
+    )
+  );
 }
 
 // In narrow dropdowns the headings are above the rows.
