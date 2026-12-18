@@ -115,6 +115,15 @@ describe('Date range picker: relative options grid', () => {
     expect(getGridOptionLabels(dropdown)).toEqual(['5', '30', '1', '6', '2']);
   });
 
+  test('finds an option by its amount and unit', () => {
+    const { dropdown } = renderDateRangePicker();
+
+    expect(dropdown.findRelativeRangeGridOptionByValue({ amount: 6, unit: 'hour' })!.getElement()).toBe(
+      dropdown.findRelativeRangeGridOptions()[3].getElement()
+    );
+    expect(dropdown.findRelativeRangeGridOptionByValue({ amount: 6, unit: 'minute' })).toBeNull();
+  });
+
   test('applies the selected option, and shows it in the custom range fields', () => {
     const onChange = jest.fn();
     const { dropdown } = renderDateRangePicker({ onChange: event => onChange(event.detail) });
@@ -290,6 +299,20 @@ describe('Date range picker: relative options grid', () => {
       expect(onChange).toHaveBeenCalledWith({
         value: { type: 'relative', amount: 30, unit: 'minute' },
       });
+    });
+
+    test('selects the default option with the same amount and unit as the value', () => {
+      const { dropdown } = renderDateRangePicker({
+        relativeOptions: undefined,
+        value: { type: 'relative', amount: 30, unit: 'minute' },
+      });
+
+      expect(dropdown.findRelativeRangeGridOptionByValue({ amount: 30, unit: 'minute' })!.getElement().checked).toBe(
+        true
+      );
+      expect(dropdown.findRelativeRangeGridOptionByValue({ amount: 5, unit: 'minute' })!.getElement().checked).toBe(
+        false
+      );
     });
 
     test('does not show default options in the default layout', () => {

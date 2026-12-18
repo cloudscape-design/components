@@ -174,6 +174,7 @@ function RelativeOptionsGridRow({
             key={getOptionKey(option)}
             name={name}
             amount={option.amount}
+            unit={option.unit}
             ariaLabel={formatRelativeRange?.(option)}
             selected={getOptionKey(option) === selectedKey}
             onSelect={() => onSelect(option)}
@@ -187,12 +188,20 @@ function RelativeOptionsGridRow({
 interface RelativeOptionsGridOptionProps {
   name: string;
   amount: number;
+  unit: DateRangePickerProps.TimeUnit;
   ariaLabel?: string;
   selected: boolean;
   onSelect: () => void;
 }
 
-function RelativeOptionsGridOption({ name, amount, ariaLabel, selected, onSelect }: RelativeOptionsGridOptionProps) {
+function RelativeOptionsGridOption({
+  name,
+  amount,
+  unit,
+  ariaLabel,
+  selected,
+  onSelect,
+}: RelativeOptionsGridOptionProps) {
   const ref = useRef<HTMLInputElement>(null);
   const { tabIndex } = useSingleTabStopNavigation(ref);
   // The native radio button covers the box, so the box needs no role and clicks and focus go to the input.
@@ -204,6 +213,8 @@ function RelativeOptionsGridOption({ name, amount, ariaLabel, selected, onSelect
         name={name}
         tabIndex={tabIndex}
         className={clsx(styles['options-grid-input'], testutilStyles['relative-range-grid-option'])}
+        data-amount={amount}
+        data-unit={unit}
         checked={selected}
         aria-label={ariaLabel}
         onChange={onSelect}

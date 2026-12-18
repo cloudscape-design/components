@@ -43985,6 +43985,29 @@ but the subsequent \`onChange\` handler will contain the value in the "YYYY-MM-D
           },
         },
         {
+          "description": "Returns the option of the relative range grid with the given amount and unit.",
+          "name": "findRelativeRangeGridOptionByValue",
+          "parameters": [
+            {
+              "description": "The \`amount\` and the \`unit\` of the option, for example \`{ amount: 5, unit: 'minute' }\`.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "value",
+              "typeName": "{ amount: number; unit: string; }",
+            },
+          ],
+          "returnType": {
+            "isNullable": true,
+            "name": "ElementWrapper",
+            "typeArguments": [
+              {
+                "name": "HTMLInputElement",
+              },
+            ],
+          },
+        },
+        {
           "description": "Returns the options of the relative range grid, in display order.
 
 The options are only rendered as a grid when the \`relativeOptionsLayout\` property is set to \`grid\`.",
@@ -56109,6 +56132,24 @@ Returns either the \`textToCopy\` value or the \`textToDisplay\` value if it has
           "returnType": {
             "isNullable": false,
             "name": "ButtonWrapper",
+          },
+        },
+        {
+          "description": "Returns the option of the relative range grid with the given amount and unit.",
+          "name": "findRelativeRangeGridOptionByValue",
+          "parameters": [
+            {
+              "description": "The \`amount\` and the \`unit\` of the option, for example \`{ amount: 5, unit: 'minute' }\`.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "value",
+              "typeName": "{ amount: number; unit: string; }",
+            },
+          ],
+          "returnType": {
+            "isNullable": false,
+            "name": "ElementWrapper",
           },
         },
         {
