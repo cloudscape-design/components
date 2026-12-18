@@ -115,7 +115,7 @@
   // Without a fixed size, the negative margin that shifts the track would also widen it.
   inline-size: 100%;
   @include styles.with-motion {
-    transition: margin-inline-start awsui.$motion-duration-slow awsui.$motion-easing-show-paced;
+    transition: margin-inline-start 450ms awsui.$motion-easing-expressive;
   }
 
   &.fit-height {
@@ -196,29 +196,36 @@
   border-start-end-radius: awsui.$space-xs;
   border-end-start-radius: awsui.$space-xs;
   border-end-end-radius: awsui.$space-xs;
-  background-color: awsui.$color-border-control-default;
+  background-color: awsui.$color-text-interactive-default;
 
   @include styles.with-motion {
     transition: inline-size awsui.$motion-duration-moderate awsui.$motion-easing-show-paced;
   }
 
-  // The current dot is a wider pill in a color with at least 3:1 contrast against the other dots.
+  // The current dot is a wider pill in the same color as the other dots, so the width alone conveys the state.
   .indicator-active > & {
     inline-size: awsui.$space-xl;
-    background-color: awsui.$color-text-interactive-active;
-  }
-
-  // While rotating, the pill is an outline that fills up. The outline and the fill use the same color, so the
-  // pill keeps its contrast against the other dots for the whole time.
-  .indicator-rotating > & {
-    box-sizing: border-box;
-    background-color: transparent;
-    border-block: awsui.$border-width-field solid awsui.$color-text-interactive-active;
-    border-inline: awsui.$border-width-field solid awsui.$color-text-interactive-active;
-  }
-
-  .indicator:not(.indicator-active):hover > & {
     background-color: awsui.$color-text-interactive-default;
+  }
+
+  // While rotating, the pill is a semi-transparent track that fills up with the solid dot color, like the
+  // progress bar in a flashbar. The track is a pseudo-element, so its transparency doesn't apply to the fill.
+  .indicator-rotating > & {
+    background-color: transparent;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0;
+      background-color: awsui.$color-text-interactive-default;
+      opacity: 0.25;
+    }
+  }
+
+  // The same hover color as the previous and next buttons, which are icon buttons.
+  .indicator:not(.indicator-active):hover > & {
+    background-color: awsui.$color-text-button-icon-hover;
   }
 }
 
@@ -227,7 +234,7 @@
   inset-block: 0;
   inset-inline-start: 0;
   inline-size: 100%;
-  background-color: awsui.$color-text-interactive-active;
+  background-color: awsui.$color-text-interactive-default;
   // The fill shows the time until the next page. It is small and gradual, so it keeps moving when the user
   // prefers reduced motion, as the spinner does. It stops when rotation stops.
   /* stylelint-disable-next-line @cloudscape-design/no-motion-outside-of-mixin */
