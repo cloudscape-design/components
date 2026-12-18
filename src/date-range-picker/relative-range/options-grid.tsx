@@ -73,7 +73,8 @@ export function RelativeOptionsGrid({
     );
   };
 
-  // The tab stop is the focused option, or the selected one, so it needs updating when the selection changes.
+  // The tab stop is the focused option, else the selected one, else the first. It is only recomputed on request,
+  // and the selection can change without a focus event, so request it after every render.
   useEffect(() => {
     navigationAPI.current?.updateFocusTarget();
   });
