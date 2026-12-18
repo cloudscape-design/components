@@ -87,6 +87,13 @@ describe('Date range picker: relative options grid', () => {
     });
   });
 
+  test('does not select any option when the value has no key and no option without key matches', () => {
+    const { dropdown } = renderDateRangePicker({ value: { type: 'relative', amount: 6, unit: 'hour' } });
+
+    expect(getCheckedStates(dropdown)).toEqual([false, false, false, false, false]);
+    expect(dropdown.findCustomRelativeRangeDuration()!.findNativeInput().getElement()).toHaveValue(6);
+  });
+
   test('syncs the custom range fields with the selected amount and unit', () => {
     const onChange = jest.fn();
     const { dropdown } = renderDateRangePicker({ onChange: event => onChange(event.detail) });
