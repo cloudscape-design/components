@@ -134,12 +134,14 @@ export default function RelativeRangePicker({
   const showRadioControl = clientOptions.length > 0;
   const showCustomControls = clientOptions.length === 0 || isGrid || selectedRadio === CUSTOM_OPTION_SELECT_KEY;
   const isCustomRangeAlignedWithRadios = showRadioControl && !isGrid;
+
   const onSelectGridOption = (option: DateRangePickerProps.RelativeOption) => {
     setSelectedRadio(getOptionKey(option));
     setCustomDuration(option.amount);
     setCustomUnitOfTime(option.unit);
     onChangeRangeSize(option);
   };
+
   const onChangeCustomRange = (amount: number, unit: DateRangePickerProps.TimeUnit) => {
     if (isGrid) {
       setSelectedRadio(null);

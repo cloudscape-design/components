@@ -52,7 +52,9 @@ const customRelativeOptionsTenColumns: ReadonlyArray<DateRangePickerProps.Relati
   { amount: 1, unit: 'month', type: 'relative' },
   { amount: 6, unit: 'month', type: 'relative' },
 ];
+
 type RelativeOptionsSource = 'default' | 'custom' | 'custom-10-columns';
+
 const relativeOptionsByValue: Record<
   RelativeOptionsSource,
   ReadonlyArray<DateRangePickerProps.RelativeOption> | undefined
@@ -61,11 +63,13 @@ const relativeOptionsByValue: Record<
   custom: customRelativeOptions,
   'custom-10-columns': customRelativeOptionsTenColumns,
 };
+
 const relativeOptionsSources = [
   { value: 'default' },
   { value: 'custom' },
   { value: 'custom-10-columns', label: 'Custom (10 columns)' },
 ];
+
 export default function RelativeOptionsGridPage() {
   const { urlParams, setUrlParams } = useAppContext<'relativeOptionsSource'>();
   const relativeOptionsSource = (urlParams.relativeOptionsSource ?? 'default') as RelativeOptionsSource;

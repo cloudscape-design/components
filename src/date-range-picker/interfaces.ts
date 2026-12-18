@@ -336,6 +336,7 @@ export namespace DateRangePickerProps {
   export type RenderTriggerContent = (props: { formattedDate: JSX.Element }) => React.ReactNode;
 
   export type RangeSelectorMode = 'default' | 'absolute-only' | 'relative-only';
+
   export type RelativeOptionsLayout = 'default' | 'grid';
 
   export interface Ref {

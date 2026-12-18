@@ -81,11 +81,13 @@ export function RelativeOptionsGrid({
       return;
     }
     const columnIndex = rows[rowIndex].indexOf(event.target as HTMLElement);
+
     const moveTo = (row: number, column: number) => {
       event.preventDefault();
       const targetRow = rows[Math.min(Math.max(row, 0), rows.length - 1)];
       targetRow[Math.min(Math.max(column, 0), targetRow.length - 1)].focus();
     };
+
     handleKey(event, {
       onInlineStart: () => moveTo(rowIndex, columnIndex - 1),
       onInlineEnd: () => moveTo(rowIndex, columnIndex + 1),
