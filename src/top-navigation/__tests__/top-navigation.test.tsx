@@ -16,6 +16,8 @@ import OverflowMenu from '../../../lib/components/top-navigation/parts/overflow-
 import { useTopNavigation } from '../../../lib/components/top-navigation/use-top-navigation';
 import { renderTopNavigation } from './common';
 
+import styles from '../../../lib/components/top-navigation/styles.css.js';
+
 jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
   ...jest.requireActual('@cloudscape-design/component-toolkit/internal'),
   warnOnce: jest.fn(),
@@ -89,6 +91,33 @@ describe('TopNavigation Component', () => {
     expect(wrapper.findLogo()).toBeNull();
     expect(wrapper.findUtilities()).toHaveLength(1);
     expect(warnOnce).not.toHaveBeenCalled();
+  });
+
+  test('keeps utilities visible when the container width is auto', () => {
+    const originalGetComputedStyle = window.getComputedStyle.bind(window);
+    const getComputedStyleSpy = jest.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudoElement) => {
+      const style = originalGetComputedStyle(element, pseudoElement);
+      if (element.classList.contains(styles['padding-box'])) {
+        return new Proxy(style, {
+          get: (target, property, receiver) =>
+            property === 'width' ? 'auto' : Reflect.get(target, property, receiver),
+        });
+      }
+      return style;
+    });
+
+    let topNavigation: ReturnType<typeof renderTopNavigation>;
+    try {
+      topNavigation = renderTopNavigation({
+        identity: { href: '#', title: 'Title' },
+        utilities: [{ type: 'button', text: 'Utility', href: '#' }],
+      });
+    } finally {
+      getComputedStyleSpy.mockRestore();
+    }
+
+    expect(topNavigation.findUtilities()).toHaveLength(1);
+    expect(topNavigation.findOverflowMenuButton()).toBeNull();
   });
 
   test('does not fire a follow event when the item is clicked with a modifier', () => {
