@@ -19,7 +19,7 @@
 
   @include styles.with-motion {
     transition-property: color, text-decoration;
-    transition-duration: awsui.$motion-duration-refresh-only-medium;
+    transition-duration: awsui.$motion-duration-animation-medium;
   }
 
   &:hover {

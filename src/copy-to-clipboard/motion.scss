@@ -15,8 +15,8 @@
 @mixin exiting-with-motion {
   @include copy-to-clipboard-expressive-with-motion {
     transition-property: opacity, transform;
-    transition-duration: awsui.$motion-duration-refresh-only-fast;
-    transition-timing-function: awsui.$motion-easing-refresh-only-b;
+    transition-duration: awsui.$motion-duration-animation-fast;
+    transition-timing-function: awsui.$motion-easing-animation-in;
     transition-delay: 0s;
   }
 }
@@ -24,8 +24,8 @@
 @mixin entering-with-motion {
   @include copy-to-clipboard-expressive-with-motion {
     transition-property: opacity, transform;
-    transition-duration: awsui.$motion-duration-refresh-only-medium;
-    transition-timing-function: awsui.$motion-easing-refresh-only-a;
-    transition-delay: awsui.$motion-duration-refresh-only-fast;
+    transition-duration: awsui.$motion-duration-animation-medium;
+    transition-timing-function: awsui.$motion-easing-animation-out;
+    transition-delay: awsui.$motion-duration-animation-fast;
   }
 }

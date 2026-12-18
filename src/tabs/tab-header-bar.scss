@@ -213,7 +213,7 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
   &.refresh {
     &:after {
       @include styles.with-motion {
-        transition: opacity awsui.$motion-duration-refresh-only-medium awsui.$motion-easing-refresh-only-c;
+        transition: opacity awsui.$motion-duration-animation-medium awsui.$motion-easing-animation-in-out;
       }
     }
   }

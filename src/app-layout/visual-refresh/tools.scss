@@ -89,7 +89,7 @@ viewport size and state of the Tools drawer.
 
     &.animating {
       @include styles.with-motion {
-        animation: openTools awsui.$motion-duration-refresh-only-fast;
+        animation: openTools awsui.$motion-duration-animation-fast;
       }
     }
   }
@@ -169,7 +169,7 @@ handleSplitPanelMaxWidth function in the context.
       gap: awsui.$space-xs;
       &.animating {
         @include styles.with-motion {
-          animation: showButtons awsui.$motion-duration-refresh-only-fast;
+          animation: showButtons awsui.$motion-duration-animation-fast;
         }
       }
     }

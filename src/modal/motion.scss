@@ -30,8 +30,8 @@
   &.refresh {
     @include styles.with-motion {
       animation: awsui-motion-scale-popup, awsui-motion-fade-in-0;
-      animation-duration: awsui.$motion-duration-refresh-only-fast;
-      animation-timing-function: awsui.$motion-easing-refresh-only-a;
+      animation-duration: awsui.$motion-duration-animation-fast;
+      animation-timing-function: awsui.$motion-easing-animation-out;
 
       animation-fill-mode: both;
 
@@ -50,7 +50,7 @@
 
   &.refresh {
     @include styles.with-motion {
-      animation-duration: awsui.$motion-duration-refresh-only-fast;
+      animation-duration: awsui.$motion-duration-animation-fast;
     }
   }
 }

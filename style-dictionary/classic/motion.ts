@@ -8,10 +8,9 @@ import { mode, tokens as visualRefreshTokens } from '../visual-refresh/motion.js
 export const tokens: StyleDictionary.MotionDictionary = {
   ...visualRefreshTokens,
 
-  motionDurationRefreshOnlyAmbient: '0ms',
-  motionDurationRefreshOnlyFast: '0ms',
-  motionDurationRefreshOnlyMedium: '0ms',
-  motionDurationRefreshOnlySlow: '0ms',
+  motionDurationAnimationFast: '0ms',
+  motionDurationAnimationMedium: '0ms',
+  motionDurationAnimationSlow: '0ms',
 
   motionEasingResponsive: 'ease-out',
   motionEasingSticky: 'ease-out',

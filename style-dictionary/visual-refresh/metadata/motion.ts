@@ -76,13 +76,11 @@ const metadata: StyleDictionary.MetadataIndex = {
     description: "The CSS keyframes for scaling up an element to draw the user's attention.",
     public: true,
     themeable: false,
-    visualRefreshOnly: true,
   },
   motionKeyframesStatusIconError: {
     description: "The CSS keyframes applied to an error status icon to draw the user's attention.",
     public: true,
     themeable: false,
-    visualRefreshOnly: true,
   },
 };
 
