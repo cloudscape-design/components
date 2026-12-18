@@ -92,12 +92,12 @@
       cursor: pointer;
       color: calendar.$grid-nonmonth-day-color;
       &::after {
-        @include calendar.item-border-radius;
+        @include calendar.grid-item-border-radius;
       }
       &.calendar-date-current-page {
         color: calendar.$grid-date-color;
         &:hover {
-          @include calendar.item-border-radius;
+          @include calendar.grid-item-border-radius;
           @include calendar.grid-item-hover;
           &:not(.calendar-date-selected) {
             &::after {
@@ -109,7 +109,7 @@
     }
 
     &-current {
-      @include calendar.item-border-radius;
+      @include calendar.grid-item-border-radius;
       background-color: calendar.$grid-current-date-background-color;
       font-weight: styles.$font-weight-bold;
     }
@@ -172,7 +172,7 @@
         }
       }
       &::after {
-        @include calendar.item-border-radius;
+        @include calendar.grid-item-border-radius;
         @include calendar.grid-item-selected(awsui.$border-item-width);
       }
       > .date-inner {

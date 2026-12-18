@@ -123,7 +123,7 @@ $options-grid-border-width: awsui.$border-width-field;
   color: calendar.$grid-date-color;
   // The border only shows when the option is hovered or selected. It is always there to keep the size of the option.
   @include calendar.grid-item-border($options-grid-border-width, transparent);
-  @include calendar.item-border-radius;
+  @include calendar.grid-item-border-radius;
   // The ring is separated from the option by a gap, since the selected option has a background of the color of the ring.
   &:focus-within {
     z-index: 1;
