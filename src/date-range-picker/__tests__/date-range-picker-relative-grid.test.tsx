@@ -66,13 +66,35 @@ describe('Date range picker: relative options grid', () => {
     expect(getGridOptionLabels(dropdown)).toEqual(['5', '30', '1', '6', '2']);
   });
 
-  test('does not show the custom range option, and always shows the custom range fields', () => {
+  test('shows the custom range fields unconditionally', () => {
     const { dropdown } = renderDateRangePicker();
 
     expect(dropdown.findRelativeRangeRadioGroup()).toBeNull();
     expect(dropdown.getElement().textContent).not.toContain('Choose a range');
     expect(dropdown.findCustomRelativeRangeDuration()).not.toBeNull();
     expect(dropdown.findCustomRelativeRangeUnit()).not.toBeNull();
+  });
+
+  test('applies the selected option', () => {
+    const onChange = jest.fn();
+    const { dropdown } = renderDateRangePicker({ onChange: event => onChange(event.detail) });
+
+    dropdown.findRelativeRangeGridOptionByValue({ amount: 6, unit: 'hour' })!.click();
+    dropdown.findApplyButton().click();
+
+    expect(onChange).toHaveBeenCalledWith({
+      value: { type: 'relative', amount: 6, unit: 'hour', key: 'previous-6-hours' },
+    });
+  });
+
+  test('syncs the custom range fields with the selected amount and unit', () => {
+    const onChange = jest.fn();
+    const { dropdown } = renderDateRangePicker({ onChange: event => onChange(event.detail) });
+
+    dropdown.findRelativeRangeGridOptionByValue({ amount: 6, unit: 'hour' })!.click();
+
+    expect(dropdown.findCustomRelativeRangeDuration()!.findNativeInput().getElement()).toHaveValue(6);
+    expect(dropdown.findCustomRelativeRangeUnit()!.findTrigger().getElement()).toHaveTextContent('hours');
   });
 
   test('deduplicates repeated values', () => {
