@@ -136,8 +136,12 @@ export default function RelativeRangePicker({
 
   const onSelectGridOption = (option: DateRangePickerProps.RelativeOption) => {
     setSelectedRadio(getOptionKey(option));
-    setCustomDuration(option.amount);
-    setCustomUnitOfTime(option.unit);
+
+    if (finalUnits.includes(option.unit)) {
+      setCustomDuration(option.amount);
+      setCustomUnitOfTime(option.unit);
+    }
+
     onChangeRangeSize(option);
   };
 
