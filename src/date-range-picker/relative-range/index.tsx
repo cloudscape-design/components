@@ -85,13 +85,13 @@ export default function RelativeRangePicker({
   });
 
   const isGrid = layout === 'grid';
-  const [selectedRadio, setSelectedRadio] = useState(() => {
+  const [selectedKey, setSelectedKey] = useState(() => {
     const initialOption = initialRange && clientOptions.find(option => isOptionMatching(option, initialRange));
     if (initialOption) {
       return getOptionKey(initialOption);
     }
     if (initialRange && initialRange.key === undefined) {
-      return isGrid ? null : CUSTOM_OPTION_SELECT_KEY;
+      return null;
     }
     return initialRange?.key ?? null;
   });
@@ -136,11 +136,11 @@ export default function RelativeRangePicker({
   }
 
   const showRadioControl = clientOptions.length > 0;
-  const showCustomControls = clientOptions.length === 0 || isGrid || selectedRadio === CUSTOM_OPTION_SELECT_KEY;
+  const showCustomControls = clientOptions.length === 0 || isGrid || selectedKey === CUSTOM_OPTION_SELECT_KEY;
   const isCustomRangeAlignedWithRadios = showRadioControl && !isGrid;
 
   const onSelectGridOption = (option: DateRangePickerProps.RelativeOption) => {
-    setSelectedRadio(getOptionKey(option));
+    setSelectedKey(getOptionKey(option));
 
     if (finalUnits.includes(option.unit)) {
       setCustomDuration(option.amount);
@@ -152,7 +152,7 @@ export default function RelativeRangePicker({
 
   const onChangeCustomRange = (amount: number, unit: DateRangePickerProps.TimeUnit) => {
     if (isGrid) {
-      setSelectedRadio(null);
+      setSelectedKey(null);
     }
     onChangeRangeSize({ amount, unit, type: 'relative' });
   };
@@ -184,7 +184,7 @@ export default function RelativeRangePicker({
                 )}
                 options={clientOptions}
                 units={units}
-                selectedKey={selectedRadio}
+                selectedKey={selectedKey}
                 onSelect={onSelectGridOption}
                 formatUnit={formatUnit}
                 formatRelativeRange={formatRelativeRange}
@@ -193,7 +193,7 @@ export default function RelativeRangePicker({
               <InternalRadioGroup
                 className={testutilStyles['relative-range-radio-group']}
                 onChange={({ detail }) => {
-                  setSelectedRadio(detail.value);
+                  setSelectedKey(detail.value);
 
                   if (detail.value === CUSTOM_OPTION_SELECT_KEY) {
                     setCustomDuration(NaN);
@@ -208,7 +208,7 @@ export default function RelativeRangePicker({
                     onChangeRangeSize(option);
                   }
                 }}
-                value={selectedRadio}
+                value={selectedKey}
                 items={radioOptions}
               />
             )}
