@@ -24,7 +24,8 @@ export function useGridKeyboardNavigation() {
   const onKeyDown = (event: React.KeyboardEvent) => {
     const rows = elements.current
       .map(row => row.filter((element): element is HTMLElement => element !== null))
-      .filter(row => row.length > 0);
+      .filter(row => row.length > 0)
+      .flatMap(splitIntoLines);
     const rowIndex = rows.findIndex(row => row.includes(event.target as HTMLElement));
     if (rowIndex === -1 || !isEventLike(event)) {
       return;
@@ -48,4 +49,21 @@ export function useGridKeyboardNavigation() {
   };
 
   return { registerElement, onKeyDown };
+}
+
+// Splits the elements of a row, in display order, into the lines they are rendered in.
+function splitIntoLines(row: HTMLElement[]): HTMLElement[][] {
+  const lines: HTMLElement[][] = [];
+  let lineTop: number | null = null;
+
+  for (const element of row) {
+    const top = element.getBoundingClientRect().top;
+    if (lineTop === null || Math.abs(top - lineTop) >= 1) {
+      lines.push([]);
+      lineTop = top;
+    }
+    lines[lines.length - 1].push(element);
+  }
+
+  return lines;
 }
