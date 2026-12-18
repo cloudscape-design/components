@@ -97,6 +97,25 @@ describe('Date range picker: relative options grid', () => {
     expect(dropdown.findCustomRelativeRangeUnit()!.findTrigger().getElement()).toHaveTextContent('hours');
   });
 
+  test('does not sync the custom range fields with an option in a unit that is not a custom range unit', () => {
+    const onChange = jest.fn();
+    const { dropdown } = renderDateRangePicker({
+      customRelativeRangeUnits: ['day'],
+      onChange: event => onChange(event.detail),
+    });
+
+    dropdown.findRelativeRangeGridOptionByValue({ amount: 5, unit: 'minute' })!.click();
+
+    expect(getCheckedStates(dropdown)).toEqual([true, false, false, false, false]);
+    expect(dropdown.findCustomRelativeRangeUnit()!.findTrigger().getElement()).toHaveTextContent('days');
+
+    dropdown.findCustomRelativeRangeDuration()!.setInputValue('3');
+    dropdown.findApplyButton().click();
+
+    expect(getCheckedStates(dropdown)).toEqual([false, false, false, false, false]);
+    expect(onChange).toHaveBeenCalledWith({ value: { type: 'relative', amount: 3, unit: 'day' } });
+  });
+
   test('deduplicates repeated values', () => {
     renderDateRangePicker({ relativeOptions: getMinuteOptions([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]) });
 
