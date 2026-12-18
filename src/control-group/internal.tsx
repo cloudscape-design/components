@@ -7,6 +7,7 @@ import { useUniqueId } from '@cloudscape-design/component-toolkit/internal';
 
 import { InternalButton } from '../button/internal';
 import { getBaseProps } from '../internal/base-component';
+import AvailableWidthSensor from '../internal/components/available-width-sensor';
 import {
   GroupedControlContext,
   GroupedControlDirection,
@@ -149,7 +150,7 @@ export default function InternalControlGroup({
 
       {direction === 'auto' && (
         <>
-          <div ref={sensorRef} className={styles.sensor} aria-hidden="true" />
+          <AvailableWidthSensor ref={sensorRef} />
           <div className={styles['ghost-anchor']}>
             <div ref={ghostRef} className={styles.ghost} aria-hidden="true">
               {renderGroupLayout(true)}

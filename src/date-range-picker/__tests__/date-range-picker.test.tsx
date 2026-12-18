@@ -241,6 +241,15 @@ describe('Date range picker', () => {
       expect(onChange).toHaveBeenCalledTimes(1);
     });
 
+    test('closes the dropdown when clicking the trigger while it is open', () => {
+      const { container } = render(<DateRangePicker {...currentModeDefaultProps} />);
+      const wrapper = createWrapper(container).findDateRangePicker()!;
+      wrapper.findTrigger().click();
+      expect(wrapper.findDropdown()).not.toBeNull();
+      wrapper.findTrigger().click();
+      expect(wrapper.findDropdown()).toBeNull();
+    });
+
     test('opens relative range mode by default', () => {
       const { wrapper } = renderDateRangePicker({ ...currentModeDefaultProps } as DateRangePickerProps);
       wrapper.openDropdown();

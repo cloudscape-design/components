@@ -19,8 +19,12 @@ export interface DateRangePickerBaseProps {
 
   /**
    * A list of relative time ranges that are shown as suggestions.
+   *
+   * They can be shown as a list (default) or as a grid, by setting `relativeOptionsLayout` accordingly.
+   *
+   * If `relativeOptionsLayout` is `grid` and no value is provided for `relativeOptions`, a built-in set of relative time ranges will be displayed.
    */
-  relativeOptions: ReadonlyArray<DateRangePickerProps.RelativeOption>;
+  relativeOptions?: ReadonlyArray<DateRangePickerProps.RelativeOption>;
 
   /**
    * A function that defines whether a particular date should be enabled
@@ -142,6 +146,7 @@ export interface DateRangePickerProps
     Pick<CalendarProps, 'granularity'> {
   /**
    * Specifies the placeholder text that is rendered when the value is empty.
+   * It is not used when there are inline relative options.
    */
   placeholder?: string;
 
@@ -195,6 +200,30 @@ export interface DateRangePickerProps
    * When provided, all default relative range functionality is replaced.
    */
   renderRelativeRangeContent?: DateRangePickerProps.RelativeRangeControl;
+
+  /**
+   * A list of relative time ranges displayed next to the trigger, so that users can apply one with a single click.
+   *
+   * The options are displayed in the given order. When there isn't enough space for all of them, the options are
+   * hidden in groups, starting with the group with the lowest `priority`. At least one group, and the one containing
+   * the selected option, are always displayed.
+   *
+   * Include the options in `relativeOptions` too, so that the hidden ones can still be selected in the dropdown.
+   *
+   * Has no effect when `rangeSelectorMode` is `absolute-only`.
+   */
+  inlineRelativeOptions?: ReadonlyArray<DateRangePickerProps.InlineRelativeOption>;
+
+  /**
+   * Determines how the relative range options are displayed in the dropdown.
+   *
+   * * `default` (default) shows `relativeOptions` as a list, followed by the custom range option.
+   * * `grid` shows `relativeOptions` grouped by unit, with the custom range fields always visible.
+   *   When `relativeOptions` is not provided, a built-in set of options is used.
+   *
+   * Has no effect when `renderRelativeRangeContent` is provided.
+   */
+  relativeOptionsLayout?: DateRangePickerProps.RelativeOptionsLayout;
 
   /**
    * Specifies the time format to use for displaying the absolute time range.
@@ -267,6 +296,21 @@ export namespace DateRangePickerProps {
     type: 'relative';
   }
 
+  export interface InlineRelativeOption extends Omit<RelativeOption, 'key' | 'type'> {
+    /**
+     * Used to match the value to this option, like `key` in `relativeOptions`.
+     * If the option or the value has no key, they are matched by `amount` and `unit`.
+     */
+    key?: string;
+    type?: 'relative';
+    /**
+     * Options with the same priority are displayed and hidden together. Options with a higher priority are hidden last.
+     *
+     * Default: 0.
+     */
+    priority?: number;
+  }
+
   export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
 
   export type ValidationFunction = (value: Value | null) => ValidationResult;
@@ -324,6 +368,7 @@ export namespace DateRangePickerProps {
   export type RenderTriggerContent = (props: { formattedDate: JSX.Element }) => React.ReactNode;
 
   export type RangeSelectorMode = 'default' | 'absolute-only' | 'relative-only';
+  export type RelativeOptionsLayout = 'default' | 'grid';
 
   export interface Ref {
     /**
@@ -406,6 +451,29 @@ export namespace DateRangePickerProps {
      * @i18n
      */
     formatRelativeRange?: (value: RelativeValue) => string;
+    /**
+     * Formatting function for the short form of relative ranges, displayed in the inline relative options.
+     * This function must convert a relative range to a short human-readable string, for example "5m".
+     * @i18n
+     */
+    formatRelativeRangeInline?: (value: RelativeValue) => string;
+    /**
+     * Formatting function for the relative ranges that are not inline relative options, displayed in the trigger
+     * when there are inline relative options. For example "Last 5m".
+     * @i18n
+     */
+    formatRelativeRangeShort?: (value: RelativeValue) => string;
+    /**
+     * Label displayed in the trigger when there are inline relative options and none of them
+     * or any other relative range is selected.
+     * @i18n
+     */
+    customRelativeRangeTriggerLabel?: string;
+    /**
+     * Adds `aria-label` to the group of inline relative options.
+     * @i18n
+     */
+    inlineRelativeOptionsLabel?: string;
 
     /**
      * Formatting function for time units.

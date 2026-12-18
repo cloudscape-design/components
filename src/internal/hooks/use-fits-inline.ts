@@ -8,6 +8,10 @@ import { useMergeRefs } from '@cloudscape-design/component-toolkit/internal';
 interface UseFitsInlineResult<T extends HTMLElement> {
   // `true` when content fits; also `true` until both widths are known.
   fits: boolean;
+  // The width of the sensor, `null` until it is known.
+  availableWidth: null | number;
+  // The width of the ghost, `null` until it is known.
+  requiredWidth: null | number;
   // Attach to the hidden single-row ghost (required width). The ghost must contain
   // everything that shares the row, so its measured width is the full required width.
   ghostRef: React.Ref<T>;
@@ -39,6 +43,8 @@ export function useFitsInline<T extends HTMLElement = HTMLElement>(): UseFitsInl
 
   return {
     fits,
+    availableWidth,
+    requiredWidth,
     ghostRef: useMergeRefs(ghostWidthRef, ghostInertRef),
     sensorRef: sensorWidthRef,
   };

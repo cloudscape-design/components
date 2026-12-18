@@ -32,6 +32,8 @@ export interface ButtonTriggerProps extends BaseComponentProps {
   inFilteringToken?: 'root' | 'nested';
   inlineTokens?: boolean;
   compact?: boolean;
+  // The parent draws the border and the focus style, so the trigger keeps no border of its own in any state.
+  isInParentBorder?: boolean;
   tabIndex?: number;
   ariaLabel?: string;
   ariaHasPopup?: 'true' | 'listbox' | 'dialog' | false;
@@ -60,6 +62,7 @@ const ButtonTrigger = (
     warning = false,
     inlineTokens,
     compact,
+    isInParentBorder,
     tabIndex,
     ariaLabel,
     inFilteringToken,
@@ -98,6 +101,7 @@ const ButtonTrigger = (
       inFilteringToken && styles[`in-filtering-token-${inFilteringToken}`],
       inlineTokens && styles['inline-tokens'],
       compact && styles.compact,
+      isInParentBorder && styles['in-parent-border'],
       getGroupedControlClassNames(styles, groupedControlProps),
       !!hasCustomContent && styles['custom-option']
     ),
