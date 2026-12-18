@@ -94,7 +94,10 @@ export default function RelativeOptionsGridPage() {
         </SpaceBetween>
       }
     >
-      <DateRangePicker {...props} relativeOptions={relativeOptionsByValue[relativeOptionsSource]} />
+      <DateRangePicker
+        {...props}
+        relativeOptions={settings.showRelativeOptions ? relativeOptionsByValue[relativeOptionsSource] : []}
+      />
     </SimplePage>
   );
 }
