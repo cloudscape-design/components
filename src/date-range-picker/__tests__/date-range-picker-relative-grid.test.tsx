@@ -151,13 +151,25 @@ describe('Date range picker: relative options grid', () => {
     expect(dropdown.findCustomRelativeRangeDuration()!.findNativeInput().getElement()).toHaveValue(6);
   });
 
-  test('selects the option with the same amount and unit when the value has no key', () => {
+  test('does not select an option with a key when the value has no key', () => {
     const { dropdown } = renderDateRangePicker({ value: { type: 'relative', amount: 6, unit: 'hour' } });
 
-    expect(getCheckedStates(dropdown)).toEqual([false, false, false, true, false]);
+    expect(getCheckedStates(dropdown)).toEqual([false, false, false, false, false]);
   });
 
-  test('selects the option with the same amount and unit when the option has no key', () => {
+  test('selects the option with the same amount and unit when neither has a key', () => {
+    const { dropdown } = renderDateRangePicker({
+      value: { type: 'relative', amount: 1, unit: 'hour' },
+      relativeOptions: [
+        { amount: 5, unit: 'minute', type: 'relative' },
+        { amount: 1, unit: 'hour', type: 'relative' },
+      ],
+    });
+
+    expect(getCheckedStates(dropdown)).toEqual([false, true]);
+  });
+
+  test('does not select an option without key when the value has a key', () => {
     const { dropdown } = renderDateRangePicker({
       value: { type: 'relative', amount: 1, unit: 'hour', key: 'other-key' },
       relativeOptions: [
@@ -166,7 +178,7 @@ describe('Date range picker: relative options grid', () => {
       ],
     });
 
-    expect(getCheckedStates(dropdown)).toEqual([false, true]);
+    expect(getCheckedStates(dropdown)).toEqual([false, false]);
   });
 
   test('does not select an option with another key when both have a key', () => {
@@ -265,7 +277,7 @@ describe('Date range picker: relative options grid', () => {
       expect(getGridOptionLabels(dropdown)).toEqual(['1', '2', '3', '6', '12']);
     });
 
-    test('opens in relative mode and applies a default option with its key', () => {
+    test('applies a default option without key', () => {
       const onChange = jest.fn();
       const { dropdown } = renderDateRangePicker({
         relativeOptions: undefined,
@@ -276,7 +288,7 @@ describe('Date range picker: relative options grid', () => {
       dropdown.findApplyButton().click();
 
       expect(onChange).toHaveBeenCalledWith({
-        value: { type: 'relative', amount: 30, unit: 'minute', key: 'last-30-minutes' },
+        value: { type: 'relative', amount: 30, unit: 'minute' },
       });
     });
 

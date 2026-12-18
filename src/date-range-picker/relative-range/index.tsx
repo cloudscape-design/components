@@ -85,8 +85,7 @@ export default function RelativeRangePicker({
 
   const isGrid = layout === 'grid';
   const [selectedRadio, setSelectedRadio] = useState(() => {
-    const initialOption =
-      isGrid && initialRange && clientOptions.find(option => isOptionMatching(option, initialRange));
+    const initialOption = initialRange && clientOptions.find(option => isOptionMatching(option, initialRange));
     if (initialOption) {
       return getOptionKey(initialOption);
     }

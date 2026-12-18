@@ -97,6 +97,29 @@ describe('Date range picker', () => {
           ).not.toBeChecked();
           expect(wrapper.findDropdown()!.findCustomRelativeRangeDuration()).not.toBeNull();
         });
+
+        test(`${testMessagePrefix}a value without key selects the option without key with the same amount and unit`, () => {
+          const { wrapper } = renderDateRangePicker({
+            ...defaultProps,
+            granularity,
+            dateOnly,
+            relativeOptions: [
+              { amount: 5, unit: 'minute', type: 'relative' },
+              { amount: 1, unit: 'hour', type: 'relative' },
+            ],
+            value: { type: 'relative', amount: 1, unit: 'hour' },
+          });
+          wrapper.findTrigger().click();
+          const radioGroup = wrapper.findDropdown()!.findRelativeRangeRadioGroup()!;
+
+          expect(radioGroup.findButtons().map(button => button.findNativeInput().getElement().checked)).toEqual([
+            false,
+            true,
+            false,
+          ]);
+          expect(wrapper.findDropdown()!.findCustomRelativeRangeDuration()).toBeNull();
+        });
+
         test(`${testMessagePrefix}selecting a pre-defined option`, () => {
           const onChangeSpy: jest.Mock<NonCancelableEventHandler<DateRangePickerProps.ChangeDetail>> = jest.fn();
           const { wrapper } = renderDateRangePicker({

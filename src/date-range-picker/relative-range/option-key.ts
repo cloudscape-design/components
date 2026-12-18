@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { DateRangePickerProps } from '../interfaces';
 
-// An option and a value match by key when both have one, and otherwise by amount and unit.
+// An option and a value match by key, or by amount and unit when neither has a key.
 export function isOptionMatching(
   option: DateRangePickerProps.RelativeOption,
   value: DateRangePickerProps.RelativeValue
 ) {
-  if (option.key && value.key) {
+  if (option.key || value.key) {
     return option.key === value.key;
   }
   return option.amount === value.amount && option.unit === value.unit;
