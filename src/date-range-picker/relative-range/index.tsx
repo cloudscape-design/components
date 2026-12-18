@@ -91,7 +91,7 @@ export default function RelativeRangePicker({
       return getOptionKey(initialOption);
     }
     if (initialRange && initialRange.key === undefined) {
-      return null;
+      return isGrid ? null : CUSTOM_OPTION_SELECT_KEY;
     }
     return initialRange?.key ?? null;
   });
