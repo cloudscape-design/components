@@ -10,6 +10,8 @@ import {
   Portal,
 } from '@cloudscape-design/component-toolkit/internal';
 
+import { getOverflowParents } from '../../utils/scrollable-containers';
+
 import styles from './styles.css.js';
 
 export default function PortalOverlay({
@@ -41,6 +43,11 @@ export default function PortalOverlay({
     }
 
     let cleanedUp = false;
+    // Unset, so the first update always writes the display style, even if an earlier run left it hidden.
+    let lastHidden: boolean | undefined;
+    // The overlay is rendered outside the scroll containers, so they don't cut it off.
+    // Hide it while the tracked element is scrolled out of view, instead of letting it float over the page.
+    const clippingAncestors = getOverflowParents(track.current);
     let lastX: number | undefined;
     let lastY: number | undefined;
     let lastInlineSize: number | undefined;
@@ -56,6 +63,11 @@ export default function PortalOverlay({
         // the browser's scrolling edge. When it comes to applying the changes,
         // translate is independent of writing direction, so we need to invert
         // the X coordinate ourselves just before applying the values.
+        const hidden = isClippedOut(track.current, clippingAncestors);
+        if (hidden !== lastHidden) {
+          ref.current.style.display = hidden ? 'none' : '';
+          lastHidden = hidden;
+        }
         const newX = (insetInlineStart + getScrollInlineStart(document.documentElement)) * (isRtl ? -1 : 1);
         const newY = insetBlockStart + document.documentElement.scrollTop;
         if (lastX !== newX || lastY !== newY) {
@@ -96,4 +108,12 @@ export default function PortalOverlay({
       </span>
     </Portal>
   );
+}
+
+function isClippedOut(element: HTMLElement, clippingAncestors: HTMLElement[]) {
+  const rect = element.getBoundingClientRect();
+  return clippingAncestors.some(ancestor => {
+    const clip = ancestor.getBoundingClientRect();
+    return rect.bottom < clip.top || rect.top > clip.bottom || rect.right < clip.left || rect.left > clip.right;
+  });
 }

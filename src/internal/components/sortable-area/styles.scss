@@ -38,6 +38,22 @@
   @include styles.default-text-style;
 }
 
+// The item being moved with the keyboard or the direction buttons, shown in place inside the list.
+.lifted {
+  position: relative;
+  // Above the neighbouring items that slide past it while it moves.
+  z-index: 1;
+  box-shadow: awsui.$shadow-container-active;
+  background-color: awsui.$color-background-container-content;
+
+  &-item {
+    @include drag-overlay-with-radius(awsui.$border-radius-item);
+  }
+  &-container {
+    @include drag-overlay-with-radius(awsui.$border-radius-container);
+  }
+}
+
 .placeholder {
   position: relative;
   &:after {

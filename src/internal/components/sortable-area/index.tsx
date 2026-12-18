@@ -39,6 +39,9 @@ export default function SortableArea<Item>({
     });
   const activeItem = activeItemId ? items.find(item => itemDefinition.id(item) === activeItemId) : null;
   const isDragging = activeItemId !== null;
+  // During a keyboard or UAP drag the item is shown lifted inside the list, so it scrolls with the list.
+  // The drag overlay must stay mounted, because dnd-kit needs it to place the list items, so it is made invisible.
+  const isKeyboardDrag = isDragging && isKeyboard.current;
   const announcements = useLiveAnnouncements({ items, itemDefinition, isDragging, ...i18nStrings });
   const portalContainer = usePortalContainer();
   return (
@@ -87,6 +90,7 @@ export default function SortableArea<Item>({
             item={item}
             itemDefinition={itemDefinition}
             showDirectionButtons={item === activeItem && isKeyboard.current}
+            showLifted={item === activeItem && isKeyboardDrag}
             renderItem={renderItem}
             onKeyDown={handleKeyDown}
             dragHandleAriaLabel={i18nStrings?.dragHandleAriaLabel}
@@ -100,7 +104,7 @@ export default function SortableArea<Item>({
         <DragOverlay
           className={clsx(styles['drag-overlay'], styles[`drag-overlay-${getBorderRadiusVariant(itemDefinition)}`])}
           dropAnimation={null}
-          style={{ zIndex: 5000 }}
+          style={{ zIndex: 5000, ...(isKeyboardDrag && { opacity: 0, pointerEvents: 'none' }) }}
           transition={isKeyboard.current ? 'transform 250ms' : ''}
         >
           {activeItem &&
@@ -165,6 +169,7 @@ function DraggableItem<Item>({
   itemDefinition,
   dragHandleAriaLabel,
   showDirectionButtons,
+  showLifted,
   onKeyDown,
   renderItem,
 }: {
@@ -172,6 +177,7 @@ function DraggableItem<Item>({
   itemDefinition: SortableAreaProps.ItemDefinition<Item>;
   dragHandleAriaLabel?: string;
   showDirectionButtons: boolean;
+  showLifted: boolean;
   onKeyDown: (event: React.KeyboardEvent) => void;
   renderItem: (props: SortableAreaProps.RenderItemProps<Item>) => React.ReactNode;
 }) {
@@ -193,8 +199,12 @@ function DraggableItem<Item>({
           }
         },
       };
+  const borderRadiusVariant = getBorderRadiusVariant(itemDefinition);
   const className = clsx(
-    isDragging && clsx(styles.placeholder, styles[`placeholder-${getBorderRadiusVariant(itemDefinition)}`]),
+    isDragging &&
+      (showLifted
+        ? clsx(styles.lifted, styles[`lifted-${borderRadiusVariant}`])
+        : clsx(styles.placeholder, styles[`placeholder-${borderRadiusVariant}`])),
     isSorting && styles.sorting
   );
   const dragHandleRef = useRef<HTMLElement>(null);
@@ -206,7 +216,7 @@ function DraggableItem<Item>({
         ref: setNodeRef,
         style,
         className,
-        isDropPlaceholder: isDragging,
+        isDropPlaceholder: isDragging && !showLifted,
         isSortingActive: isSorting,
         isDragGhost: false,
         dragHandleProps: {
