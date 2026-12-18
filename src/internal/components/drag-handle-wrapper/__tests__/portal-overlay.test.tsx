@@ -109,3 +109,56 @@ test('resumes position updates when enabled after being disabled', async () => {
     expect(portalOverlay.style.height).toBe('20px');
   });
 });
+
+describe('when the tracked element is inside a scroll container', () => {
+  function renderInScrollContainer(trackedTop: number) {
+    // Any other element counts as a large box that doesn't clip the tracked element.
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ top: 0, bottom: 1000, left: 0, right: 1000 } as DOMRect);
+    const ref = createRef<HTMLSpanElement>();
+    render(
+      <div style={{ overflowY: 'auto' }}>
+        <span ref={ref} />
+      </div>
+    );
+    ref.current!.parentElement!.getBoundingClientRect = () => ({ top: 0, bottom: 100, left: 0, right: 100 }) as DOMRect;
+    const setTrackedTop = (top: number) => {
+      ref.current!.getBoundingClientRect = () => ({ top, bottom: top + 20, left: 0, right: 10 }) as DOMRect;
+    };
+    setTrackedTop(trackedTop);
+
+    const Overlay = ({ isDisabled }: { isDisabled: boolean }) => (
+      <PortalOverlay track={ref} isDisabled={isDisabled}>
+        <div id="overlay">Overlay</div>
+      </PortalOverlay>
+    );
+    const { rerender } = render(<Overlay isDisabled={false} />);
+    return {
+      portalOverlay: document.querySelector<HTMLElement>(`.${styles['portal-overlay']}`)!,
+      setTrackedTop,
+      setDisabled: (isDisabled: boolean) => rerender(<Overlay isDisabled={isDisabled} />),
+    };
+  }
+
+  test('shows the overlay while the tracked element is in view', async () => {
+    const { portalOverlay } = renderInScrollContainer(10);
+    await waitFor(() => expect(portalOverlay.style.width).toBe('10px'));
+    expect(portalOverlay.style.display).toBe('');
+  });
+
+  test('hides the overlay while the tracked element is scrolled out of view', async () => {
+    const { portalOverlay } = renderInScrollContainer(120);
+    await waitFor(() => expect(portalOverlay.style.display).toBe('none'));
+  });
+
+  test('shows the overlay again when it is enabled while the tracked element is back in view', async () => {
+    const { portalOverlay, setTrackedTop, setDisabled } = renderInScrollContainer(120);
+    await waitFor(() => expect(portalOverlay.style.display).toBe('none'));
+
+    setDisabled(true);
+    setTrackedTop(10);
+    setDisabled(false);
+    await waitFor(() => expect(portalOverlay.style.display).toBe(''));
+  });
+});

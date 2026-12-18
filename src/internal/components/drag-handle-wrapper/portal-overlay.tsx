@@ -10,6 +10,8 @@ import {
   Portal,
 } from '@cloudscape-design/component-toolkit/internal';
 
+import { getOverflowParents } from '../../utils/scrollable-containers';
+
 import styles from './styles.css.js';
 
 export default function PortalOverlay({
@@ -41,10 +43,11 @@ export default function PortalOverlay({
     }
 
     let cleanedUp = false;
-    let lastHidden = false;
+    // Unset, so the first update always writes the display style, even if an earlier run left it hidden.
+    let lastHidden: boolean | undefined;
     // The overlay is rendered outside the scroll containers, so they don't cut it off.
     // Hide it while the tracked element is scrolled out of view, instead of letting it float over the page.
-    const clippingAncestors = getClippingAncestors(track.current);
+    const clippingAncestors = getOverflowParents(track.current);
     let lastX: number | undefined;
     let lastY: number | undefined;
     let lastInlineSize: number | undefined;
@@ -105,18 +108,6 @@ export default function PortalOverlay({
       </span>
     </Portal>
   );
-}
-
-function getClippingAncestors(element: HTMLElement): HTMLElement[] {
-  const ancestors: HTMLElement[] = [];
-  const { body, documentElement } = element.ownerDocument;
-  for (let node = element.parentElement; node && node !== body && node !== documentElement; node = node.parentElement) {
-    const { overflowX, overflowY } = getComputedStyle(node);
-    if (overflowX !== 'visible' || overflowY !== 'visible') {
-      ancestors.push(node);
-    }
-  }
-  return ancestors;
 }
 
 function isClippedOut(element: HTMLElement, clippingAncestors: HTMLElement[]) {

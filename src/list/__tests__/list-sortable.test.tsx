@@ -9,6 +9,8 @@ import List, { ListProps } from '../../../lib/components/list';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import InternalDragHandleWrapper from '../../../lib/components/test-utils/dom/internal/drag-handle';
 
+import sortableAreaStyles from '../../../lib/components/internal/components/sortable-area/styles.css.js';
+
 const mockDndContextAutoScroll: { current: AutoScrollOptions | undefined } = { current: undefined };
 
 jest.mock('@dnd-kit/core', () => {
@@ -148,6 +150,18 @@ describe('List - Sortable', () => {
     expect(wrapper.findItemByIndex(1)!.getElement()).toHaveTextContent('Item 2');
     expect(wrapper.findItemByIndex(2)!.getElement()).toHaveTextContent('Item 1');
     await expectAnnouncement('Item moved from position 1 to position 2 of 3');
+  });
+
+  test('shows the item lifted inside the list during a keyboard drag', async () => {
+    const { wrapper } = renderSortableList();
+    const item = wrapper.findItemByIndex(1)!.getElement();
+    const dragHandle = wrapper.findItemByIndex(1)!.findDragHandle()!.getElement();
+    pressKey(dragHandle, 'Space');
+    await expectAnnouncement('Picked up item at position 1 of 3');
+    expect(item).toHaveClass(sortableAreaStyles.lifted);
+    expect(item).not.toHaveClass(sortableAreaStyles.placeholder);
+    pressKey(dragHandle, 'Space');
+    expect(item).not.toHaveClass(sortableAreaStyles.lifted);
   });
 
   test('ignores other keys', async () => {
