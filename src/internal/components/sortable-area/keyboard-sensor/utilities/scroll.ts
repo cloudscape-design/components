@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import { canUseDOM, Coordinates, subtract as getCoordinatesDelta } from '@dnd-kit/utilities';
+import { canUseDOM, Coordinates } from '@dnd-kit/utilities';
 
 function isDocumentScrollingElement(element: Element | null) {
   if (!canUseDOM || !element) {
@@ -71,19 +71,16 @@ function getScrollElementRect(element: Element) {
 }
 
 export function applyScroll({
-  currentCoordinates,
   direction,
   newCoordinates,
   scrollableAncestors,
 }: {
-  currentCoordinates: Coordinates;
   direction: 'up' | 'down';
   newCoordinates: Coordinates;
   scrollableAncestors: Element[];
 }) {
   for (const scrollContainer of scrollableAncestors) {
-    const coordinatesDelta = getCoordinatesDelta(newCoordinates, currentCoordinates);
-    const { isTop, isBottom, maxScroll, minScroll } = getScrollPosition(scrollContainer);
+    const { maxScroll, minScroll } = getScrollPosition(scrollContainer);
     const scrollElementRect = getScrollElementRect(scrollContainer);
 
     const clampedCoordinates = {
@@ -96,15 +93,15 @@ export function applyScroll({
       ),
     };
 
-    const canScrollY = (direction === 'down' && !isBottom) || (direction === 'up' && !isTop);
+    if (clampedCoordinates.y !== newCoordinates.y) {
+      // Scroll by how far the target slot is from the clamped position, so it ends up in view even if the user
+      // scrolled the item out of the container.
+      const newScrollCoordinates = Math.min(
+        maxScroll.y,
+        Math.max(minScroll.y, scrollContainer.scrollTop + newCoordinates.y - clampedCoordinates.y)
+      );
 
-    if (canScrollY && clampedCoordinates.y !== newCoordinates.y) {
-      const newScrollCoordinates = scrollContainer.scrollTop + coordinatesDelta.y;
-      const canScrollToNewCoordinates =
-        (direction === 'down' && newScrollCoordinates <= maxScroll.y) ||
-        (direction === 'up' && newScrollCoordinates >= minScroll.y);
-
-      if (canScrollToNewCoordinates) {
+      if (newScrollCoordinates !== scrollContainer.scrollTop) {
         // We don't need to update coordinates, the scroll adjustment alone will trigger
         // logic to auto-detect the new container we are over
         scrollContainer.scrollTo({
