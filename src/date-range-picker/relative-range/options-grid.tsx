@@ -1,12 +1,12 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import clsx from 'clsx';
 
 import { useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
 import { useFormFieldContext } from '../../contexts/form-field';
-import handleKey, { isEventLike } from '../../internal/utils/handle-key';
+import { useGridKeyboardNavigation } from '../../internal/hooks/use-grid-keyboard-navigation';
 import { DateRangePickerProps } from '../interfaces';
 import { getOptionKey } from './option-key';
 
@@ -42,42 +42,7 @@ export function RelativeOptionsGrid({
   const name = useUniqueId('awsui-relative-options-grid-');
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
-  // The inputs of the options by row and column, in display order.
-  const inputs = useRef<Array<Array<HTMLInputElement | null>>>([]);
-
-  const setInput = (row: number, column: number, input: HTMLInputElement | null) => {
-    inputs.current[row] = inputs.current[row] ?? [];
-    inputs.current[row][column] = input;
-  };
-
-  const getInputRows = () =>
-    inputs.current
-      .map(row => row.filter((input): input is HTMLInputElement => input !== null))
-      .filter(row => row.length > 0);
-
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    const inputRows = getInputRows();
-    const rowIndex = inputRows.findIndex(row => row.includes(event.target as HTMLInputElement));
-    if (rowIndex === -1 || !isEventLike(event)) {
-      return;
-    }
-    const columnIndex = inputRows[rowIndex].indexOf(event.target as HTMLInputElement);
-
-    const moveTo = (row: number, column: number) => {
-      event.preventDefault();
-      const targetRow = inputRows[Math.min(Math.max(row, 0), inputRows.length - 1)];
-      targetRow[Math.min(Math.max(column, 0), targetRow.length - 1)].focus();
-    };
-
-    handleKey(event, {
-      onInlineStart: () => moveTo(rowIndex, columnIndex - 1),
-      onInlineEnd: () => moveTo(rowIndex, columnIndex + 1),
-      onBlockStart: () => moveTo(rowIndex - 1, columnIndex),
-      onBlockEnd: () => moveTo(rowIndex + 1, columnIndex),
-      onHome: () => (event.ctrlKey ? moveTo(0, 0) : moveTo(rowIndex, 0)),
-      onEnd: () => (event.ctrlKey ? moveTo(inputRows.length - 1, Infinity) : moveTo(rowIndex, Infinity)),
-    });
-  };
+  const { registerElement, onKeyDown } = useGridKeyboardNavigation();
 
   const rows = units
     .map(unit => ({ unit, options: options.filter(option => option.unit === unit) }))
@@ -123,7 +88,7 @@ export function RelativeOptionsGrid({
                   className={clsx(styles['options-grid-option'], selected && styles['options-grid-option-selected'])}
                 >
                   <input
-                    ref={input => setInput(rowIndex, columnIndex, input)}
+                    ref={input => registerElement(rowIndex, columnIndex, input)}
                     type="radio"
                     name={name}
                     tabIndex={key === tabStopKey ? 0 : -1}
