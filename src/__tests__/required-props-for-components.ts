@@ -7,6 +7,11 @@ const defaultProps: Record<string, Record<string, any>> = {
   tabs: { tabs: [] },
   carousel: { items: [] },
   table: { columnDefinitions: [] },
+  'virtual-table': {
+    items: [],
+    columnDefinitions: [],
+    trackBy: () => '',
+  },
   cards: { cardDefinition: {} },
   autosuggest: { options: [], value: '' },
   'option-list': { options: [], selectionType: 'single' },
