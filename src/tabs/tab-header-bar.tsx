@@ -70,10 +70,15 @@ function dismissButton({
       onClick={onDismiss}
       variant="icon"
       iconName="close"
+      __iconSize="x-small"
       formAction="none"
       ariaLabel={dismissLabel}
       disabled={dismissDisabled}
-      className={clsx(testUtilStyles['tab-dismiss-button'], analyticsSelectors['tab-dismiss-button'])}
+      className={clsx(
+        styles['tabs-tab-dismiss-button'],
+        testUtilStyles['tab-dismiss-button'],
+        analyticsSelectors['tab-dismiss-button']
+      )}
       data-testid={`awsui-tab-dismiss-button-${tabId}`}
       styleClassNames={styleClassNames}
     />
