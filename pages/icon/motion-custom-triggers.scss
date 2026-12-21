@@ -1,0 +1,43 @@
+/*
+ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+*/
+
+@use '~design-tokens' as awsui;
+
+.tile,
+.region,
+.row {
+  align-items: center;
+  border-block: 1px solid awsui.$color-border-divider-default;
+  border-inline: 1px solid awsui.$color-border-divider-default;
+  border-start-start-radius: awsui.$border-radius-container;
+  border-start-end-radius: awsui.$border-radius-container;
+  border-end-start-radius: awsui.$border-radius-container;
+  border-end-end-radius: awsui.$border-radius-container;
+  display: flex;
+  gap: awsui.$space-scaled-xs;
+  padding-block: awsui.$space-scaled-xs;
+  padding-inline: awsui.$space-scaled-s;
+}
+
+.tile {
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.region {
+  max-inline-size: 360px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: awsui.$space-scaled-xxs;
+  list-style: none;
+  margin-block: 0;
+  max-inline-size: 240px;
+  padding-inline-start: 0;
+}

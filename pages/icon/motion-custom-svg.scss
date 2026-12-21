@@ -1,0 +1,93 @@
+/*
+ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+*/
+
+// Custom icon motion keyed on the same attributes and states as the built-in icon motion
+// (see src/icon/hover-motion.scss): an active trigger region, an icon inside a motion target,
+// and no motion when reduced or disabled. Unlike the built-in motion, it plays in every theme.
+// stylelint-disable selector-combinator-disallowed-list, selector-max-type, @cloudscape-design/no-implicit-descendant
+
+$_motion-on: ':global(body:not(.awsui-motion-disabled):not(.awsui-mode-entering))';
+$_active-trigger: ':is([data-awsui-motion-trigger~="hover"]:is(:hover, :focus-visible), [data-awsui-motion-trigger~="focus"]:focus-visible, [data-awsui-motion-trigger~="delegated-focus"]:focus-within:where(body[data-awsui-focus-visible="true"] *)):not(:disabled):not([aria-disabled="true"])';
+$_in-target: ':is([data-awsui-motion-target], [data-awsui-motion-target] *)';
+$_animating: '#{$_motion-on} #{$_active-trigger} #{$_in-target}';
+
+.card {
+  max-inline-size: 320px;
+}
+
+.bell-body,
+.rocket-flame {
+  transform-box: fill-box;
+}
+
+.bell-body {
+  transform-origin: top center;
+}
+
+.rocket-flame {
+  opacity: 0;
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #{$_animating} > .bell .bell-body {
+    animation: bell-ring 600ms ease-in-out;
+  }
+
+  #{$_animating} > .bell .bell-clapper {
+    animation: bell-clapper 600ms ease-in-out;
+  }
+
+  #{$_animating} > .rocket {
+    transform: translateY(-2px);
+    transition: transform 250ms ease-out;
+  }
+
+  #{$_animating} > .rocket .rocket-flame {
+    animation: rocket-flame 300ms ease-in-out infinite alternate;
+    opacity: 1;
+  }
+}
+
+@keyframes bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes bell-clapper {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(1px);
+  }
+  50% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes rocket-flame {
+  from {
+    transform: scaleY(0.6);
+  }
+  to {
+    transform: scaleY(1.2);
+  }
+}
