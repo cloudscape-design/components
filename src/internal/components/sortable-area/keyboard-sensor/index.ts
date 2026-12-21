@@ -159,7 +159,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
         element => options.canScroll?.(element) ?? true
       );
 
-      const scrolled = applyScroll({ currentCoordinates, direction, newCoordinates, scrollableAncestors });
+      const scrolled = applyScroll({ direction, newCoordinates, scrollableAncestors });
 
       if (!scrolled) {
         this.handleMove(event, getCoordinatesDelta(newCoordinates, this.referenceCoordinates));

@@ -21,18 +21,32 @@ describe('applyScroll', () => {
         left: 0,
       }) as DOMRect
   );
-  const currentCoordinates = { x: 0, y: 0 };
   const newCoordinates = { x: 0, y: 10 };
 
   it('returns true if scroll was applied', () => {
-    expect(applyScroll({ currentCoordinates, direction: 'down', newCoordinates, scrollableAncestors: [element] })).toBe(
-      true
-    );
+    expect(applyScroll({ direction: 'down', newCoordinates, scrollableAncestors: [element] })).toBe(true);
   });
 
   it('returns false if scroll was not applied', () => {
-    expect(applyScroll({ currentCoordinates, direction: 'up', newCoordinates, scrollableAncestors: [element] })).toBe(
-      false
+    expect(applyScroll({ direction: 'up', newCoordinates, scrollableAncestors: [element] })).toBe(false);
+  });
+
+  it('scrolls a target slot below the container back into view when moving up', () => {
+    element.scrollTo = jest.fn();
+    jest.spyOn(element, 'scrollTop', 'get').mockImplementation(() => 0);
+    // The slot sits 15px below the top of a 10px container that has 10px left to scroll.
+    expect(applyScroll({ direction: 'up', newCoordinates: { x: 0, y: 15 }, scrollableAncestors: [element] })).toBe(
+      true
     );
+    expect(element.scrollTo).toHaveBeenCalledWith({ top: 5, behavior: 'smooth' });
+  });
+
+  it('scrolls a target slot above the container back into view when moving down', () => {
+    element.scrollTo = jest.fn();
+    jest.spyOn(element, 'scrollTop', 'get').mockImplementation(() => 10);
+    expect(applyScroll({ direction: 'down', newCoordinates: { x: 0, y: -8 }, scrollableAncestors: [element] })).toBe(
+      true
+    );
+    expect(element.scrollTo).toHaveBeenCalledWith({ top: 2, behavior: 'smooth' });
   });
 });
