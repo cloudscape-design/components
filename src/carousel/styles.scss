@@ -115,7 +115,7 @@
   // Without a fixed size, the negative margin that shifts the track would also widen it.
   inline-size: 100%;
   @include styles.with-motion {
-    transition: margin-inline-start 450ms awsui.$motion-easing-expressive;
+    transition: margin-inline-start awsui.$motion-duration-carousel-transition awsui.$motion-easing-expressive;
   }
 
   &.fit-height {
@@ -142,7 +142,7 @@
   visibility: hidden;
   @include styles.with-motion {
     // Keeps the outgoing items visible until the track transition finishes.
-    transition: visibility 0s linear awsui.$motion-duration-slow;
+    transition: visibility 0s linear awsui.$motion-duration-carousel-transition;
   }
 }
 

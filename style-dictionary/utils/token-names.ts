@@ -1154,6 +1154,7 @@ export type MotionTokenName =
   | 'motionDurationResponsive'
   | 'motionDurationExpressive'
   | 'motionDurationComplex'
+  | 'motionDurationCarouselTransition'
   | 'motionDurationTooltipEnter'
   | 'motionEasingTooltipEnter'
   | 'motionKeyframesFadeIn'

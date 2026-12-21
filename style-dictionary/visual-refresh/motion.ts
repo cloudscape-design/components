@@ -46,6 +46,7 @@ const tokens: StyleDictionary.MotionDictionary = {
   motionDurationExpressive: '{motionDurationRefreshOnlyMedium}',
   motionDurationComplex: '{motionDurationRefreshOnlySlow}',
 
+  motionDurationCarouselTransition: { default: '450ms', disabled: '0ms' },
   motionDurationTooltipEnter: '{motionDurationRefreshOnlyFast}',
   motionEasingTooltipEnter: '{motionEasingRefreshOnlyA}',
 
