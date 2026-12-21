@@ -32,12 +32,6 @@ $item-toggle-column-width-one-theme: 24px;
     grid-template-columns: $item-toggle-column-width 1fr;
     align-items: baseline;
 
-    // When toggle is focused, show focus outline around the entire tree item
-    // stylelint-disable-next-line selector-combinator-disallowed-list
-    body[data-awsui-focus-visible='true'] &:has(.tree-item-focus-target:focus) {
-      @include styles.focus-highlight(0px);
-    }
-
     > .expand-toggle-wrapper {
       display: grid;
       grid-column: 1;
@@ -79,6 +73,15 @@ $item-toggle-column-width-one-theme: 24px;
 
       position: relative;
     }
+  }
+
+  // In the `grid` navigation model, when toggle is focused, show focus outline around the entire tree item.
+  // In the `tree` navigation model, the toggle shows its own focus outline instead.
+  // stylelint-disable-next-line selector-combinator-disallowed-list
+  body[data-awsui-focus-visible='true']
+    &:not(.tree-navigation-model)
+    > .treeitem-content-wrapper:has(.tree-item-focus-target:focus) {
+    @include styles.focus-highlight(0px);
   }
 
   // In the `tree` navigation model, the tree item itself is focused.

@@ -112,17 +112,7 @@ export default function TreeViewNavigationModelTreePage() {
                 row.kind === 'group'
                   ? {
                       announcementLabel: `${row.label} group`,
-                      content: (
-                        <ControlGroup
-                          actionButton={{
-                            iconName: 'remove',
-                            ariaLabel: `Remove ${row.label} group`,
-                            onClick: () => removeRow(row.id),
-                          }}
-                        >
-                          <Box variant="strong">{row.label} group</Box>
-                        </ControlGroup>
-                      ),
+                      content: <Box variant="strong">{row.label} group</Box>,
                     }
                   : {
                       announcementLabel: `Condition ${row.attribute?.label ?? ''} ${row.operator?.label ?? ''} ${row.value}`,

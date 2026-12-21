@@ -118,7 +118,8 @@ const InternalTreeItem = <T,>({
                 )}
                 onExpandableItemToggle={() => onItemToggle({ id, item, expanded: !isExpanded })}
                 className={styles['tree-item-focus-target']}
-                disableFocusHighlight={true}
+                // In the `tree` navigation model, the toggle is focused from inside the tree item, so it shows its own focus ring.
+                disableFocusHighlight={!isTreeNavigationModel}
               />
             ) : isTree && !isTreeNavigationModel ? (
               <FocusTarget ariaLabel={itemLabelToAnnounce} />
