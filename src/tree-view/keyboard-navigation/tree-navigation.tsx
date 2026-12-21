@@ -5,7 +5,7 @@ import React, { useEffect, useMemo } from 'react';
 import { SingleTabStopNavigationReset, useStableCallback } from '@cloudscape-design/component-toolkit/internal';
 
 import { getAllFocusables } from '../../internal/components/focus-lock/utils';
-import handleKey, { isEventLike } from '../../internal/utils/handle-key';
+import handleKey, { EventLike } from '../../internal/utils/handle-key';
 import { findTreeItemByIndex, getClosestTreeItem, isElementDisabled } from './utils';
 
 import treeItemStyles from '../tree-item/styles.css.js';
@@ -59,8 +59,8 @@ export class TreeNavigationProcessor {
     const controller = new AbortController();
     const options = { signal: controller.signal };
 
-    treeView.addEventListener('focusin', this.onFocusin, options);
-    treeView.addEventListener('keydown', this.onKeydown, options);
+    treeView.addEventListener('focusin', event => this.onFocusin(treeView, event), options);
+    treeView.addEventListener('keydown', event => this.onKeydown(treeView, event), options);
     // Tab and pointer interactions are tracked on the document to know how focus enters the tree view.
     document.addEventListener('keydown', this.onDocumentKeydown, { ...options, capture: true });
     document.addEventListener('pointerdown', this.onDocumentPointerdown, { ...options, capture: true });
@@ -101,9 +101,6 @@ export class TreeNavigationProcessor {
   }
 
   private updateTabIndices() {
-    if (!this.treeView) {
-      return;
-    }
     const wasActiveRemoved = this.activeItemId !== null && !this.getTreeItems().some(i => i.id === this.activeItemId);
     const active = this.getActiveTreeItem();
     for (const treeItem of this.getTreeItems()) {
@@ -127,9 +124,9 @@ export class TreeNavigationProcessor {
     this.tabPressed = false;
   };
 
-  private onFocusin = (event: FocusEvent) => {
+  private onFocusin(treeView: HTMLUListElement, event: FocusEvent) {
     const target = event.target;
-    if (!(target instanceof HTMLElement) || !this.treeView) {
+    if (!(target instanceof HTMLElement)) {
       return;
     }
     const treeItem = getClosestTreeItem(target);
@@ -138,17 +135,18 @@ export class TreeNavigationProcessor {
     }
 
     // When focus enters the tree view with Tab, it moves to the active tree item rather than an element inside one.
-    const enteredFromOutside = !(event.relatedTarget instanceof Node) || !this.treeView.contains(event.relatedTarget);
+    const enteredFromOutside = !(event.relatedTarget instanceof Node) || !treeView.contains(event.relatedTarget);
     if (this.tabPressed && enteredFromOutside && target !== treeItem) {
       this.tabPressed = false;
-      this.getActiveTreeItem()?.focus();
+      // The tree view contains at least the focused tree item, so there is always an active tree item.
+      this.getActiveTreeItem()!.focus();
       return;
     }
 
     this.setActiveTreeItem(treeItem);
-  };
+  }
 
-  private onKeydown = (event: KeyboardEvent) => {
+  private onKeydown(treeView: HTMLUListElement, event: KeyboardEvent) {
     if (!(event.target instanceof HTMLElement)) {
       return;
     }
@@ -157,13 +155,13 @@ export class TreeNavigationProcessor {
       return;
     }
     if (event.target === treeItem) {
-      this.onTreeItemKeydown(treeItem, event);
+      this.onTreeItemKeydown(treeView, treeItem, event);
     } else {
       this.onTreeItemContentKeydown(treeItem, event.target, event);
     }
-  };
+  }
 
-  private onTreeItemKeydown(treeItem: HTMLLIElement, event: KeyboardEvent) {
+  private onTreeItemKeydown(treeView: HTMLUListElement, treeItem: HTMLLIElement, event: KeyboardEvent) {
     if (event.key === 'Enter') {
       const [first] = getTreeItemFocusables(treeItem);
       if (first) {
@@ -173,17 +171,22 @@ export class TreeNavigationProcessor {
       return;
     }
     if (event.key === 'Tab') {
-      this.moveFocusOutOfTreeView();
-      return;
-    }
-    if (!isEventLike(event)) {
+      this.moveFocusOutOfTreeView(treeView);
       return;
     }
     const moveBy = (by: number) => {
       event.preventDefault();
-      this.moveFocusBetweenTreeItems(treeItem, by);
+      // The tree view contains at least the current tree item, so a target tree item is always found.
+      findTreeItemByIndex(treeView, getTreeItemIndex(treeItem) + by, by)!.focus();
     };
-    handleKey(event, {
+    const eventLike: EventLike = {
+      keyCode: event.keyCode,
+      shiftKey: event.shiftKey,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      currentTarget: treeView,
+    };
+    handleKey(eventLike, {
       onBlockStart: () => moveBy(-1),
       onBlockEnd: () => moveBy(1),
       onPageUp: () => moveBy(-10),
@@ -227,31 +230,21 @@ export class TreeNavigationProcessor {
     }
   }
 
-  private moveFocusBetweenTreeItems(from: HTMLLIElement, by: number) {
-    if (!this.treeView) {
-      return;
-    }
-    const target = findTreeItemByIndex(this.treeView, getTreeItemIndex(from) + by, by);
-    target?.focus();
-  }
-
   private toggleTreeItem(treeItem: HTMLLIElement, expand: boolean) {
     const expanded = treeItem.getAttribute('aria-expanded');
     // Only tree items with sub-items have `aria-expanded`.
     if (expanded === null || (expanded === 'true') === expand) {
       return;
     }
-    getTreeItemToggle(treeItem)?.click();
+    // Tree items with sub-items always render the toggle.
+    getTreeItemToggle(treeItem)!.click();
   }
 
   // Removes the elements inside the tree view from the tab order for the duration of the Tab key press,
   // so that the browser moves focus to the element before or after the tree view.
-  private moveFocusOutOfTreeView() {
-    if (!this.treeView) {
-      return;
-    }
+  private moveFocusOutOfTreeView(treeView: HTMLUListElement) {
     const restore: Array<() => void> = [];
-    for (const element of getAllFocusables(this.treeView)) {
+    for (const element of getAllFocusables(treeView)) {
       if (element === document.activeElement) {
         continue;
       }
@@ -266,26 +259,22 @@ export class TreeNavigationProcessor {
 }
 
 function getTreeItemIndex(treeItem: HTMLLIElement) {
-  return parseInt(treeItem.getAttribute('data-awsui-tree-item-index') ?? '0');
+  return Number(treeItem.getAttribute('data-awsui-tree-item-index'));
 }
 
+// Every tree item renders a content wrapper.
 function getTreeItemContentWrapper(treeItem: HTMLLIElement) {
-  return treeItem.querySelector<HTMLElement>(`:scope > .${treeItemStyles['treeitem-content-wrapper']}`);
+  return treeItem.querySelector(`:scope > .${treeItemStyles['treeitem-content-wrapper']}`) as HTMLElement;
 }
 
 function getTreeItemToggle(treeItem: HTMLLIElement) {
-  return getTreeItemContentWrapper(treeItem)?.querySelector<HTMLElement>(
-    `.${treeItemStyles['tree-item-focus-target']}`
-  );
+  return getTreeItemContentWrapper(treeItem).querySelector<HTMLElement>(`.${treeItemStyles['tree-item-focus-target']}`);
 }
 
 // The interactive elements of the tree item, in DOM order: the toggle, the content and the actions.
 // The elements of nested tree items are not included.
 function getTreeItemFocusables(treeItem: HTMLLIElement) {
   const wrapper = getTreeItemContentWrapper(treeItem);
-  if (!wrapper) {
-    return [];
-  }
   // Elements in inert or hidden subtrees, such as the measurement copies of a control group, are not interactive.
   return getAllFocusables(wrapper).filter(
     element => element.tabIndex >= 0 && !isElementDisabled(element) && !element.closest('[inert], [aria-hidden="true"]')
