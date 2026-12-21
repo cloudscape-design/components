@@ -32,6 +32,7 @@ export default function Layout({ children }: LayoutProps) {
     hasNotificationsContent,
     hasOpenDrawer,
     headerHeight,
+    headerSelector,
     isBackgroundOverlapDisabled,
     isMobile,
     navigationOpen,
@@ -47,7 +48,7 @@ export default function Layout({ children }: LayoutProps) {
     splitPanelDisplayed,
   } = useAppLayoutInternals();
 
-  useGlobalScrollPadding(headerHeight);
+  useGlobalScrollPadding(headerHeight, headerSelector);
 
   // Determine the first content child so the gap will vertically align with the trigger buttons
   const contentFirstChild = getContentFirstChild(breadcrumbs, contentHeader, hasNotificationsContent, isMobile);

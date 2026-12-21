@@ -377,7 +377,7 @@ export namespace AppLayoutProps {
 }
 
 export type AppLayoutPropsWithDefaults = SomeRequired<
-  Omit<AppLayoutProps, 'headerSelector' | 'footerSelector'>,
+  Omit<AppLayoutProps, 'footerSelector'>,
   | 'contentType'
   | 'navigationWidth'
   | 'navigationCollapsedWidth'
