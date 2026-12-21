@@ -9,6 +9,7 @@ import { InternalBaseComponentProps } from '../internal/hooks/use-base-component
 import { useControllable } from '../internal/hooks/use-controllable';
 import { TreeViewProps } from './interfaces';
 import { KeyboardNavigationProvider } from './keyboard-navigation';
+import { TreeNavigationProvider } from './keyboard-navigation/tree-navigation';
 import InternalTreeItem from './tree-item';
 import { getAllVisibleItemsIndices } from './utils';
 
@@ -30,6 +31,7 @@ const InternalTreeView = <T,>({
   ariaDescribedby,
   connectorLines,
   ariaRole,
+  navigationModel,
   i18nStrings,
   __internalRootRef,
   ...rest
@@ -48,6 +50,7 @@ const InternalTreeView = <T,>({
   // because Safari (WebKit/VoiceOver) removes list semantics from lists styled with `list-style: none`,
   // which the tree view uses. Without the explicit roles, VoiceOver would not announce the lists or their items.
   const isTree = ariaRole !== 'list';
+  const isTreeNavigationModel = isTree && navigationModel === 'tree';
 
   const allVisibleItemsIndices = getAllVisibleItemsIndices({ items, expandedItems, getItemId, getItemChildren });
 
@@ -87,6 +90,7 @@ const InternalTreeView = <T,>({
             allVisibleItemsIndices={allVisibleItemsIndices}
             connectorLines={connectorLines}
             ariaRole={ariaRole}
+            navigationModel={isTreeNavigationModel ? 'tree' : 'grid'}
           />
         );
       })}
@@ -95,7 +99,9 @@ const InternalTreeView = <T,>({
 
   return (
     <div {...baseProps} ref={__internalRootRef} className={clsx(baseProps.className, styles.root, testUtilStyles.root)}>
-      {isTree ? (
+      {isTreeNavigationModel ? (
+        <TreeNavigationProvider getTreeView={() => treeViewRefObject.current}>{list}</TreeNavigationProvider>
+      ) : isTree ? (
         <KeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>{list}</KeyboardNavigationProvider>
       ) : (
         list

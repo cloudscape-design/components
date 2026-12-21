@@ -26,6 +26,7 @@ interface InternalTreeItemProps<T>
     | 'i18nStrings'
     | 'connectorLines'
     | 'ariaRole'
+    | 'navigationModel'
   > {
   item: T;
   index: number;
@@ -44,6 +45,7 @@ const InternalTreeItem = <T,>({
   expandedItems = [],
   connectorLines,
   ariaRole,
+  navigationModel,
   renderItemToggleIcon,
   renderItem,
   getItemId,
@@ -64,6 +66,8 @@ const InternalTreeItem = <T,>({
   // The `listitem` role on `li` and the `list` role on nested `ul` are set explicitly, even though the elements already
   // imply them, because Safari (WebKit/VoiceOver) removes list semantics from lists styled with `list-style: none`.
   const isTree = ariaRole !== 'list';
+  // In the `tree` navigation model, the tree item itself is the focus target, so it gets the label.
+  const isTreeNavigationModel = isTree && navigationModel === 'tree';
 
   const showVerticalConnectorLines = connectorLines === 'vertical' && isExpanded;
 
@@ -86,11 +90,13 @@ const InternalTreeItem = <T,>({
         styles.treeitem,
         testUtilStyles.treeitem,
         level > 1 && styles.offset,
+        isTreeNavigationModel && styles['tree-navigation-model'],
         isExpandable && [testUtilStyles.expandable],
         isExpanded && [testUtilStyles.expanded]
       )}
       aria-expanded={isTree && isExpandable ? isExpanded : undefined}
       aria-level={isTree ? level : undefined}
+      aria-label={isTreeNavigationModel && itemLabelToAnnounce ? itemLabelToAnnounce : undefined}
       data-testid={`awsui-treeitem-${id}`}
       data-awsui-tree-item-index={allVisibleItemsIndices[id]}
     >
@@ -114,7 +120,7 @@ const InternalTreeItem = <T,>({
                 className={styles['tree-item-focus-target']}
                 disableFocusHighlight={true}
               />
-            ) : isTree ? (
+            ) : isTree && !isTreeNavigationModel ? (
               <FocusTarget ariaLabel={itemLabelToAnnounce} />
             ) : null}
           </div>
@@ -154,6 +160,7 @@ const InternalTreeItem = <T,>({
                 allVisibleItemsIndices={allVisibleItemsIndices}
                 connectorLines={connectorLines}
                 ariaRole={ariaRole}
+                navigationModel={navigationModel}
               />
             );
           })}

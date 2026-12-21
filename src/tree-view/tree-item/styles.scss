@@ -80,6 +80,16 @@ $item-toggle-column-width-one-theme: 24px;
       position: relative;
     }
   }
+
+  // In the `tree` navigation model, the tree item itself is focused.
+  &.tree-navigation-model {
+    outline: none;
+
+    // stylelint-disable-next-line selector-combinator-disallowed-list
+    body[data-awsui-focus-visible='true'] &:focus > .treeitem-content-wrapper {
+      @include styles.focus-highlight(0px);
+    }
+  }
 }
 
 .tree-item-structured-item {

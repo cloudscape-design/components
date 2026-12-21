@@ -62,6 +62,19 @@ export interface TreeViewProps<T = any> extends BaseComponentProps {
   ariaRole?: TreeViewProps.AriaRole;
 
   /**
+   * Specifies the keyboard navigation model when `ariaRole` is `tree`:
+   * * `grid` (default) - Focus moves to the toggle of a tree item. Left and Right arrow keys move between the toggle
+   *   and the registered elements inside the tree item, such as buttons and links.
+   * * `tree` - Focus moves to the tree item. Left and Right arrow keys collapse and expand tree items that have sub-items.
+   *   Enter moves focus to the first interactive element inside the tree item, for example the toggle or a control group.
+   *   Tab and Shift+Tab loop through the interactive elements of the tree item, and Escape returns focus to the tree item.
+   *   Use it when tree items contain form controls, such as selects and inputs.
+   *
+   * The property is ignored when `ariaRole` is `list`.
+   */
+  navigationModel?: TreeViewProps.NavigationModel;
+
+  /**
    * Shows connector lines highlighting hierarchy between parent and child items.
    */
   connectorLines?: TreeViewProps.ConnectorLinesVariant;
@@ -108,6 +121,8 @@ export namespace TreeViewProps {
   export type ConnectorLinesVariant = 'vertical' | 'none';
 
   export type AriaRole = 'tree' | 'list';
+
+  export type NavigationModel = 'grid' | 'tree';
 
   export interface I18nStrings<T> {
     collapseButtonLabel?: (item: T) => string;
