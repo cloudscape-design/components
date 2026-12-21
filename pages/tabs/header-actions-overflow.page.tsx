@@ -7,7 +7,7 @@ import ButtonDropdown from '~components/button-dropdown';
 import SpaceBetween from '~components/space-between';
 import Tabs, { TabsProps } from '~components/tabs';
 
-import ScreenshotArea from '../utils/screenshot-area';
+import { SimplePage } from '../app/templates';
 
 const i18nStrings: TabsProps.I18nStrings = {
   scrollLeftAriaLabel: 'Scroll left',
@@ -61,8 +61,7 @@ const widths = ['100%', '800px', '400px', '240px', '180px'];
 
 export default function TabsHeaderActionsOverflowPage() {
   return (
-    <ScreenshotArea>
-      <h1>Tabs header actions with overflowing tabs</h1>
+    <SimplePage title="Tabs header actions with overflowing tabs" screenshotArea={{}}>
       <SpaceBetween size="l">
         {widths.map(width => (
           <div key={width} style={{ inlineSize: width }}>
@@ -75,6 +74,6 @@ export default function TabsHeaderActionsOverflowPage() {
           <TabsWithHeaderActions initialCount={2} />
         </div>
       </SpaceBetween>
-    </ScreenshotArea>
+    </SimplePage>
   );
 }
