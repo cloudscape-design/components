@@ -1,9 +1,8 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import { RefObject, useCallback, useState } from 'react';
+import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ContainerQueryEntry } from '@cloudscape-design/component-toolkit';
 import { useResizeObserver } from '@cloudscape-design/component-toolkit/internal';
 
 import { throttle } from '../internal/utils/throttle';
@@ -22,37 +21,42 @@ export function useStickyFooter({
   rootRef: RefObject<HTMLElement>;
   drawerRef: RefObject<HTMLElement>;
   footerRef: RefObject<HTMLElement>;
-  // Positioned drawers are their own scroll container, so the drawer is measured instead of its parent.
+  // Positioned drawers scroll themselves. In-flow drawers can be clipped by the parent's height.
   isPositioned?: boolean;
 }) {
   const [isSticky, setIsSticky] = useState(true);
-
-  const checkStickyState = throttle(
-    useCallback(
-      (entry: ContainerQueryEntry) => {
-        if (!drawerRef?.current || !footerRef?.current) {
+  const containerHeight = useRef<number | null>(null);
+  const getScrollContainer = useCallback(
+    () => (isPositioned ? drawerRef.current : rootRef?.current?.parentElement) ?? null,
+    [drawerRef, rootRef, isPositioned]
+  );
+  // In-flow drawers can change height without resizing their parent. Positioned drawers are already observed.
+  const getInFlowDrawer = useCallback(() => (isPositioned ? null : drawerRef.current), [drawerRef, isPositioned]);
+  const checkStickyState = useMemo(
+    () =>
+      throttle((availableHeight: number) => {
+        if (!drawerRef.current || !footerRef.current) {
           return;
         }
 
-        // The observed element is the drawer itself when it is positioned, otherwise its parent, which can cut it off.
-        const effectiveHeight = Math.min(entry.borderBoxHeight, drawerRef.current.getBoundingClientRect().height);
-
-        const footerHeight = footerRef.current.getBoundingClientRect().height;
-
-        const scrollableHeight = effectiveHeight - footerHeight;
-        const hasEnoughSpace = scrollableHeight >= MINIMUM_SCROLLABLE_SPACE;
-
-        setIsSticky(hasEnoughSpace);
-      },
-      [footerRef, drawerRef]
-    ),
-    STICKY_STATE_CHECK_THROTTLE_DELAY
+        const effectiveHeight = Math.min(availableHeight, drawerRef.current.getBoundingClientRect().height);
+        setIsSticky(effectiveHeight - footerRef.current.getBoundingClientRect().height >= MINIMUM_SCROLLABLE_SPACE);
+      }, STICKY_STATE_CHECK_THROTTLE_DELAY),
+    [drawerRef, footerRef]
   );
 
-  useResizeObserver(
-    () => (isPositioned ? drawerRef?.current : rootRef?.current?.parentElement) ?? null,
-    checkStickyState
-  );
+  useResizeObserver(getScrollContainer, entry => {
+    containerHeight.current = entry.borderBoxHeight;
+    checkStickyState(entry.borderBoxHeight);
+  });
+  const recheckStickyState = () => {
+    if (containerHeight.current !== null) {
+      checkStickyState(containerHeight.current);
+    }
+  };
+  useResizeObserver(getInFlowDrawer, recheckStickyState);
+  useResizeObserver(footerRef, recheckStickyState);
+  useEffect(() => () => checkStickyState.cancel(), [checkStickyState]);
 
   return { isSticky };
 }

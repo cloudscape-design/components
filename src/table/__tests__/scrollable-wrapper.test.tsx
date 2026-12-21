@@ -1,10 +1,11 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import Table from '../../../lib/components/table';
 import createWrapper from '../../../lib/components/test-utils/dom';
+import { mockResizeObserver } from '../../__tests__/mock-resize-observer';
 
 import tableStyles from '../../../lib/components/table/styles.css.js';
 
@@ -12,50 +13,7 @@ interface Item {
   id: number;
 }
 
-// Records observed elements so tests can emulate size changes of specific elements.
-class FakeResizeObserver {
-  static instances: FakeResizeObserver[] = [];
-  private elements = new Set<Element>();
-
-  constructor(private callback: ResizeObserverCallback) {
-    FakeResizeObserver.instances.push(this);
-  }
-
-  observe(element: Element) {
-    this.elements.add(element);
-  }
-
-  unobserve(element: Element) {
-    this.elements.delete(element);
-  }
-
-  disconnect() {
-    this.elements.clear();
-  }
-
-  static resize(element: Element, inlineSize: number) {
-    const size = [{ inlineSize, blockSize: 0 }];
-    const entry = { target: element, contentBoxSize: size, borderBoxSize: size } as unknown as ResizeObserverEntry;
-    act(() => {
-      for (const observer of FakeResizeObserver.instances) {
-        if (observer.elements.has(element)) {
-          observer.callback([entry], observer as unknown as ResizeObserver);
-        }
-      }
-    });
-  }
-}
-
-const originalResizeObserver = window.ResizeObserver;
-
-beforeEach(() => {
-  FakeResizeObserver.instances = [];
-  window.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
-});
-
-afterEach(() => {
-  window.ResizeObserver = originalResizeObserver;
-});
+const resize = mockResizeObserver();
 
 function renderTable() {
   const cell = jest.fn((item: Item) => item.id);
@@ -72,8 +30,8 @@ function renderTable() {
   const table = wrapper.find('table')!.getElement();
   return {
     cell,
-    resizeContainer: (width: number) => FakeResizeObserver.resize(measure, width),
-    resizeTable: (width: number) => FakeResizeObserver.resize(table, width),
+    resizeContainer: (width: number) => resize(measure, width),
+    resizeTable: (width: number) => resize(table, width),
   };
 }
 
