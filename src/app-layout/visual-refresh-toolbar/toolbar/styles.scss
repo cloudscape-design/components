@@ -25,7 +25,7 @@ $toolbar-height: 42px;
   z-index: constants.$toolbar-z-index;
   display: flex;
   @include styles.with-motion {
-    transition: ease awsui.$motion-duration-refresh-only-slow;
+    transition: ease awsui.$motion-duration-animation-slow;
     transition-property: inset-block-start, opacity;
   }
 

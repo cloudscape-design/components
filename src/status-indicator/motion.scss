@@ -8,14 +8,14 @@
   display: inline-block;
 
   @include styles.with-motion {
-    animation: awsui-motion-shake-horizontally awsui.$motion-duration-refresh-only-medium;
+    animation: awsui-motion-shake-horizontally awsui.$motion-duration-animation-medium;
     @include styles.animation-shake-horizontally;
   }
 }
 
 .container-fade-in {
   @include styles.with-motion {
-    animation: awsui-motion-fade-in-0 awsui.$motion-duration-refresh-only-medium awsui.$motion-easing-refresh-only-a;
+    animation: awsui-motion-fade-in-0 awsui.$motion-duration-animation-medium awsui.$motion-easing-animation-out;
     @include styles.animation-fade-in-0;
   }
 }

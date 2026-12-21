@@ -84,7 +84,7 @@ section.split-panel-bottom {
     box-shadow: awsui.$shadow-split-bottom;
     &.animating {
       @include styles.with-motion {
-        animation: openSplitPanelBottom awsui.$motion-duration-refresh-only-fast;
+        animation: openSplitPanelBottom awsui.$motion-duration-animation-fast;
       }
     }
   }

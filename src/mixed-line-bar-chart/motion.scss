@@ -13,7 +13,7 @@
 
 .exiting {
   @include styles.with-motion {
-    animation: awsui-motion-fade-out-0 awsui.$motion-duration-refresh-only-fast awsui.$motion-easing-refresh-only-b;
+    animation: awsui-motion-fade-out-0 awsui.$motion-duration-animation-fast awsui.$motion-easing-animation-in;
     @include styles.animation-fade-out-0;
   }
 }

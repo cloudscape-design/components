@@ -40,7 +40,7 @@ $settle-travel: 8px;
 
   &.refresh {
     @include styles.with-motion {
-      animation: awsui-motion-fade-in tokens.$motion-duration-refresh-only-fast tokens.$motion-easing-refresh-only-a;
+      animation: awsui-motion-fade-in tokens.$motion-duration-animation-fast tokens.$motion-easing-animation-out;
       @include styles.animation-fade-in;
     }
   }

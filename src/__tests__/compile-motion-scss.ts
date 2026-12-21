@@ -94,7 +94,7 @@ export const sharedStubs = {
     $motion-duration-complex: 250ms;
     $motion-duration-show-paced: 1ms;
     $motion-easing-show-paced: linear;
-    $motion-duration-refresh-only-fast: 1ms;
-    $motion-easing-refresh-only-a: linear;
+    $motion-duration-animation-fast: 1ms;
+    $motion-easing-animation-out: linear;
   `,
 };
