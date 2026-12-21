@@ -20298,7 +20298,6 @@ is provided, opens the link in a new tab when clicked.",
       "type": "string",
     },
     {
-      "defaultValue": "'body-m'",
       "description": "Determines the font size and line height.
 This property is overridden if the variant is \`info\`.",
       "inlineType": {
@@ -20502,7 +20501,8 @@ The default is \`secondary\`, except inside the following components where it de
 - Cards
 - Alert
 - Popover
-- Help Panel (main \`content\` only)",
+- Help Panel (main \`content\` only)
+- Form field (\`description\` and \`constraintText\` only)",
       "inlineType": {
         "name": "LinkProps.Variant",
         "type": "union",
