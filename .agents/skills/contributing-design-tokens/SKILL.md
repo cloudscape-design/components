@@ -90,7 +90,7 @@ Review snapshot diffs before committing. Expect only the tokens you touched.
 For refactors that should be invisible, compare resolved values per theme, mode and context against `main`; any difference is a bug.
 If the integ test can't run locally, say so in the PR; CI runs it.
 
-Visual regression runs only in CI. If a diff is intended, comment `/override-check visual-regression <reason>` after checking the report.
+Visual regression runs only in CI. If it fails, list the diffs and whether you expect them in the PR. Never override the check yourself; a human reviews the report and decides.
 
 ## PR
 
