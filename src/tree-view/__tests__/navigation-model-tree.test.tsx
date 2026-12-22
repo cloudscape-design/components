@@ -6,9 +6,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import TreeView, { TreeViewProps } from '../../../lib/components/tree-view';
 import {
-  TreeNavigationProcessor,
-  TreeNavigationProvider,
-} from '../../../lib/components/tree-view/keyboard-navigation/tree-navigation';
+  TreeKeyboardNavigationProcessor,
+  TreeKeyboardNavigationProvider,
+} from '../../../lib/components/tree-view/keyboard-navigation';
 import { KeyCode } from '../../internal/keycode';
 
 interface Item {
@@ -149,9 +149,9 @@ test('the tree item gets the label and no separate focus target is rendered', ()
   expect(item('leaf').querySelector('[role="group"][tabindex]')).toBeNull();
 });
 
-describe('TreeNavigationProcessor', () => {
+describe('TreeKeyboardNavigationProcessor', () => {
   test('does not throw when used before it is initialized', () => {
-    const processor = new TreeNavigationProcessor();
+    const processor = new TreeKeyboardNavigationProcessor();
     expect(() => {
       processor.refresh();
       act(() => jest.runOnlyPendingTimers());
@@ -161,9 +161,9 @@ describe('TreeNavigationProcessor', () => {
 
   test('the provider does nothing when there is no tree view', () => {
     const { container } = render(
-      <TreeNavigationProvider getTreeView={() => null}>
+      <TreeKeyboardNavigationProvider getTreeView={() => null}>
         <button>content</button>
-      </TreeNavigationProvider>
+      </TreeKeyboardNavigationProvider>
     );
     expect(container.querySelector('button')).not.toBeNull();
   });

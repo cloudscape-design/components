@@ -7,8 +7,8 @@ import { fireEvent, render } from '@testing-library/react';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import TreeView, { TreeViewProps } from '../../../lib/components/tree-view';
 import {
-  KeyboardNavigationProcessor,
-  KeyboardNavigationProvider,
+  GridKeyboardNavigationProcessor,
+  GridKeyboardNavigationProvider,
 } from '../../../lib/components/tree-view/keyboard-navigation';
 import { KeyCode } from '../../internal/keycode';
 import { itemsWithFocusables as items, ItemWithFocusables as Item } from './items';
@@ -30,9 +30,9 @@ const TestTreeView = (props: Partial<TreeViewProps<Item>> = {}) => (
   />
 );
 
-describe('KeyboardNavigationProvider', () => {
+describe('GridKeyboardNavigationProvider', () => {
   test('does not throw when not initialized', () => {
-    const navigation = new KeyboardNavigationProcessor({
+    const navigation = new GridKeyboardNavigationProcessor({
       current: {
         updateFocusTarget: () => {},
         getFocusTarget: () => null,
@@ -47,7 +47,7 @@ describe('KeyboardNavigationProvider', () => {
 
   test('does not throw when tree-view is null', () => {
     function TestTreeView() {
-      return <KeyboardNavigationProvider getTreeView={() => null}>{null}</KeyboardNavigationProvider>;
+      return <GridKeyboardNavigationProvider getTreeView={() => null}>{null}</GridKeyboardNavigationProvider>;
     }
     expect(() => render(<TestTreeView />)).not.toThrow();
   });
@@ -91,7 +91,7 @@ describe('KeyboardNavigationProvider', () => {
     function TestTreeView() {
       const treeViewRef = useRef<HTMLUListElement>(null);
       return (
-        <KeyboardNavigationProvider getTreeView={() => treeViewRef.current}>
+        <GridKeyboardNavigationProvider getTreeView={() => treeViewRef.current}>
           <ul ref={treeViewRef} data-testid="tree-view">
             <li>
               <button tabIndex={0} data-testid="random-button">
@@ -104,7 +104,7 @@ describe('KeyboardNavigationProvider', () => {
               </svg>
             </li>
           </ul>
-        </KeyboardNavigationProvider>
+        </GridKeyboardNavigationProvider>
       );
     }
 

@@ -8,8 +8,7 @@ import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useControllable } from '../internal/hooks/use-controllable';
 import { TreeViewProps } from './interfaces';
-import { KeyboardNavigationProvider } from './keyboard-navigation';
-import { TreeNavigationProvider } from './keyboard-navigation/tree-navigation';
+import { GridKeyboardNavigationProvider, TreeKeyboardNavigationProvider } from './keyboard-navigation';
 import InternalTreeItem from './tree-item';
 import { getAllVisibleItemsIndices } from './utils';
 
@@ -100,9 +99,13 @@ const InternalTreeView = <T,>({
   return (
     <div {...baseProps} ref={__internalRootRef} className={clsx(baseProps.className, styles.root, testUtilStyles.root)}>
       {isTreeNavigationModel ? (
-        <TreeNavigationProvider getTreeView={() => treeViewRefObject.current}>{list}</TreeNavigationProvider>
+        <TreeKeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>
+          {list}
+        </TreeKeyboardNavigationProvider>
       ) : isTree ? (
-        <KeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>{list}</KeyboardNavigationProvider>
+        <GridKeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>
+          {list}
+        </GridKeyboardNavigationProvider>
       ) : (
         list
       )}

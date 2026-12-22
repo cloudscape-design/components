@@ -21,14 +21,14 @@ import treeItemStyles from '../tree-item/styles.css.js';
  *
  * The elements inside tree items keep their own keyboard behavior and don't need to register with the navigation.
  */
-export function TreeNavigationProvider({
+export function TreeKeyboardNavigationProvider({
   getTreeView,
   children,
 }: {
   getTreeView: () => null | HTMLUListElement;
   children: React.ReactNode;
 }) {
-  const processor = useMemo(() => new TreeNavigationProcessor(), []);
+  const processor = useMemo(() => new TreeKeyboardNavigationProcessor(), []);
   const getTreeViewStable = useStableCallback(getTreeView);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function TreeNavigationProvider({
   return <SingleTabStopNavigationReset>{children}</SingleTabStopNavigationReset>;
 }
 
-export class TreeNavigationProcessor {
+export class TreeKeyboardNavigationProcessor {
   private treeView: null | HTMLUListElement = null;
   private activeItemId: null | string = null;
   private activeItemIndex = 0;
