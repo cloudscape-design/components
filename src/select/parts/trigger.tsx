@@ -65,7 +65,7 @@ const Trigger = React.forwardRef(
     const id = controlId ?? generatedId;
     const triggerContentId = useUniqueId('trigger-content-');
 
-    let ariaLabelledbyIds = joinStrings(ariaLabelledby, triggerContentId);
+    const ariaLabelledbyIds = joinStrings(ariaLabelledby, triggerContentId);
 
     let triggerContent = null;
     let hasCustomContent = false;
@@ -73,6 +73,7 @@ const Trigger = React.forwardRef(
       if (selectedOptions?.length) {
         triggerContent = (
           <span
+            id={triggerContentId}
             className={clsx(
               styles['inline-token-trigger'],
               disabled && styles['inline-token-trigger--disabled'],
@@ -90,13 +91,12 @@ const Trigger = React.forwardRef(
                 />
               ))}
             </span>
-            <span className={styles['inline-token-counter']} id={triggerContentId}>
+            <span className={styles['inline-token-counter']}>
               <span className={styles['inline-token-hidden-placeholder']}>{placeholder}</span>
               <span>({selectedOptions.length})</span>
             </span>
           </span>
         );
-        ariaLabelledbyIds = ariaLabelledby;
       } else {
         triggerContent = (
           <span className={clsx(styles.placeholder, styles.trigger, disabled && styles.disabled)} id={triggerContentId}>
