@@ -56,10 +56,16 @@ git grep -n -e 'spaceSegmentGap' -e 'space-segment-gap'
 
 ## Task: make a token public and/or themeable
 
-Ask: would a builder change it to restyle something, and does the component still work afterwards?
+The two flags are independent. Change only the one the task asks for, and keep the other as it is.
 
-- **Yes:** set `public: true, themeable: true` and write the description.
-- **No:** keep it private. Typical cases: copies of other tokens, layout math (offsets used in calculations), single-theme tokens, placement variants. If asked to publish one, explain why it should stay private.
+| Flag        | Effect                                          | Examples                                   |
+| ----------- | ----------------------------------------------- | ------------------------------------------ |
+| `public`    | Token is exported for builders (SCSS, JS, docs) | `spaceStaticL` is public but not themeable |
+| `themeable` | Token can be set in a theme (`applyTheme`)      | `shadowDialog` is themeable but private    |
+
+Before turning either flag on, ask: would a builder change it to restyle something, and does the component still work afterwards? If not, leave it off. Typical cases: copies of other tokens, layout math (offsets used in calculations), single-theme tokens, placement variants. If asked to change one of these, explain why it should stay as it is.
+
+Write or update the description whenever a token becomes public.
 
 Then:
 
