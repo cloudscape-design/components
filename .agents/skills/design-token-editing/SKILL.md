@@ -1,9 +1,9 @@
 ---
-name: contributing-design-tokens
+name: design-token-editing
 description: Adds, renames, publishes or makes themeable Cloudscape design tokens in the components repo (style-dictionary/, token metadata, SCSS usage, token snapshots). Use when a change touches style-dictionary/, token-names.ts, token metadata (public/themeable/description), or when asked to add a design token, expose a token to builders, make a token themeable, or theme a component.
 ---
 
-# Contributing design tokens
+# Editing design tokens
 
 Tokens are defined in `style-dictionary/` and consumed in SCSS as `awsui.$token-name`.
 Once a token is `public: true`, it is API: builders reference it in themes and code.
