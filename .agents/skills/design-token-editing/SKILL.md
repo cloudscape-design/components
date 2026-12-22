@@ -86,7 +86,7 @@ TZ=UTC npx jest -u -c jest.unit.config.js src/__tests__/snapshot-tests   # desig
 TZ=UTC npx jest -c jest.unit.config.js src/
 npm run lint
 # needs `npm start` and ChromeDriver; updates src/__integ__/__snapshots__/themes.test.ts.snap
-npx jest -u -c jest.integ.config.js src/__integ__/themes.test.ts
+NODE_OPTIONS=--experimental-vm-modules npx jest -u -c jest.integ.config.js src/__integ__/themes.test.ts
 ```
 
 Review snapshot diffs before committing. Expect only the tokens you touched.
