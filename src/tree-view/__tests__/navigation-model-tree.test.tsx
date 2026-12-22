@@ -43,6 +43,7 @@ const items: Item[] = [
         <button disabled={true} tabIndex={0}>
           Disabled
         </button>
+        <input disabled={true} tabIndex={0} aria-label="Disabled input" />
         <div aria-hidden="true">
           <button>Hidden</button>
         </div>
@@ -51,6 +52,30 @@ const items: Item[] = [
         </button>
         <button>Second</button>
         <svg data-testid="svg" />
+      </div>
+    ),
+  },
+  {
+    id: 'between',
+    content: (
+      <div>
+        <button>Before span</button>
+        <span tabIndex={-1} data-testid="between-span">
+          Between
+        </span>
+        <button>After span</button>
+      </div>
+    ),
+  },
+  {
+    id: 'radios',
+    content: (
+      <div>
+        <input type="radio" name="size" value="small" aria-label="Small" />
+        <input type="radio" name="size" value="large" aria-label="Large" defaultChecked={true} />
+        <input type="radio" name="color" value="red" aria-label="Red" />
+        <input type="radio" name="color" value="blue" aria-label="Blue" />
+        <button>Radio action</button>
       </div>
     ),
   },
@@ -132,7 +157,7 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(readActiveElement()).toBe('LI[parent]');
 
       fireEvent.keyDown(findItem('parent'), { keyCode: KeyCode.pageDown });
-      expect(readActiveElement()).toBe('LI[Item 6]');
+      expect(readActiveElement()).toBe('LI[Item 4]');
     });
 
     test('left and right arrow keys only collapse and expand tree items with sub-items', () => {
@@ -156,18 +181,29 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(readActiveElement()).toBe('LI[parent]');
     });
 
-    test('left arrow key collapses an expanded tree item and right arrow key does nothing on it', () => {
+    test('right arrow key moves to the first sub-item of an expanded tree item, and left arrow key back to the parent', () => {
       const onItemToggle = jest.fn();
       renderTreeView({ expandedItems: ['parent'], onItemToggle });
 
       findItem('parent').focus();
       fireEvent.keyDown(findItem('parent'), { keyCode: KeyCode.right });
-      expect(onItemToggle).not.toHaveBeenCalled();
+      expect(readActiveElement()).toBe('LI[child]');
 
+      fireEvent.keyDown(findItem('child'), { keyCode: KeyCode.left });
+      expect(readActiveElement()).toBe('LI[parent]');
+      expect(onItemToggle).not.toHaveBeenCalled();
+    });
+
+    test('left arrow key collapses an expanded tree item', () => {
+      const onItemToggle = jest.fn();
+      renderTreeView({ expandedItems: ['parent'], onItemToggle });
+
+      findItem('parent').focus();
       fireEvent.keyDown(findItem('parent'), { keyCode: KeyCode.left });
       expect(onItemToggle).toHaveBeenCalledWith(
         expect.objectContaining({ detail: expect.objectContaining({ id: 'parent', expanded: false }) })
       );
+      expect(readActiveElement()).toBe('LI[parent]');
     });
   });
 
@@ -234,6 +270,35 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(readActiveElement()).toBe('BUTTON[Second]');
     });
 
+    test('tab and shift+tab keys from a non-tabbable element move to the next and previous interactive element', () => {
+      renderTreeView();
+
+      screen.getByTestId('between-span').focus();
+      fireEvent.keyDown(screen.getByTestId('between-span'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('BUTTON[After span]');
+
+      screen.getByTestId('between-span').focus();
+      fireEvent.keyDown(screen.getByTestId('between-span'), { keyCode: KeyCode.tab, shiftKey: true });
+      expect(readActiveElement()).toBe('BUTTON[Before span]');
+    });
+
+    test('a named radio group is one tab stop: its checked radio, or its first radio when none is checked', () => {
+      renderTreeView();
+
+      findItem('radios').focus();
+      fireEvent.keyDown(findItem('radios'), { keyCode: KeyCode.enter });
+      expect(readActiveElement()).toBe('INPUT[Large]');
+
+      fireEvent.keyDown(screen.getByLabelText('Large'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('INPUT[Red]');
+
+      fireEvent.keyDown(screen.getByLabelText('Red'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('BUTTON[Radio action]');
+
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Radio action' }), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('INPUT[Large]');
+    });
+
     test('tab key from a non-interactive element moves to the first interactive element of the tree item', () => {
       renderTreeView();
 
@@ -260,13 +325,37 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(readActiveElement()).toBe('LI[parent]');
     });
 
-    test('escape key is left to the control when it has an expanded popup', () => {
+    test('escape key on an expanded control returns focus to the tree item when the control does not handle it', () => {
       renderTreeView();
 
       screen.getByLabelText('Leaf input').focus();
       screen.getByLabelText('Leaf input').setAttribute('aria-expanded', 'true');
       fireEvent.keyDown(screen.getByLabelText('Leaf input'), { keyCode: KeyCode.escape });
-      expect(readActiveElement()).toBe('INPUT[Leaf input]');
+      expect(readActiveElement()).toBe('LI[Leaf action]');
+    });
+
+    test('escape key is left to the control when its React handler cancels it', () => {
+      const onKeyDown = jest.fn((event: React.KeyboardEvent) => event.preventDefault());
+      renderTreeView({
+        items: [{ id: 'react', content: <input aria-label="React input" onKeyDown={onKeyDown} /> }],
+      });
+
+      screen.getByLabelText('React input').focus();
+      fireEvent.keyDown(screen.getByLabelText('React input'), { keyCode: KeyCode.escape });
+      expect(onKeyDown).toHaveBeenCalled();
+      expect(readActiveElement()).toBe('INPUT[React input]');
+    });
+
+    test('escape key is left to the control when its React handler stops it', () => {
+      renderTreeView({
+        items: [
+          { id: 'react', content: <input aria-label="React input" onKeyDown={event => event.stopPropagation()} /> },
+        ],
+      });
+
+      screen.getByLabelText('React input').focus();
+      fireEvent.keyDown(screen.getByLabelText('React input'), { keyCode: KeyCode.escape });
+      expect(readActiveElement()).toBe('INPUT[React input]');
     });
 
     test('escape key is left to the control when the control handles it', () => {
@@ -280,7 +369,37 @@ describe('TreeView with navigationModel="tree"', () => {
   });
 
   describe('moving in and out of the tree view', () => {
-    test('tab key on a tree item removes the other elements from the tab order until the key press ends', () => {
+    test('while focus is outside the tree view, the elements inside tree items are not in the tab order', () => {
+      renderTreeView();
+
+      expect(findItem('parent').getAttribute('tabindex')).toBe('0');
+      expect(screen.getByLabelText('Parent input').getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByRole('button', { name: 'Second' }).getAttribute('tabindex')).toBe('-1');
+
+      // Focus enters the tree view with the pointer or programmatically.
+      screen.getByLabelText('Parent input').focus();
+      expect(readActiveElement()).toBe('INPUT[Parent input]');
+      expect(findItem('parent').tabIndex).toBe(0);
+      expect(screen.getByLabelText('Parent input').hasAttribute('tabindex')).toBe(false);
+      expect(screen.getByRole('button', { name: 'Second' }).hasAttribute('tabindex')).toBe(false);
+      expect(screen.getByRole('button', { name: 'Not tabbable' }).getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByTestId('between-span').getAttribute('tabindex')).toBe('-1');
+    });
+
+    test('when focus leaves the tree view, the elements inside tree items leave the tab order', () => {
+      renderTreeView();
+
+      screen.getByLabelText('Parent input').focus();
+      screen.getByRole('button', { name: 'After' }).focus();
+      expect(screen.getByLabelText('Parent input').getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByRole('button', { name: 'Not tabbable' }).getAttribute('tabindex')).toBe('-1');
+
+      findItem('mixed').focus();
+      expect(screen.getByRole('button', { name: 'Not tabbable' }).getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByRole('button', { name: 'Second' }).hasAttribute('tabindex')).toBe(false);
+    });
+
+    test('tab key on a tree item removes the elements inside tree items from the tab order', () => {
       renderTreeView();
 
       findItem('mixed').focus();
@@ -288,45 +407,30 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(findItem('mixed').getAttribute('tabindex')).toBe('0');
       expect(findItem('text').getAttribute('tabindex')).toBe('-1');
       expect(screen.getByRole('button', { name: 'Second' }).getAttribute('tabindex')).toBe('-1');
-      expect(screen.getByLabelText('Parent input').getAttribute('tabindex')).toBe('-1');
 
+      screen.getByRole('button', { name: 'After' }).focus();
       jest.runOnlyPendingTimers();
-      expect(findItem('mixed').getAttribute('tabindex')).toBe('0');
-      expect(findItem('text').getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByRole('button', { name: 'Second' }).getAttribute('tabindex')).toBe('-1');
+    });
+
+    test('when the tab key press on a tree item is canceled, the elements return to the tab order', () => {
+      renderTreeView();
+
+      findItem('mixed').focus();
+      fireEvent.keyDown(findItem('mixed'), { keyCode: KeyCode.tab });
+      jest.runOnlyPendingTimers();
+      expect(readActiveElement()).toBe('LI[LabelNot tabbableDisabledHiddenFirstSecond]');
       expect(screen.getByRole('button', { name: 'Second' }).hasAttribute('tabindex')).toBe(false);
       expect(screen.getByRole('button', { name: 'Not tabbable' }).getAttribute('tabindex')).toBe('-1');
-      expect(screen.getByLabelText('Parent input').hasAttribute('tabindex')).toBe(false);
     });
 
-    test('when focus enters the tree view with tab key, it moves to the active tree item', () => {
+    test('when focus is lost to the page body, the elements inside tree items leave the tab order', () => {
       renderTreeView();
-      findItem('text').focus();
-      screen.getByRole('button', { name: 'Before' }).focus();
 
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Before' }), { keyCode: KeyCode.tab });
       screen.getByLabelText('Parent input').focus();
-      expect(readActiveElement()).toBe('LI[Text only]');
-    });
-
-    test('when focus enters the tree item itself with tab key, it stays there', () => {
-      renderTreeView();
-      screen.getByRole('button', { name: 'Before' }).focus();
-
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Before' }), { keyCode: KeyCode.tab });
-      findItem('text').focus();
-      expect(readActiveElement()).toBe('LI[Text only]');
-      expect(findItem('text').tabIndex).toBe(0);
-    });
-
-    test('when focus enters an element inside the tree view with the pointer, it stays there', () => {
-      renderTreeView();
-      screen.getByRole('button', { name: 'Before' }).focus();
-
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Before' }), { keyCode: KeyCode.tab });
-      fireEvent.pointerDown(document.body);
-      screen.getByLabelText('Parent input').focus();
-      expect(readActiveElement()).toBe('INPUT[Parent input]');
-      expect(findItem('parent').tabIndex).toBe(0);
+      screen.getByLabelText('Parent input').blur();
+      jest.runOnlyPendingTimers();
+      expect(screen.getByLabelText('Parent input').getAttribute('tabindex')).toBe('-1');
     });
 
     test('when focus moves inside the tree view with tab key, it is not redirected', () => {
@@ -373,6 +477,26 @@ describe('TreeView with navigationModel="tree"', () => {
       jest.runOnlyPendingTimers();
       expect(readActiveElement()).toBe('BUTTON[After]');
       expect(findItem('mixed').tabIndex).toBe(0);
+    });
+
+    test('when the focused element inside a remaining tree item is removed, focus moves to the tree item', () => {
+      const withInput = [{ id: 'single', content: <input aria-label="Removed input" /> }];
+      const withoutInput = [{ id: 'single', content: 'No input' }];
+      const { rerender } = renderTreeView({ items: withInput });
+      screen.getByLabelText('Removed input').focus();
+
+      rerender(<TestTreeView items={withoutInput} />);
+      jest.runOnlyPendingTimers();
+      expect(readActiveElement()).toBe('LI[No input]');
+    });
+
+    test('when the active tree item is removed before the tree view was focused, focus does not move', () => {
+      const { rerender } = renderTreeView();
+
+      rerender(<TestTreeView items={items.filter(item => item.id !== 'parent')} />);
+      jest.runOnlyPendingTimers();
+      expect(document.activeElement).toBe(document.body);
+      expect(findItem('leaf').tabIndex).toBe(0);
     });
 
     test('when all tree items are removed, nothing is focused', () => {
