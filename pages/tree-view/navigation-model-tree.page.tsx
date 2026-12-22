@@ -12,8 +12,6 @@ import Select, { SelectProps } from '~components/select';
 import SpaceBetween from '~components/space-between';
 import TreeView from '~components/tree-view';
 
-import ScreenshotArea from '../utils/screenshot-area';
-
 interface Condition {
   id: string;
   kind: 'condition';
@@ -89,67 +87,65 @@ export default function TreeViewNavigationModelTreePage() {
           controls, and Escape returns focus to the row.
         </Box>
 
-        <Button>Focus before</Button>
+        <Button data-testid="focus-before">Focus before</Button>
 
-        <ScreenshotArea>
-          <Container header={<Header variant="h2">Where</Header>}>
-            <TreeView<Row>
-              ariaLabel="Conditions"
-              navigationModel="tree"
-              connectorLines="vertical"
-              items={rows}
-              getItemId={row => row.id}
-              getItemChildren={row => (row.kind === 'group' ? row.children : undefined)}
-              expandedItems={expandedItems}
-              onItemToggle={({ detail }) =>
-                setExpandedItems(prev => (detail.expanded ? [...prev, detail.id] : prev.filter(id => id !== detail.id)))
-              }
-              i18nStrings={{
-                expandButtonLabel: () => 'Expand',
-                collapseButtonLabel: () => 'Collapse',
-              }}
-              renderItem={row =>
-                row.kind === 'group'
-                  ? {
-                      announcementLabel: `${row.label} group`,
-                      content: <Box variant="strong">{row.label} group</Box>,
-                    }
-                  : {
-                      announcementLabel: `Condition ${row.attribute?.label ?? ''} ${row.operator?.label ?? ''} ${row.value}`,
-                      content: (
-                        <ControlGroup
-                          actionButton={{
-                            iconName: 'remove',
-                            ariaLabel: 'Remove condition',
-                            onClick: () => removeRow(row.id),
-                          }}
-                        >
-                          <Select
-                            ariaLabel="Attribute"
-                            selectedOption={row.attribute}
-                            options={attributes}
-                            onChange={({ detail }) => updateCondition(row.id, { attribute: detail.selectedOption })}
-                          />
-                          <Select
-                            ariaLabel="Operator"
-                            selectedOption={row.operator}
-                            options={operators}
-                            onChange={({ detail }) => updateCondition(row.id, { operator: detail.selectedOption })}
-                          />
-                          <Input
-                            ariaLabel="Value"
-                            value={row.value}
-                            onChange={({ detail }) => updateCondition(row.id, { value: detail.value })}
-                          />
-                        </ControlGroup>
-                      ),
-                    }
-              }
-            />
-          </Container>
-        </ScreenshotArea>
+        <Container header={<Header variant="h2">Where</Header>}>
+          <TreeView<Row>
+            ariaLabel="Conditions"
+            navigationModel="tree"
+            connectorLines="vertical"
+            items={rows}
+            getItemId={row => row.id}
+            getItemChildren={row => (row.kind === 'group' ? row.children : undefined)}
+            expandedItems={expandedItems}
+            onItemToggle={({ detail }) =>
+              setExpandedItems(prev => (detail.expanded ? [...prev, detail.id] : prev.filter(id => id !== detail.id)))
+            }
+            i18nStrings={{
+              expandButtonLabel: () => 'Expand',
+              collapseButtonLabel: () => 'Collapse',
+            }}
+            renderItem={row =>
+              row.kind === 'group'
+                ? {
+                    announcementLabel: `${row.label} group`,
+                    content: <Box variant="strong">{row.label} group</Box>,
+                  }
+                : {
+                    announcementLabel: `Condition ${row.attribute?.label ?? ''} ${row.operator?.label ?? ''} ${row.value}`,
+                    content: (
+                      <ControlGroup
+                        actionButton={{
+                          iconName: 'remove',
+                          ariaLabel: 'Remove condition',
+                          onClick: () => removeRow(row.id),
+                        }}
+                      >
+                        <Select
+                          ariaLabel="Attribute"
+                          selectedOption={row.attribute}
+                          options={attributes}
+                          onChange={({ detail }) => updateCondition(row.id, { attribute: detail.selectedOption })}
+                        />
+                        <Select
+                          ariaLabel="Operator"
+                          selectedOption={row.operator}
+                          options={operators}
+                          onChange={({ detail }) => updateCondition(row.id, { operator: detail.selectedOption })}
+                        />
+                        <Input
+                          ariaLabel="Value"
+                          value={row.value}
+                          onChange={({ detail }) => updateCondition(row.id, { value: detail.value })}
+                        />
+                      </ControlGroup>
+                    ),
+                  }
+            }
+          />
+        </Container>
 
-        <Button>Focus after</Button>
+        <Button data-testid="focus-after">Focus after</Button>
       </SpaceBetween>
     </Box>
   );

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo } from 'react';
 import { SingleTabStopNavigationReset, useStableCallback } from '@cloudscape-design/component-toolkit/internal';
 
 import { getAllFocusables } from '../../internal/components/focus-lock/utils';
+import { KeyCode } from '../../internal/keycode';
 import handleKey, { EventLike } from '../../internal/utils/handle-key';
 import { findTreeItemByIndex, getClosestTreeItem, isElementDisabled } from './utils';
 
@@ -117,7 +118,7 @@ export class TreeKeyboardNavigationProcessor {
   }
 
   private onDocumentKeydown = (event: KeyboardEvent) => {
-    this.tabPressed = event.key === 'Tab';
+    this.tabPressed = event.keyCode === KeyCode.tab;
   };
 
   private onDocumentPointerdown = () => {
@@ -162,7 +163,7 @@ export class TreeKeyboardNavigationProcessor {
   }
 
   private onTreeItemKeydown(treeView: HTMLUListElement, treeItem: HTMLLIElement, event: KeyboardEvent) {
-    if (event.key === 'Enter') {
+    if (event.keyCode === KeyCode.enter) {
       const [first] = getTreeItemFocusables(treeItem);
       if (first) {
         event.preventDefault();
@@ -170,7 +171,7 @@ export class TreeKeyboardNavigationProcessor {
       }
       return;
     }
-    if (event.key === 'Tab') {
+    if (event.keyCode === KeyCode.tab) {
       this.moveFocusOutOfTreeView(treeView);
       return;
     }
@@ -205,7 +206,7 @@ export class TreeKeyboardNavigationProcessor {
   }
 
   private onTreeItemContentKeydown(treeItem: HTMLLIElement, target: HTMLElement, event: KeyboardEvent) {
-    if (event.key === 'Escape') {
+    if (event.keyCode === KeyCode.escape) {
       // Let the control handle Escape first, for example to close an open dropdown.
       // The tree item toggle also has `aria-expanded`, but it has no popup.
       const hasExpandedPopup =
@@ -217,7 +218,7 @@ export class TreeKeyboardNavigationProcessor {
       treeItem.focus();
       return;
     }
-    if (event.key === 'Tab') {
+    if (event.keyCode === KeyCode.tab) {
       const focusables = getTreeItemFocusables(treeItem);
       if (focusables.length === 0) {
         return;
