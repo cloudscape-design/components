@@ -11,6 +11,12 @@ See [docs/SETUP.md](docs/SETUP.md) for setup, building, and running locally.
 See [docs/CLOUDSCAPE_COMPONENTS_GUIDE.md](docs/CLOUDSCAPE_COMPONENTS_GUIDE.md) for guides on component conventions, styling, writing tests, and more.
 For running tests and configs, see [docs/RUNNING_TESTS.md](docs/RUNNING_TESTS.md).
 
+## Agent skills
+
+Task skills live in [.agents/skills/](.agents/skills/) ([Agent Skills](https://agentskills.io/specification) format). `.claude/skills` and `.kiro/skills` link to the same folder. If your tool doesn't load skills, read the `SKILL.md` that matches the task:
+
+- [design-token-editing](.agents/skills/design-token-editing/SKILL.md): adding, publishing or making design tokens themeable.
+
 ## Coding conventions
 
 Conventions for writing and reviewing code in this repo live in
