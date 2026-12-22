@@ -12,9 +12,13 @@
     animation: none;
     transition: none;
   }
-  :global(.awsui-motion-disabled) &,
-  :global(.awsui-mode-entering) & {
+  :global(.awsui-motion-disabled) & {
     animation: none;
+    transition: none;
+  }
+  // Not `animation: none`: that would restart every animation when this class is removed.
+  :global(.awsui-mode-entering) & {
+    animation-duration: 0s;
     transition: none;
   }
 }

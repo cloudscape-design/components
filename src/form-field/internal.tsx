@@ -22,6 +22,7 @@ import { getBaseProps } from '../internal/base-component';
 import ScreenreaderOnly from '../internal/components/screenreader-only';
 import { FormFieldContext, useFormFieldContext } from '../internal/context/form-field-context';
 import { InfoLinkLabelContext } from '../internal/context/info-link-label-context';
+import { LinkDefaultVariantContext } from '../internal/context/link-default-variant-context';
 import { useEffectOnUpdate } from '../internal/hooks/use-effect-on-update';
 import { useVisualRefresh } from '../internal/hooks/use-visual-mode';
 import { joinStrings } from '../internal/utils/strings';
@@ -46,6 +47,8 @@ interface FormFieldWarningProps {
 }
 
 const CHARACTER_COUNT_DEBOUNCE_MS = 1000;
+
+const textLinkDefaults = { defaultVariant: 'primary', defaultFontSize: 'body-s' } as const;
 
 export function FormFieldError({ id, children, errorIconAriaLabel }: FormFieldErrorProps) {
   const i18n = useInternalI18n('form-field');
@@ -258,7 +261,9 @@ export default function InternalFormField({
 
       {description && (
         <div className={styles.description} id={slotIds.description}>
-          {description}
+          <LinkDefaultVariantContext.Provider value={textLinkDefaults}>
+            {description}
+          </LinkDefaultVariantContext.Provider>
         </div>
       )}
 
@@ -297,7 +302,9 @@ export default function InternalFormField({
             <ConstraintTextRegion hasValidationText={!!errorText || !!warningText}>
               {constraintText && (
                 <span id={slotIds.constraint} className={testStyles.constraint}>
-                  {constraintText}
+                  <LinkDefaultVariantContext.Provider value={textLinkDefaults}>
+                    {constraintText}
+                  </LinkDefaultVariantContext.Provider>
                 </span>
               )}
               {characterCountText && (

@@ -12,6 +12,9 @@
 
 $separator-color: awsui.$color-border-tabs-divider;
 $label-horizontal-spacing: awsui.$space-xs;
+// Below this width the tab list (including the pagination buttons) becomes hard to use,
+// so the header actions wrap onto their own line instead of squeezing it further.
+$scroll-container-min-inline-size: 200px;
 
 // Style API v2
 $header-tokens: style-api.resolve((divider-color, divider-width), carrier);
@@ -60,6 +63,9 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
 .tab-header-scroll-container {
   display: flex;
   flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-inline-size: min(100%, $scroll-container-min-inline-size);
   max-inline-size: 100%;
 }
 
@@ -153,6 +159,13 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
   & > .tabs-tab-dismiss,
   & > .tabs-tab-action {
     position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  // The x-small dismiss icon is shorter than the button's line box and is top-aligned by default,
+  // so center it vertically within the button.
+  & > .tabs-tab-dismiss > .tabs-tab-dismiss-button {
     display: flex;
     align-items: center;
   }

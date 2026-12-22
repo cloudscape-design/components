@@ -41,6 +41,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   private referenceCoordinates: Coordinates | undefined;
   private listeners: Listeners;
   private windowListeners: Listeners;
+  private detached = false;
 
   constructor(private props: SensorProps<KeyboardAndUAPSensorOptions>) {
     const {
@@ -51,6 +52,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
     this.listeners = new Listeners(getOwnerDocument(target));
     this.windowListeners = new Listeners(getWindow(target));
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleCancelKeyCapture = this.handleCancelKeyCapture.bind(this);
     this.handleCustomDirectionEvent = this.handleCustomDirectionEvent.bind(this);
     this.handleEnd = this.handleEnd.bind(this);
     this.handleCancel = this.handleCancel.bind(this);
@@ -68,6 +70,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
 
     setTimeout(() => {
       this.listeners.add(EventName.Keydown, this.handleKeyDown);
+      this.listeners.add(EventName.Keydown, this.handleCancelKeyCapture, true);
       this.listeners.add(EventName.CustomDown, this.handleCustomDirectionEvent);
       this.listeners.add(EventName.CustomUp, this.handleCustomDirectionEvent);
     });
@@ -108,6 +111,19 @@ export class KeyboardAndUAPSensor implements SensorInstance {
           this.handleDirectionalMove(event, 'down');
           break;
       }
+    }
+  }
+
+  // React 17+ can stop Escape before it bubbles to the document, so also catch it in the capture phase.
+  // Cancel after the event is handled, so the drag handle still prevents it from closing a parent modal.
+  private handleCancelKeyCapture(event: Event) {
+    const { keyboardCodes = defaultKeyboardCodes } = this.props.options;
+    if (isKeyboardEvent(event) && keyboardCodes.cancel.indexOf(event.code) !== -1) {
+      setTimeout(() => {
+        if (!this.detached) {
+          this.handleCancel(event);
+        }
+      });
     }
   }
 
@@ -177,6 +193,7 @@ export class KeyboardAndUAPSensor implements SensorInstance {
   }
 
   private detach() {
+    this.detached = true;
     this.props.event.target?.removeEventListener(EventName.Blur, this.handleEnd);
 
     this.listeners.removeAll();
