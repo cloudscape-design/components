@@ -19,22 +19,33 @@ Once a token is `public: true`, it is API: builders reference it in themes and c
 | `style-dictionary/*/contexts/*.ts`                                  | Per-context values (flashbar, header, top navigation, alert, ...). |
 | `src/internal/generated/styles/tokens.d.ts`                         | Hand-kept JS exports; edit only if TS code imports the token.      |
 
+## Finding a token
+
+Each token has two spellings. Search for both.
+
+| Where                                        | Form                | Example                    |
+| -------------------------------------------- | ------------------- | -------------------------- |
+| `style-dictionary/` definitions and metadata | camelCase           | `spaceSegmentGap`          |
+| SCSS files in `src/`                         | kebab-case with `$` | `awsui.$space-segment-gap` |
+
+```bash
+git grep -n -e 'spaceSegmentGap' -e 'space-segment-gap'
+```
+
 ## Rules
 
-Each rule comes from review feedback or a revert on past token PRs.
-
-1. **Name by role, not value.** `fontWeightDisplayLBold` was renamed to `fontWeightDisplayL`: "Bold" told builders they must keep it 700. Reuse the words sibling tokens already use (`fontFamilyHeading` matches `colorTextHeadingDefault`; `Horizontal`, not `PaddingInline`). Match Style API slot names where one exists (`progressBar`/`progressValue`).
-2. **One token per surface.** A shared "notification" token for alert and flashbar was split, because builders theme them separately. Before making a token themeable, grep every SCSS usage: a wizard separator used the same border token and would have changed color with it. Detach such usages first. Don't swap a rule to a broader token if builders may already theme the specific one (app layout toolbar).
-3. **Reference existing tokens.** A new token's default should be the token it replaces (`'{colorTextBodyDefault}'`), so the PR has no visual diff. Related tokens reference each other (slider `Range` → `Handle`) rather than copy values. Use `{colorBlack}` over `#000000`, and semantic palette names (`colorPrimary*`, `colorInfo*`) over hues like `colorIndigo*`. Delete SCSS constants that only re-alias a token.
-4. **Use visual contexts, not variant tokens.** Progress bar `...InFlash` tokens should have been flashbar context overrides of the base tokens. They are now stuck private, and removing them was reverted twice.
-5. **Theme differences go in values, not names or selectors.** No `OneTheme`/`RefreshOnly` in token names. Give each theme its own token value instead of a `one-theme-only` SCSS rule; if a scoped rule is unavoidable, comment why.
-6. **Don't retune shared tokens for one component.** Changing shared One Theme motion tokens for side navigation would have changed every animation using them. Add component tokens instead.
-7. **Values must pass the theming schema.** Link underline tokens defaulted to `currentColor`, which theming rejects, and an explicit color changed focus styles. They were reverted. Check the default is a value builders could also set.
-8. **Public tokens are forever.** Making the public `colorBackgroundCodeView` private was caught in review as breaking. Changing a public spacing token's meaning was flagged too. Rename freely while private; that is why action card tokens were renamed in the same PR that published them.
-9. **Keep PRs single-purpose.** PRs that mixed token work with theme restyles or new props were reverted to unblock releases (flashbar restyle, letter spacing, icon size). Each relanded only once split.
-10. **Descriptions are public docs.** One sentence on where the token applies. A badge token description implied icons have a badge prop; it was reworded.
-11. **Check layout for spacing and size tokens.** Making input padding themeable turned a fixed `block-size` into `min-block-size`, and moved prompt input from 30 to 32px. Look for components that derive size from the token.
-12. **No new dev pages for one token.** Add it to an existing page in `pages/theming/`.
+1. **Name by role, not value.** A name must not fix the value (`fontWeightDisplayL`, not `fontWeightDisplayLBold`), so builders can change it. Reuse the words sibling tokens already use (`Heading`, `Horizontal`, `Default/Hover/Active/Disabled`). Match Style API slot names where one exists.
+2. **One token per surface.** Don't share a token between parts that builders would theme separately, such as two components. Before making a token themeable, find every usage and detach the ones that should not change with it. Don't move a rule to a broader token when builders may already theme the specific one.
+3. **Reference existing tokens.** A new token's default is the token or value it replaces (`'{colorTextBodyDefault}'`), so adding it causes no visual change. Related tokens reference each other instead of copying values. Use palette references (`{colorBlack}`) over raw values, and semantic palette names (`colorPrimary*`, `colorInfo*`) over hue names. Delete SCSS constants that only re-alias a token.
+4. **Use visual contexts, not variant tokens.** When a component looks different inside another (for example inside a flashbar), override the base token in that context file. Don't add `...InFlash`-style tokens.
+5. **Theme differences go in values, not names or selectors.** Token names never contain a theme (`OneTheme`, `RefreshOnly`). Give each theme its own value instead of a `one-theme-only` SCSS rule; if a scoped rule is unavoidable, comment why.
+6. **Don't retune shared tokens for one component.** Changing a shared token changes every component that uses it. Add component tokens instead.
+7. **Values must pass the theming schema.** A themeable token's default must be a value builders could also set. `currentColor` is rejected.
+8. **Public tokens are forever.** Never rename, remove or make private a public token, or change what it means. Renames are free only while a token is private, so fix the name before publishing.
+9. **Keep PRs single-purpose.** Don't combine token changes with theme restyles or new component props. Mixed PRs are hard to revert in part.
+10. **Descriptions are public docs.** One sentence on where the token applies. Don't imply a component prop or feature that doesn't exist.
+11. **Check layout for spacing and size tokens.** Themeable spacing can change sizes. A fixed `block-size` may need to become `min-block-size`. Check components that derive their size from the token.
+12. **No new dev pages for token changes.** Updating an existing `pages/theming/` page is optional too.
 
 ## Task: add a token
 
@@ -54,15 +65,14 @@ Ask: would a builder change it to restyle something, and does the component stil
 
 Then:
 
-- [ ] Grep all usages (`git grep -n 'token-name' src`); split or detach unrelated ones (rule 2).
+- [ ] Find all usages in both spellings (see Finding a token); split or detach unrelated ones (rule 2).
 - [ ] Check every state of the component is covered (default, hover, active, disabled, ...). Publish them together.
 - [ ] For spacing/size tokens: check layout (rule 11).
 - [ ] Rename first if the name breaks rule 1 or 5. That is free only while private.
-- [ ] Show it on an existing `pages/theming/` page (rule 12).
 
 ## Task: rename or remove a token
 
-- Private: rename across all themes, contexts, `token-names.ts`, metadata and SCSS. Prove no value changes (below).
+- Private: rename both spellings across all themes, contexts, `token-names.ts`, metadata and SCSS. Prove no value changes (below).
 - Public: don't. theming-core has no aliases yet, and a plain `old: '{new}'` reference stops builder themes that set the old name from having any effect. Raise it with maintainers.
 
 ## Verification loop
