@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
 
-import { getLimitedValue } from '../../../split-panel/utils/size-utils';
-import { SizeControlProps } from '../../utils/interfaces';
-import { useKeyboardEvents } from '../../utils/use-keyboard-events';
-import { usePointerEvents } from '../../utils/use-pointer-events';
+import { getLimitedValue } from '../../utils/get-limited-value';
+import { SizeControlProps } from './interfaces';
+import { useKeyboardEvents } from './use-keyboard-events';
+import { usePointerEvents } from './use-pointer-events';
 
 interface ResizeProps {
   currentWidth: number;

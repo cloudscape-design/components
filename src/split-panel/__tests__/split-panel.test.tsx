@@ -16,12 +16,12 @@ import styles from '../../../lib/components/split-panel/styles.css.js';
 import tooltipStyles from '../../../lib/components/tooltip/test-classes/styles.selectors.js';
 
 const onKeyDown = jest.fn();
-jest.mock('../../../lib/components/app-layout/utils/use-keyboard-events', () => ({
+jest.mock('../../../lib/components/internal/components/panel-resize-handle/use-keyboard-events', () => ({
   useKeyboardEvents: () => ({ onKeyDown }),
 }));
 
 const onSliderPointerDown = jest.fn();
-jest.mock('../../../lib/components/app-layout/utils/use-pointer-events', () => ({
+jest.mock('../../../lib/components/internal/components/panel-resize-handle/use-pointer-events', () => ({
   usePointerEvents: () => onSliderPointerDown,
 }));
 
