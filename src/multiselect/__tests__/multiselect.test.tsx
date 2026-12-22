@@ -757,6 +757,19 @@ test('Trigger receives focus when autofocus is true', () => {
 });
 
 describe('With inline tokens', () => {
+  it('includes the visible token text in the trigger accessible name', () => {
+    const { wrapper } = renderMultiselect(
+      <Multiselect
+        inlineTokens={true}
+        ariaLabel="Regions"
+        options={defaultOptions}
+        selectedOptions={[defaultOptions[0]]}
+      />
+    );
+
+    expect(wrapper.findTrigger().getElement()).toHaveAccessibleName('Regions First (1)');
+  });
+
   it('can render inline tokens', () => {
     const { wrapper } = renderMultiselect(
       <Multiselect inlineTokens={true} options={defaultOptions} selectedOptions={[defaultOptions[0]]} />
