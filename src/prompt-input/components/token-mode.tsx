@@ -98,7 +98,6 @@ export default function TokenMode({
           role="textbox"
           aria-multiline="true"
           aria-haspopup="listbox"
-          aria-expanded={menuIsOpen && shouldRenderMenuDropdown}
           contentEditable={
             !editableElementAttributes['aria-disabled'] && !editableElementAttributes['aria-readonly']
               ? 'true'
