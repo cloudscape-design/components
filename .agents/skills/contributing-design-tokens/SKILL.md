@@ -42,10 +42,8 @@ git grep -n -e 'spaceSegmentGap' -e 'space-segment-gap'
 6. **Don't retune shared tokens for one component.** Changing a shared token changes every component that uses it. Add component tokens instead.
 7. **Values must pass the theming schema.** A themeable token's default must be a value builders could also set. `currentColor` is rejected.
 8. **Public tokens are forever.** Never rename, remove or make private a public token, or change what it means. Renames are free only while a token is private, so fix the name before publishing.
-9. **Keep PRs single-purpose.** Don't combine token changes with theme restyles or new component props. Mixed PRs are hard to revert in part.
-10. **Descriptions are public docs.** One sentence on where the token applies. Don't imply a component prop or feature that doesn't exist.
-11. **Check layout for spacing and size tokens.** Themeable spacing can change sizes. A fixed `block-size` may need to become `min-block-size`. Check components that derive their size from the token.
-12. **No new dev pages for token changes.** Updating an existing `pages/theming/` page is optional too.
+9. **Descriptions are public docs.** One sentence on where the token applies. Don't imply a component prop or feature that doesn't exist.
+10. **No new dev pages for token changes.** Updating an existing `pages/theming/` page is optional too.
 
 ## Task: add a token
 
@@ -67,7 +65,6 @@ Then:
 
 - [ ] Find all usages in both spellings (see Finding a token); split or detach unrelated ones (rule 2).
 - [ ] Check every state of the component is covered (default, hover, active, disabled, ...). Publish them together.
-- [ ] For spacing/size tokens: check layout (rule 11).
 - [ ] Rename first if the name breaks rule 1 or 5. That is free only while private.
 
 ## Task: rename or remove a token
