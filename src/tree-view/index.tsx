@@ -12,9 +12,14 @@ import InternalTreeView from './internal';
 
 export { TreeViewProps };
 
-const TreeView = <T,>({ connectorLines = 'none', ariaRole = 'tree', ...props }: TreeViewProps<T>) => {
+const TreeView = <T,>({
+  connectorLines = 'none',
+  ariaRole = 'tree',
+  navigationModel = 'grid',
+  ...props
+}: TreeViewProps<T>) => {
   const baseComponentProps = useBaseComponent('TreeView', {
-    props: { connectorLines, ariaRole },
+    props: { connectorLines, ariaRole, navigationModel },
   });
   const baseProps = getBaseProps(props);
   const externalProps = getExternalProps(props);
@@ -27,6 +32,7 @@ const TreeView = <T,>({ connectorLines = 'none', ariaRole = 'tree', ...props }: 
       {...props}
       connectorLines={connectorLines}
       ariaRole={ariaRole}
+      navigationModel={navigationModel}
     />
   );
 };

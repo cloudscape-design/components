@@ -8,7 +8,11 @@ import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useControllable } from '../internal/hooks/use-controllable';
 import { TreeViewProps } from './interfaces';
-import { KeyboardNavigationProvider } from './keyboard-navigation';
+import {
+  GridKeyboardNavigationProvider,
+  onTreeNavigationKeyDown,
+  TreeKeyboardNavigationProvider,
+} from './keyboard-navigation';
 import InternalTreeItem from './tree-item';
 import { getAllVisibleItemsIndices } from './utils';
 
@@ -30,6 +34,7 @@ const InternalTreeView = <T,>({
   ariaDescribedby,
   connectorLines,
   ariaRole,
+  navigationModel,
   i18nStrings,
   __internalRootRef,
   ...rest
@@ -48,6 +53,7 @@ const InternalTreeView = <T,>({
   // because Safari (WebKit/VoiceOver) removes list semantics from lists styled with `list-style: none`,
   // which the tree view uses. Without the explicit roles, VoiceOver would not announce the lists or their items.
   const isTree = ariaRole !== 'list';
+  const isTreeNavigationModel = isTree && navigationModel === 'tree';
 
   const allVisibleItemsIndices = getAllVisibleItemsIndices({ items, expandedItems, getItemId, getItemChildren });
 
@@ -68,6 +74,7 @@ const InternalTreeView = <T,>({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-describedby={ariaDescribedby}
+      onKeyDown={isTreeNavigationModel ? onTreeNavigationKeyDown : undefined}
     >
       {items.map((item, index) => {
         const itemId = getItemId(item, index);
@@ -87,6 +94,7 @@ const InternalTreeView = <T,>({
             allVisibleItemsIndices={allVisibleItemsIndices}
             connectorLines={connectorLines}
             ariaRole={ariaRole}
+            navigationModel={isTreeNavigationModel ? 'tree' : 'grid'}
           />
         );
       })}
@@ -95,8 +103,14 @@ const InternalTreeView = <T,>({
 
   return (
     <div {...baseProps} ref={__internalRootRef} className={clsx(baseProps.className, styles.root, testUtilStyles.root)}>
-      {isTree ? (
-        <KeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>{list}</KeyboardNavigationProvider>
+      {isTreeNavigationModel ? (
+        <TreeKeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>
+          {list}
+        </TreeKeyboardNavigationProvider>
+      ) : isTree ? (
+        <GridKeyboardNavigationProvider getTreeView={() => treeViewRefObject.current}>
+          {list}
+        </GridKeyboardNavigationProvider>
       ) : (
         list
       )}
