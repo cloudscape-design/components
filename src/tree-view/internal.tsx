@@ -8,7 +8,11 @@ import { fireNonCancelableEvent } from '../internal/events';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useControllable } from '../internal/hooks/use-controllable';
 import { TreeViewProps } from './interfaces';
-import { GridKeyboardNavigationProvider, TreeKeyboardNavigationProvider } from './keyboard-navigation';
+import {
+  GridKeyboardNavigationProvider,
+  onTreeNavigationKeyDown,
+  TreeKeyboardNavigationProvider,
+} from './keyboard-navigation';
 import InternalTreeItem from './tree-item';
 import { getAllVisibleItemsIndices } from './utils';
 
@@ -70,6 +74,7 @@ const InternalTreeView = <T,>({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-describedby={ariaDescribedby}
+      onKeyDown={isTreeNavigationModel ? onTreeNavigationKeyDown : undefined}
     >
       {items.map((item, index) => {
         const itemId = getItemId(item, index);

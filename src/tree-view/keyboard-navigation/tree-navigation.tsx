@@ -7,6 +7,7 @@ import { SingleTabStopNavigationReset, useStableCallback } from '@cloudscape-des
 import { getAllFocusables } from '../../internal/components/focus-lock/utils';
 import { KeyCode } from '../../internal/keycode';
 import handleKey, { EventLike } from '../../internal/utils/handle-key';
+import { nodeBelongs } from '../../internal/utils/node-belongs';
 import { findTreeItemByIndex, getClosestTreeItem } from './utils';
 
 import treeItemStyles from '../tree-item/styles.css.js';
@@ -19,7 +20,8 @@ import treeItemStyles from '../tree-item/styles.css.js';
  * * Right expands a collapsed tree item, and moves to the first sub-item of an expanded one.
  * * Left collapses an expanded tree item, and moves to the parent of a collapsed or leaf one.
  * * Enter moves focus to the first interactive element inside the tree item.
- * * Inside the tree item, Tab and Shift+Tab loop through its interactive elements, and Escape returns focus to it.
+ * * Inside the tree item, Tab and Shift+Tab loop through its interactive elements, and Escape returns focus to it
+ *   (see `onTreeNavigationKeyDown`).
  *
  * While focus is outside the tree view, the elements inside tree items are removed from the tab order, so that Tab
  * moves focus straight to the active tree item.
@@ -53,36 +55,71 @@ export function TreeKeyboardNavigationProvider({
   return <SingleTabStopNavigationReset>{children}</SingleTabStopNavigationReset>;
 }
 
+/**
+ * Handles Escape inside tree items. It must be set as the `onKeyDown` handler of the tree view (`ul`), so that it runs
+ * in the React bubbling phase: after the handlers of the elements inside tree items, including portalled ones, and
+ * before the handlers of ancestors, such as a modal that is dismissed on Escape.
+ *
+ * Like the other Cloudscape components, a control signals that it handled Escape by stopping its propagation, for
+ * example to close an open dropdown. Then this handler doesn't run. `preventDefault` alone doesn't count, because
+ * controls call it on every Escape, also when they are closed and have nothing to close.
+ */
+export function onTreeNavigationKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
+  if (event.keyCode !== KeyCode.escape || !(event.target instanceof HTMLElement)) {
+    return;
+  }
+  const treeItem = getOwningTreeItem(event.currentTarget, event.target);
+  if (treeItem && event.target !== treeItem) {
+    event.preventDefault();
+    event.stopPropagation();
+    treeItem.focus();
+  }
+}
+
 export class TreeKeyboardNavigationProcessor {
   private treeView: null | HTMLUListElement = null;
   private activeItemId: null | string = null;
   private activeItemIndex = 0;
-  // The element inside the tree view that has focus, or null when focus is outside the tree view.
+  // The element that has focus and belongs to the tree view, including portalled content of its controls,
+  // or null when focus is outside the tree view.
   private focusedElement: null | HTMLElement = null;
-  // The original `tabindex` of the elements removed from the tab order while focus is outside the tree view.
+  // The `tabindex` of the elements that are removed from the tab order while focus is outside the tree view.
+  // It is restored when focus enters the tree view.
   private removedFromTabOrder = new Map<HTMLElement, null | string>();
+  // Detects controls that are added, enabled or get a new tab index without a render of the tree view,
+  // for example when a stateful component returned by `renderItem` updates.
+  private observer: null | MutationObserver = null;
 
   public init(treeView: HTMLUListElement) {
     this.treeView = treeView;
     const controller = new AbortController();
     const options = { signal: controller.signal };
 
-    treeView.addEventListener('focusin', event => this.onFocusin(event), options);
-    treeView.addEventListener('focusout', event => this.onFocusout(treeView, event), options);
     treeView.addEventListener('keydown', event => this.onKeydown(treeView, event), options);
-    // Escape is handled after the handlers of the elements inside tree items, so that a control can handle it first,
-    // for example to close an open dropdown. The listener is on the window, so that it runs after React handlers,
-    // which are on the document (React 16) or the root container (React 17+), and so that `stopPropagation` in
-    // them stops it.
-    window.addEventListener('keydown', event => this.onWindowKeydown(treeView, event), options);
+    // Focus is tracked on the document, so that focus moving to and from portalled content of controls,
+    // such as an open dropdown with `expandToViewport`, isn't mistaken for focus entering or leaving the tree view.
+    document.addEventListener('focusin', event => this.onDocumentFocusin(treeView, event), options);
+    document.addEventListener('focusout', event => this.onDocumentFocusout(treeView, event), options);
 
-    if (document.activeElement instanceof HTMLElement && treeView.contains(document.activeElement)) {
-      this.focusedElement = document.activeElement;
+    this.observer = new MutationObserver(records => this.onMutations(records));
+    this.observer.observe(treeView, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['tabindex', 'disabled'],
+    });
+
+    // An element can have focus before the navigation is initialized, for example an input with `autoFocus`.
+    if (document.activeElement instanceof HTMLElement && nodeBelongs(treeView, document.activeElement)) {
+      this.onFocusEnter(treeView, document.activeElement);
+    } else {
+      this.updateTabIndices();
     }
-    this.updateTabIndices();
 
     this.cleanup = () => {
       controller.abort();
+      this.observer?.disconnect();
+      this.observer = null;
       this.restoreTabOrder();
     };
   }
@@ -119,9 +156,11 @@ export class TreeKeyboardNavigationProcessor {
 
   private updateTabIndices() {
     const active = this.getActiveTreeItem();
-    for (const treeItem of this.getTreeItems()) {
-      treeItem.tabIndex = treeItem === active ? 0 : -1;
-    }
+    this.withoutObserving(() => {
+      for (const treeItem of this.getTreeItems()) {
+        treeItem.tabIndex = treeItem === active ? 0 : -1;
+      }
+    });
     if (active) {
       this.activeItemId = active.id;
       this.activeItemIndex = getTreeItemIndex(active);
@@ -139,37 +178,40 @@ export class TreeKeyboardNavigationProcessor {
     }
   }
 
-  private onFocusin(event: FocusEvent) {
+  private onDocumentFocusin(treeView: HTMLUListElement, event: FocusEvent) {
     const target = event.target;
-    if (!(target instanceof HTMLElement)) {
-      return;
-    }
-    this.focusedElement = target;
-    this.restoreTabOrder();
-
-    const treeItem = getClosestTreeItem(target);
-    if (treeItem) {
-      this.setActiveTreeItem(treeItem);
+    if (target instanceof HTMLElement && nodeBelongs(treeView, target)) {
+      this.onFocusEnter(treeView, target);
+    } else if (this.focusedElement) {
+      this.onFocusLeave();
     }
   }
 
-  private onFocusout(treeView: HTMLUListElement, event: FocusEvent) {
-    const relatedTarget = event.relatedTarget;
-    if (relatedTarget instanceof Node && treeView.contains(relatedTarget)) {
-      return;
-    }
+  private onDocumentFocusout(treeView: HTMLUListElement, event: FocusEvent) {
     const target = event.target;
-    if (relatedTarget === null && target instanceof HTMLElement) {
-      // Focus is lost without a new target either when the focused element is removed, which `updateTabIndices`
-      // recovers from, or when the user clicks outside of any focusable element.
-      setTimeout(() => {
-        if (this.focusedElement === target && target.isConnected && document.activeElement !== target) {
-          this.onFocusLeave();
-        }
-      }, 0);
+    // When focus moves to another element, its `focusin` tells whether focus has left the tree view.
+    if (event.relatedTarget instanceof Element || target !== this.focusedElement || !(target instanceof HTMLElement)) {
       return;
     }
-    this.onFocusLeave();
+    // Focus is lost without a new target either when the focused element is removed, which `updateTabIndices`
+    // recovers from, or when the user clicks outside of any focusable element.
+    setTimeout(() => {
+      const activeElement = document.activeElement;
+      const focusIsInside = activeElement instanceof Node && nodeBelongs(treeView, activeElement);
+      if (this.focusedElement === target && target.isConnected && !focusIsInside) {
+        this.onFocusLeave();
+      }
+    }, 0);
+  }
+
+  private onFocusEnter(treeView: HTMLUListElement, target: HTMLElement) {
+    this.focusedElement = target;
+    this.restoreTabOrder();
+
+    const treeItem = getOwningTreeItem(treeView, target);
+    if (treeItem) {
+      this.setActiveTreeItem(treeItem);
+    }
   }
 
   private onFocusLeave() {
@@ -177,31 +219,78 @@ export class TreeKeyboardNavigationProcessor {
     this.removeFromTabOrder();
   }
 
-  // Removes the elements inside tree items from the tab order, so that Tab from outside the tree view moves focus to
-  // the active tree item instead of an element inside one.
-  private removeFromTabOrder() {
-    if (!this.treeView) {
+  private onMutations(records: MutationRecord[]) {
+    if (this.focusedElement) {
       return;
     }
-    for (const element of getAllFocusables(this.treeView)) {
-      if (element.getAttribute('data-awsui-tree-item-index') !== null) {
-        continue;
+    // A control that is already removed from the tab order and gets a new tab index, for example when its `tabIndex`
+    // property changes, keeps it as the tab index to restore.
+    for (const record of records) {
+      const element = record.target;
+      if (
+        record.attributeName === 'tabindex' &&
+        element instanceof HTMLElement &&
+        this.removedFromTabOrder.has(element)
+      ) {
+        this.removedFromTabOrder.set(element, element.getAttribute('tabindex'));
       }
-      const tabIndex = element.getAttribute('tabindex');
-      // An element that is already removed keeps its original tab index, unless it was re-rendered with a new one.
-      if (this.removedFromTabOrder.has(element) && tabIndex === '-1') {
-        continue;
+    }
+    this.removeFromTabOrder({ force: true });
+  }
+
+  // Runs the callback without the observer reporting the DOM changes it makes.
+  private withoutObserving(callback: () => void) {
+    const pending = this.observer?.takeRecords() ?? [];
+    if (pending.length > 0) {
+      this.onMutations(pending);
+    }
+    callback();
+    this.observer?.takeRecords();
+  }
+
+  // Removes the elements inside tree items from the tab order, so that Tab from outside the tree view moves focus to
+  // the active tree item instead of an element inside one.
+  private removeFromTabOrder({ force = false } = {}) {
+    const treeView = this.treeView;
+    if (!treeView) {
+      return;
+    }
+    const apply = () => {
+      // Elements that are no longer in the DOM are forgotten, so that they can be garbage collected.
+      for (const element of this.removedFromTabOrder.keys()) {
+        if (!element.isConnected) {
+          this.removedFromTabOrder.delete(element);
+        }
       }
-      this.removedFromTabOrder.set(element, tabIndex);
-      element.setAttribute('tabindex', '-1');
+      for (const element of getAllFocusables(treeView)) {
+        if (element.getAttribute('data-awsui-tree-item-index') !== null) {
+          continue;
+        }
+        if (!this.removedFromTabOrder.has(element)) {
+          this.removedFromTabOrder.set(element, element.getAttribute('tabindex'));
+        }
+        if (element.getAttribute('tabindex') !== '-1') {
+          element.setAttribute('tabindex', '-1');
+        }
+      }
+    };
+    if (force) {
+      apply();
+      this.observer?.takeRecords();
+    } else {
+      this.withoutObserving(apply);
     }
   }
 
   private restoreTabOrder() {
-    for (const [element, tabIndex] of this.removedFromTabOrder) {
-      setTabIndexAttribute(element, tabIndex);
-    }
-    this.removedFromTabOrder.clear();
+    this.withoutObserving(() => {
+      for (const [element, tabIndex] of this.removedFromTabOrder) {
+        if (element.isConnected) {
+          setTabIndexAttribute(element, tabIndex);
+        }
+      }
+      this.removedFromTabOrder.clear();
+    });
   }
 
   private onKeydown(treeView: HTMLUListElement, event: KeyboardEvent) {
@@ -216,21 +305,6 @@ export class TreeKeyboardNavigationProcessor {
       this.onTreeItemKeydown(treeView, treeItem, event);
     } else if (event.keyCode === KeyCode.tab) {
       this.onTreeItemContentTab(treeItem, event.target, event);
-    }
-  }
-
-  private onWindowKeydown(treeView: HTMLUListElement, event: KeyboardEvent) {
-    const target = event.target;
-    if (event.keyCode !== KeyCode.escape || event.defaultPrevented || !(target instanceof HTMLElement)) {
-      return;
-    }
-    if (!treeView.contains(target)) {
-      return;
-    }
-    const treeItem = getClosestTreeItem(target);
-    if (treeItem && target !== treeItem) {
-      event.preventDefault();
-      treeItem.focus();
     }
   }
 
@@ -291,7 +365,7 @@ export class TreeKeyboardNavigationProcessor {
       return;
     }
     event.preventDefault();
-    const index = focusables.findIndex(element => element === target || element.contains(target));
+    const index = findFocusableIndex(focusables, target);
     let next: HTMLElement;
     if (index !== -1) {
       const delta = event.shiftKey ? -1 : 1;
@@ -322,11 +396,39 @@ export class TreeKeyboardNavigationProcessor {
     this.removeFromTabOrder();
     // If the Tab key press is canceled and focus stays in the tree view, the elements return to the tab order.
     setTimeout(() => {
-      if (document.activeElement instanceof Node && treeView.contains(document.activeElement)) {
+      if (document.activeElement instanceof Node && nodeBelongs(treeView, document.activeElement)) {
         this.restoreTabOrder();
       }
     }, 0);
   }
+}
+
+// The index of the focused element, or of the innermost interactive element that contains it.
+// An exact match comes first, because interactive elements can be nested, for example the month navigation buttons
+// inside the focusable calendar dialog of a date picker.
+function findFocusableIndex(focusables: HTMLElement[], target: HTMLElement) {
+  const exact = focusables.indexOf(target);
+  if (exact !== -1) {
+    return exact;
+  }
+  // Ancestors come before their descendants in DOM order, so the last match is the innermost one.
+  for (let index = focusables.length - 1; index >= 0; index--) {
+    if (focusables[index].contains(target)) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+// The tree item that the element belongs to. Portalled content, such as a dropdown with `expandToViewport`,
+// belongs to the tree item of the element that it refers to.
+function getOwningTreeItem(treeView: HTMLUListElement, element: HTMLElement): null | HTMLLIElement {
+  if (treeView.contains(element)) {
+    return getClosestTreeItem(element);
+  }
+  const portal = element.closest<HTMLElement>('[data-awsui-referrer-id]');
+  const referrer = portal ? document.getElementById(portal.dataset.awsuiReferrerId ?? '') : null;
+  return referrer && treeView.contains(referrer) ? getClosestTreeItem(referrer) : null;
 }
 
 function setTabIndexAttribute(element: HTMLElement, tabIndex: null | string) {

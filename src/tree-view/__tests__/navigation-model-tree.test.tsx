@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { createPortal } from 'react-dom';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
+import ButtonDropdown from '../../../lib/components/button-dropdown';
+import Select from '../../../lib/components/select';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import TreeView, { TreeViewProps } from '../../../lib/components/tree-view';
 import {
@@ -334,7 +337,7 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(readActiveElement()).toBe('LI[Leaf action]');
     });
 
-    test('escape key is left to the control when its React handler cancels it', () => {
+    test('escape key returns focus to the tree item when the control only cancels its default action', () => {
       const onKeyDown = jest.fn((event: React.KeyboardEvent) => event.preventDefault());
       renderTreeView({
         items: [{ id: 'react', content: <input aria-label="React input" onKeyDown={onKeyDown} /> }],
@@ -343,7 +346,7 @@ describe('TreeView with navigationModel="tree"', () => {
       screen.getByLabelText('React input').focus();
       fireEvent.keyDown(screen.getByLabelText('React input'), { keyCode: KeyCode.escape });
       expect(onKeyDown).toHaveBeenCalled();
-      expect(readActiveElement()).toBe('INPUT[React input]');
+      expect(readActiveElement()).toBe('LI[react]');
     });
 
     test('escape key is left to the control when its React handler stops it', () => {
@@ -361,10 +364,123 @@ describe('TreeView with navigationModel="tree"', () => {
     test('escape key is left to the control when the control handles it', () => {
       renderTreeView();
 
-      screen.getByLabelText('Parent input').addEventListener('keydown', event => event.preventDefault());
+      screen.getByLabelText('Parent input').addEventListener('keydown', event => event.stopPropagation());
       screen.getByLabelText('Parent input').focus();
       fireEvent.keyDown(screen.getByLabelText('Parent input'), { keyCode: KeyCode.escape });
       expect(readActiveElement()).toBe('INPUT[Parent input]');
+    });
+
+    test('escape key is handled before the handlers of ancestors, such as a modal', () => {
+      const onAncestorKeyDown = jest.fn();
+      render(
+        <div onKeyDown={event => onAncestorKeyDown(event.keyCode)}>
+          <TestTreeView />
+        </div>
+      );
+
+      screen.getByLabelText('Leaf input').focus();
+      fireEvent.keyDown(screen.getByLabelText('Leaf input'), { keyCode: KeyCode.escape });
+      expect(readActiveElement()).toBe('LI[Leaf action]');
+      expect(onAncestorKeyDown).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(findItem('leaf'), { keyCode: KeyCode.escape });
+      expect(onAncestorKeyDown).toHaveBeenCalledWith(KeyCode.escape);
+    });
+
+    test('escape key returns focus to the tree item from a closed select, but first closes an open select', () => {
+      renderTreeView({
+        items: [
+          {
+            id: 'select',
+            content: (
+              <Select
+                ariaLabel="Select"
+                selectedOption={null}
+                options={[{ value: 'first' }, { value: 'second' }]}
+                onChange={() => {}}
+              />
+            ),
+          },
+        ],
+      });
+      const select = createWrapper().findSelect()!;
+
+      const trigger = select.findTrigger().getElement();
+      trigger.focus();
+      select.openDropdown();
+      expect(select.findDropdown().findOpenDropdown()).not.toBe(null);
+      fireEvent.keyDown(document.activeElement!, { keyCode: KeyCode.escape });
+      expect(select.findDropdown().findOpenDropdown()).toBe(null);
+      expect(document.activeElement).not.toBe(findItem('select'));
+
+      trigger.focus();
+      fireEvent.keyDown(trigger, { keyCode: KeyCode.escape });
+      expect(document.activeElement).toBe(findItem('select'));
+    });
+
+    test('escape key returns focus to the tree item from a closed button dropdown', () => {
+      renderTreeView({
+        items: [
+          {
+            id: 'actions',
+            content: <ButtonDropdown items={[{ id: 'first', text: 'First' }]}>Actions</ButtonDropdown>,
+          },
+        ],
+      });
+      const trigger = createWrapper().findButtonDropdown()!.findNativeButton().getElement();
+
+      trigger.focus();
+      fireEvent.keyDown(trigger, { keyCode: KeyCode.escape });
+      expect(document.activeElement).toBe(findItem('actions'));
+    });
+
+    test('escape key from portalled content of a control returns focus to the tree item', () => {
+      const Portalled = () => {
+        const [open, setOpen] = React.useState(false);
+        return (
+          <>
+            <button id="portal-trigger" onClick={() => setOpen(true)}>
+              Open portal
+            </button>
+            {open &&
+              createPortal(
+                <div data-awsui-referrer-id="portal-trigger">
+                  <button>Portalled</button>
+                </div>,
+                document.body
+              )}
+          </>
+        );
+      };
+      renderTreeView({ items: [{ id: 'portal', content: <Portalled /> }] });
+
+      fireEvent.click(screen.getByText('Open portal'));
+      screen.getByText('Portalled').focus();
+      fireEvent.keyDown(screen.getByText('Portalled'), { keyCode: KeyCode.escape });
+      expect(document.activeElement).toBe(findItem('portal'));
+    });
+
+    test('tab key from an interactive element inside another one moves to the next interactive element', () => {
+      renderTreeView({
+        items: [
+          {
+            id: 'dialog',
+            content: (
+              <div tabIndex={0} role="dialog" aria-label="Dialog">
+                <button>Previous</button>
+                <button>Next</button>
+              </div>
+            ),
+          },
+        ],
+      });
+
+      screen.getByText('Previous').focus();
+      fireEvent.keyDown(screen.getByText('Previous'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('BUTTON[Next]');
+
+      fireEvent.keyDown(screen.getByText('Next'), { keyCode: KeyCode.tab, shiftKey: true });
+      expect(readActiveElement()).toBe('BUTTON[Previous]');
     });
   });
 
@@ -454,6 +570,100 @@ describe('TreeView with navigationModel="tree"', () => {
 
       expect(readActiveElement()).toBe('LI[Text only]');
       expect(findItem('text').tabIndex).toBe(0);
+    });
+
+    test('an element with focus before the navigation is initialized makes its tree item active', () => {
+      render(
+        <TestTreeView items={[...items, { id: 'auto', content: <input aria-label="Auto input" autoFocus={true} /> }]} />
+      );
+      jest.runOnlyPendingTimers();
+
+      expect(readActiveElement()).toBe('INPUT[Auto input]');
+      expect(findItem('auto').tabIndex).toBe(0);
+      expect(findItem('parent').tabIndex).toBe(-1);
+      expect(screen.getByLabelText('Auto input').tabIndex).toBe(0);
+    });
+
+    test('focus moving to portalled content of a control does not leave the tree view', () => {
+      const Portalled = () =>
+        createPortal(
+          <div data-awsui-referrer-id="portal-owner">
+            <button>Portalled</button>
+          </div>,
+          document.body
+        );
+      renderTreeView({
+        items: [
+          {
+            id: 'portal',
+            content: (
+              <div>
+                <button id="portal-owner">Owner</button>
+                <Portalled />
+              </div>
+            ),
+          },
+        ],
+      });
+
+      screen.getByText('Owner').focus();
+      screen.getByText('Portalled').focus();
+      jest.runOnlyPendingTimers();
+      expect(screen.getByText('Owner').tabIndex).toBe(0);
+      expect(findItem('portal').tabIndex).toBe(0);
+
+      screen.getByText('Before').focus();
+      jest.runOnlyPendingTimers();
+      expect(screen.getByText('Owner').tabIndex).toBe(-1);
+    });
+
+    test('elements that a tree item adds without a render of the tree view leave the tab order', async () => {
+      let show: () => void = () => {};
+      const Stateful = () => {
+        const [visible, setVisible] = React.useState(false);
+        show = () => setVisible(true);
+        return visible ? <input aria-label="Late input" /> : <span>Not yet</span>;
+      };
+      renderTreeView({ items: [{ id: 'stateful', content: <Stateful /> }] });
+
+      act(() => show());
+      await act(async () => {});
+      expect(screen.getByLabelText('Late input').tabIndex).toBe(-1);
+
+      findItem('stateful').focus();
+      expect(screen.getByLabelText('Late input').tabIndex).toBe(0);
+    });
+
+    test('a tab index that a control gets while it is out of the tab order is restored', async () => {
+      const Control = ({ tabIndex }: { tabIndex: number }) => <button tabIndex={tabIndex}>Control</button>;
+      const getItems = (tabIndex: number) => [{ id: 'control', content: <Control tabIndex={tabIndex} /> }];
+      const { rerender } = renderTreeView({ items: getItems(0) });
+      jest.runOnlyPendingTimers();
+      expect(screen.getByText('Control').tabIndex).toBe(-1);
+
+      rerender(<TestTreeView items={getItems(-1)} />);
+      await act(async () => {});
+      jest.runOnlyPendingTimers();
+      rerender(<TestTreeView items={getItems(-1)} />);
+      await act(async () => {});
+
+      findItem('control').focus();
+      expect(screen.getByText('Control').tabIndex).toBe(-1);
+    });
+
+    test('elements that are removed from the DOM are forgotten', () => {
+      const init = jest.spyOn(TreeKeyboardNavigationProcessor.prototype, 'init');
+      const { rerender } = renderTreeView();
+      jest.runOnlyPendingTimers();
+      const processor = init.mock.contexts[0] as any;
+      const removedFromTabOrder = processor.removedFromTabOrder as Map<HTMLElement, null | string>;
+      const input = screen.getByLabelText('Parent input');
+      expect(removedFromTabOrder.has(input)).toBe(true);
+
+      rerender(<TestTreeView items={items.filter(item => item.id !== 'parent')} />);
+      jest.runOnlyPendingTimers();
+      expect(removedFromTabOrder.has(input)).toBe(false);
+      jest.restoreAllMocks();
     });
   });
 
