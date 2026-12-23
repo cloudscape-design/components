@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 
 import { SingleTabStopNavigationReset, useStableCallback } from '@cloudscape-design/component-toolkit/internal';
 
-import { getAllFocusables } from '../../internal/components/focus-lock/utils';
+import { getAllFocusableCandidates, getAllFocusables } from '../../internal/components/focus-lock/utils';
 import { KeyCode } from '../../internal/keycode';
 import handleKey, { EventLike } from '../../internal/utils/handle-key';
 import { nodeBelongs } from '../../internal/utils/node-belongs';
@@ -56,16 +56,26 @@ export function TreeKeyboardNavigationProvider({
 }
 
 /**
- * Handles Escape inside tree items. It must be set as the `onKeyDown` handler of the tree view (`ul`), so that it runs
+ * Handles Escape and Tab inside tree items. It must be set as the `onKeyDown` handler of the tree view (`ul`), so that it runs
  * in the React bubbling phase: after the handlers of the elements inside tree items, including portalled ones, and
  * before the handlers of ancestors, such as a modal that is dismissed on Escape.
  *
  * Like the other Cloudscape components, a control signals that it handled Escape by stopping its propagation, for
  * example to close an open dropdown. Then this handler doesn't run. `preventDefault` alone doesn't count, because
  * controls call it on every Escape, also when they are closed and have nothing to close.
+ *
+ * Tab and Shift+Tab loop through the interactive elements of the tree item, unless a control consumes the key press,
+ * for example to indent text in a code editor, by canceling it or stopping its propagation.
  */
 export function onTreeNavigationKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
-  if (event.keyCode !== KeyCode.escape || !(event.target instanceof HTMLElement)) {
+  if (!(event.target instanceof HTMLElement)) {
+    return;
+  }
+  if (event.keyCode === KeyCode.tab) {
+    onTreeItemContentTab(event.currentTarget, event.target, event);
+    return;
+  }
+  if (event.keyCode !== KeyCode.escape) {
     return;
   }
   const treeItem = getOwningTreeItem(event.currentTarget, event.target);
@@ -155,6 +165,11 @@ export class TreeKeyboardNavigationProcessor {
   }
 
   private updateTabIndices() {
+    // If the focused element was removed, together with its tree item or not, focus moves to the active tree item.
+    const focusedElementRemoved = this.focusedElement !== null && !this.focusedElement.isConnected;
+    if (focusedElementRemoved) {
+      this.focusedElement = null;
+    }
     const active = this.getActiveTreeItem();
     this.withoutObserving(() => {
       for (const treeItem of this.getTreeItems()) {
@@ -165,13 +180,8 @@ export class TreeKeyboardNavigationProcessor {
       this.activeItemId = active.id;
       this.activeItemIndex = getTreeItemIndex(active);
     }
-    // If the focused element was removed, together with its tree item or not, focus moves to the active tree item.
-    const focusedElementRemoved = this.focusedElement !== null && !this.focusedElement.isConnected;
-    if (focusedElementRemoved) {
-      this.focusedElement = null;
-      if (active && (!document.activeElement || document.activeElement === document.body)) {
-        active.focus();
-      }
+    if (focusedElementRemoved && active && (!document.activeElement || document.activeElement === document.body)) {
+      active.focus();
     }
     if (!this.focusedElement) {
       this.removeFromTabOrder();
@@ -205,6 +215,9 @@ export class TreeKeyboardNavigationProcessor {
   }
 
   private onFocusEnter(treeView: HTMLUListElement, target: HTMLElement) {
+    // Changes made while focus was outside, but not yet reported by the observer, for example a new tab index of a
+    // control that is focused right after it updates, must be taken into account before the tab order is restored.
+    this.flushMutations();
     this.focusedElement = target;
     this.restoreTabOrder();
 
@@ -220,6 +233,12 @@ export class TreeKeyboardNavigationProcessor {
   }
 
   private onMutations(records: MutationRecord[]) {
+    // The focused element can be removed without a render of the tree view, for example by a stateful component
+    // returned by `renderItem`. Then focus moves to the active tree item, as it does after a render.
+    if (this.focusedElement && !this.focusedElement.isConnected) {
+      this.updateTabIndices();
+      return;
+    }
     if (this.focusedElement) {
       return;
     }
@@ -238,12 +257,16 @@ export class TreeKeyboardNavigationProcessor {
     this.removeFromTabOrder({ force: true });
   }
 
-  // Runs the callback without the observer reporting the DOM changes it makes.
-  private withoutObserving(callback: () => void) {
+  private flushMutations() {
     const pending = this.observer?.takeRecords() ?? [];
     if (pending.length > 0) {
       this.onMutations(pending);
     }
+  }
+
+  // Runs the callback without the observer reporting the DOM changes it makes.
+  private withoutObserving(callback: () => void) {
+    this.flushMutations();
     callback();
     this.observer?.takeRecords();
   }
@@ -262,7 +285,9 @@ export class TreeKeyboardNavigationProcessor {
           this.removedFromTabOrder.delete(element);
         }
       }
-      for (const element of getAllFocusables(treeView)) {
+      // Hidden elements are included, so that they stay out of the tab order when they are revealed later,
+      // for example by a change of their `hidden` attribute or class.
+      for (const element of getAllFocusableCandidates(treeView)) {
         if (element.getAttribute('data-awsui-tree-item-index') !== null) {
           continue;
         }
@@ -303,8 +328,6 @@ export class TreeKeyboardNavigationProcessor {
     }
     if (event.target === treeItem) {
       this.onTreeItemKeydown(treeView, treeItem, event);
-    } else if (event.keyCode === KeyCode.tab) {
-      this.onTreeItemContentTab(treeItem, event.target, event);
     }
   }
 
@@ -359,27 +382,6 @@ export class TreeKeyboardNavigationProcessor {
     });
   }
 
-  private onTreeItemContentTab(treeItem: HTMLLIElement, target: HTMLElement, event: KeyboardEvent) {
-    const focusables = getTreeItemFocusables(treeItem);
-    if (focusables.length === 0) {
-      return;
-    }
-    event.preventDefault();
-    const index = findFocusableIndex(focusables, target);
-    let next: HTMLElement;
-    if (index !== -1) {
-      const delta = event.shiftKey ? -1 : 1;
-      next = focusables[(index + delta + focusables.length) % focusables.length];
-    } else if (event.shiftKey) {
-      // Focus is on an element that is not in the list, for example a non-tabbable element:
-      // move to the closest interactive element before or after it in DOM order.
-      next = [...focusables].reverse().find(element => isBefore(element, target)) ?? focusables[focusables.length - 1];
-    } else {
-      next = focusables.find(element => isBefore(target, element)) ?? focusables[0];
-    }
-    next.focus();
-  }
-
   private toggleTreeItem(treeItem: HTMLLIElement, expand: boolean) {
     const expanded = treeItem.getAttribute('aria-expanded');
     // Only tree items with sub-items have `aria-expanded`.
@@ -401,6 +403,36 @@ export class TreeKeyboardNavigationProcessor {
       }
     }, 0);
   }
+}
+
+function onTreeItemContentTab(
+  treeView: HTMLUListElement,
+  target: HTMLElement,
+  event: React.KeyboardEvent<HTMLUListElement>
+) {
+  // Tab from portalled content, such as an open dropdown, is left to the control.
+  const treeItem = treeView.contains(target) ? getClosestTreeItem(target) : null;
+  if (!treeItem || target === treeItem || event.isDefaultPrevented()) {
+    return;
+  }
+  const focusables = getTreeItemFocusables(treeItem);
+  if (focusables.length === 0) {
+    return;
+  }
+  event.preventDefault();
+  const index = findFocusableIndex(focusables, target);
+  let next: HTMLElement;
+  if (index !== -1) {
+    const delta = event.shiftKey ? -1 : 1;
+    next = focusables[(index + delta + focusables.length) % focusables.length];
+  } else if (event.shiftKey) {
+    // Focus is on an element that is not in the list, for example a non-tabbable element:
+    // move to the closest interactive element before or after it in DOM order.
+    next = [...focusables].reverse().find(element => isBefore(element, target)) ?? focusables[focusables.length - 1];
+  } else {
+    next = focusables.find(element => isBefore(target, element)) ?? focusables[0];
+  }
+  next.focus();
 }
 
 // The index of the focused element, or of the innermost interactive element that contains it.

@@ -460,6 +460,34 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(document.activeElement).toBe(findItem('portal'));
     });
 
+    test('tab key is left to a control that consumes it', () => {
+      renderTreeView({
+        items: [
+          {
+            id: 'editor',
+            content: (
+              <div>
+                <textarea aria-label="Editor" onKeyDown={event => event.preventDefault()} />
+                <button onKeyDown={event => event.stopPropagation()}>Stopping</button>
+                <button>Last</button>
+              </div>
+            ),
+          },
+        ],
+      });
+
+      screen.getByLabelText('Editor').focus();
+      fireEvent.keyDown(screen.getByLabelText('Editor'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('TEXTAREA[Editor]');
+
+      screen.getByText('Stopping').focus();
+      fireEvent.keyDown(screen.getByText('Stopping'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('BUTTON[Stopping]');
+
+      fireEvent.keyDown(screen.getByText('Last'), { keyCode: KeyCode.tab });
+      expect(readActiveElement()).toBe('TEXTAREA[Editor]');
+    });
+
     test('tab key from an interactive element inside another one moves to the next interactive element', () => {
       renderTreeView({
         items: [
@@ -665,6 +693,48 @@ describe('TreeView with navigationModel="tree"', () => {
       expect(removedFromTabOrder.has(input)).toBe(false);
       jest.restoreAllMocks();
     });
+
+    test('elements that are hidden while focus is outside the tree view stay out of the tab order when revealed', async () => {
+      const checkVisibility = jest.fn(function (this: HTMLElement) {
+        return !this.closest('[hidden]');
+      });
+      (HTMLElement.prototype as any).checkVisibility = checkVisibility;
+      try {
+        let reveal: () => void = () => {};
+        const Revealing = () => {
+          const [visible, setVisible] = React.useState(false);
+          reveal = () => setVisible(true);
+          return (
+            <div hidden={!visible}>
+              <button>Revealed</button>
+            </div>
+          );
+        };
+        renderTreeView({ items: [{ id: 'revealing', content: <Revealing /> }] });
+        jest.runOnlyPendingTimers();
+
+        act(() => reveal());
+        await act(async () => {});
+        expect(screen.getByText('Revealed').getAttribute('tabindex')).toBe('-1');
+
+        findItem('revealing').focus();
+        expect(screen.getByText('Revealed').getAttribute('tabindex')).toBe(null);
+      } finally {
+        delete (HTMLElement.prototype as any).checkVisibility;
+      }
+    });
+
+    test('a tab index that a control gets right before focus enters the tree view is restored', () => {
+      const getItems = (tabIndex?: number) => [
+        { id: 'control', content: <button tabIndex={tabIndex}>Control</button> },
+      ];
+      const { rerender } = renderTreeView({ items: getItems() });
+      jest.runOnlyPendingTimers();
+
+      rerender(<TestTreeView items={getItems(-1)} />);
+      findItem('control').focus();
+      expect(screen.getByText('Control').getAttribute('tabindex')).toBe('-1');
+    });
   });
 
   describe('removing tree items', () => {
@@ -707,6 +777,19 @@ describe('TreeView with navigationModel="tree"', () => {
       jest.runOnlyPendingTimers();
       expect(document.activeElement).toBe(document.body);
       expect(findItem('leaf').tabIndex).toBe(0);
+    });
+
+    test('when a tree item removes its focused element without a render of the tree view, focus moves to the tree item', async () => {
+      const Removing = () => {
+        const [editing, setEditing] = React.useState(false);
+        return editing ? <span>Editing</span> : <button onClick={() => setEditing(true)}>Edit</button>;
+      };
+      renderTreeView({ items: [{ id: 'removing', content: <Removing /> }] });
+
+      screen.getByText('Edit').focus();
+      fireEvent.click(screen.getByText('Edit'));
+      await act(async () => {});
+      expect(document.activeElement).toBe(findItem('removing'));
     });
 
     test('when all tree items are removed, nothing is focused', () => {
