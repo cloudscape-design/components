@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { act, fireEvent, render } from '@testing-library/react';
 
+import FormField from '../../../lib/components/form-field';
 import customCssProps from '../../../lib/components/internal/generated/custom-css-properties';
 import PromptInput, { PromptInputProps } from '../../../lib/components/prompt-input';
 import {
@@ -237,10 +238,13 @@ describe('token mode rendering and props', () => {
     expect(editable).toHaveAttribute('contenteditable', 'false');
   });
 
-  test('aria-expanded is false when menu is not open', () => {
+  test('has no menu relationship attributes when the menu is not open', () => {
     const { wrapper } = renderTokenMode({ props: { tokens: [{ type: 'text', value: 'hello' }] } });
     const editable = wrapper.findContentEditableElement()!.getElement();
-    expect(editable.getAttribute('aria-expanded')).toBe('false');
+    expect(editable).not.toHaveAttribute('aria-expanded');
+    expect(editable).not.toHaveAttribute('aria-controls');
+    expect(editable).not.toHaveAttribute('aria-owns');
+    expect(editable).not.toHaveAttribute('aria-activedescendant');
   });
 
   test('renders without name prop (no hidden input)', () => {
@@ -348,9 +352,12 @@ describe('token mode disabled, readOnly, and state', () => {
     expect(wrapper.findContentEditableElement()!.getElement()).toHaveAttribute('aria-haspopup', 'listbox');
   });
 
-  test('aria-expanded is false when menu is closed', () => {
+  test('contentEditable keeps role="textbox" and aria-multiline and has no aria-expanded', () => {
     const { wrapper } = renderTokenMode({ props: { tokens: [{ type: 'text', value: 'hello' }] } });
-    expect(wrapper.findContentEditableElement()!.getElement()).toHaveAttribute('aria-expanded', 'false');
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    expect(editable).toHaveAttribute('role', 'textbox');
+    expect(editable).toHaveAttribute('aria-multiline', 'true');
+    expect(editable).not.toHaveAttribute('aria-expanded');
   });
 
   test('caret spots inside references are aria-hidden', () => {
@@ -6372,6 +6379,158 @@ function renderStatefulTokenMode({
   const wrapper = createWrapper(renderResult.container).findPromptInput()!;
   return { wrapper, container: renderResult.container };
 }
+
+describe('menu accessibility state', () => {
+  function openMenu(props: PromptInputProps = {}) {
+    const ref = React.createRef<PromptInputProps.Ref>();
+    const result = renderStatefulTokenMode({ props, ref });
+    act(() => {
+      ref.current!.focus();
+    });
+    act(() => {
+      ref.current!.insertText('@', 0, 1);
+    });
+    return result;
+  }
+
+  const press = (element: HTMLElement, key: string, keyCode: number) =>
+    act(() => {
+      element.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true }));
+    });
+
+  test('open menu: aria-controls and aria-owns point at the list, no aria-expanded', () => {
+    const { wrapper } = openMenu();
+    expect(wrapper.isMenuOpen()).toBe(true);
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    const listbox = wrapper.findOpenMenu()!.find('[role="listbox"]')!.getElement();
+    expect(listbox.id).not.toBe('');
+    expect(editable).toHaveAttribute('aria-controls', listbox.id);
+    expect(editable).toHaveAttribute('aria-owns', listbox.id);
+    expect(editable).toHaveAttribute('aria-haspopup', 'listbox');
+    expect(editable).not.toHaveAttribute('aria-expanded');
+  });
+
+  test('open menu: aria-activedescendant follows the highlighted option', () => {
+    const { wrapper } = openMenu();
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    const listbox = wrapper.findOpenMenu()!.find('[role="listbox"]')!.getElement();
+    const activeOptionText = () => {
+      const id = editable.getAttribute('aria-activedescendant');
+      const option = id ? document.getElementById(id) : null;
+      expect(option).not.toBeNull();
+      expect(listbox).toContainElement(option);
+      expect(option).toHaveAttribute('role', 'option');
+      return option!.textContent;
+    };
+    press(editable, 'ArrowDown', KeyCode.down);
+    const first = activeOptionText();
+    press(editable, 'ArrowDown', KeyCode.down);
+    const second = activeOptionText();
+    expect(second).not.toBe(first);
+    press(editable, 'ArrowUp', KeyCode.up);
+    expect(activeOptionText()).toBe(first);
+  });
+
+  test('closing the menu removes aria-controls, aria-owns and aria-activedescendant', () => {
+    const { wrapper } = openMenu();
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    expect(editable).toHaveAttribute('aria-controls');
+    press(editable, 'Escape', KeyCode.escape);
+    expect(wrapper.isMenuOpen()).toBe(false);
+    expect(editable).not.toHaveAttribute('aria-controls');
+    expect(editable).not.toHaveAttribute('aria-owns');
+    expect(editable).not.toHaveAttribute('aria-activedescendant');
+    expect(editable).toHaveAttribute('aria-haspopup', 'listbox');
+  });
+
+  test('a menu without options and without an empty text shows no list and references none', () => {
+    const { wrapper } = openMenu({ menus: [{ id: 'none', trigger: '@', options: [], filteringType: 'auto' }] });
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    expect(wrapper.isMenuOpen()).toBe(false);
+    expect(editable).not.toHaveAttribute('aria-controls');
+    expect(editable).not.toHaveAttribute('aria-owns');
+  });
+
+  test('a menu with only an empty text shows the list and references it', () => {
+    const { wrapper } = openMenu({
+      menus: [{ id: 'none', trigger: '@', options: [], filteringType: 'auto', empty: 'No matches' }],
+    });
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    expect(wrapper.isMenuOpen()).toBe(true);
+    expect(editable).toHaveAttribute(
+      'aria-controls',
+      wrapper.findOpenMenu()!.find('[role="listbox"]')!.getElement().id
+    );
+  });
+
+  test('the menu list is named like the input (aria-label), not after the typed text', () => {
+    const { wrapper } = openMenu({ ariaLabel: 'Chat input' });
+    const listbox = wrapper.findOpenMenu()!.find('[role="listbox"]')!.getElement();
+    expect(listbox).toHaveAttribute('aria-label', 'Chat input');
+    expect(listbox).not.toHaveAttribute('aria-labelledby');
+  });
+
+  test('the menu list uses the form field label when there is one', () => {
+    const ref = React.createRef<PromptInputProps.Ref>();
+    const renderResult = render(
+      <FormField label="Prompt label">
+        <StatefulPromptInput initialProps={{}} innerRef={ref} />
+      </FormField>
+    );
+    act(() => {
+      ref.current!.focus();
+    });
+    act(() => {
+      ref.current!.insertText('@', 0, 1);
+    });
+    const wrapper = createWrapper(renderResult.container).findPromptInput()!;
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    const listbox = wrapper.findOpenMenu()!.find('[role="listbox"]')!.getElement();
+    const labelledby = editable.getAttribute('aria-labelledby');
+    expect(labelledby).toBeTruthy();
+    expect(listbox).toHaveAttribute('aria-labelledby', labelledby);
+    expect(document.getElementById(labelledby!)).toHaveTextContent('Prompt label');
+    expect(listbox).not.toHaveAttribute('aria-label');
+  });
+
+  test('menu live region announces the highlighted option (unchanged by the ARIA change)', () => {
+    jest.useFakeTimers();
+    try {
+      const { wrapper } = openMenu();
+      const editable = wrapper.findContentEditableElement()!.getElement();
+      press(editable, 'ArrowDown', KeyCode.down);
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      const polite = Array.from(document.querySelectorAll('[aria-live="polite"]')).map(element => element.textContent);
+      expect(polite).toContain('Alice');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe('placeholder accessibility', () => {
+  test('exposes the visible placeholder as aria-placeholder', () => {
+    const { wrapper } = renderTokenMode({ props: { tokens: [], placeholder: 'Ask a question' } });
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    expect(editable).toHaveAttribute('aria-placeholder', 'Ask a question');
+    expect(editable).toHaveAttribute('data-placeholder', 'Ask a question');
+  });
+
+  test('has no aria-placeholder once there is content', () => {
+    const { wrapper } = renderTokenMode({
+      props: { tokens: [{ type: 'text', value: 'hello' }], placeholder: 'Ask a question' },
+    });
+    const editable = wrapper.findContentEditableElement()!.getElement();
+    expect(editable).not.toHaveAttribute('aria-placeholder');
+  });
+
+  test('has no aria-placeholder without a placeholder', () => {
+    const { wrapper } = renderTokenMode({ props: { tokens: [] } });
+    expect(wrapper.findContentEditableElement()!.getElement()).not.toHaveAttribute('aria-placeholder');
+  });
+});
 
 describe('test-utils wrapper', () => {
   test('getValue returns text content from contentEditable', () => {
