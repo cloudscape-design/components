@@ -24,12 +24,15 @@ function setupTest(testFn: (page: ResizeAutosuggestPage) => Promise<void>) {
   return useBrowser(async browser => {
     const page = new ResizeAutosuggestPage(browser);
     await browser.url('/#/autosuggest/virtual-resize');
+    // The page is loaded lazily and `__shrinkComponent` is set while rendering, which can happen long before
+    // the commit. Calling it earlier would be dropped by React.
+    await page.waitForVisible(page.wrapper.toSelector());
     await testFn(page);
   });
 }
 
 describe(`Resizing virtual autosuggest`, () => {
-  (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+  test(
     'Should place second option lower, when the autosuggest becomes narrower',
     setupTest(async page => {
       await page.focusInput();
@@ -40,7 +43,7 @@ describe(`Resizing virtual autosuggest`, () => {
       expect(topBefore).toBeLessThan(topAfter);
     })
   );
-  (process.env.REACT_VERSION !== '18' ? test : test.skip)(
+  test(
     'Should place second option higher, when the autosuggest becomes wider',
     setupTest(async page => {
       await page.shrinkAutosuggest(true);
