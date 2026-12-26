@@ -146,7 +146,7 @@ export function DrawerImplementation({
   const trapFocus = focusBehavior?.trapFocus ?? showBackdrop;
 
   useEffect(() => {
-    if (!showBackdrop) {
+    if (!showBackdrop || open === false) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -156,7 +156,7 @@ export function DrawerImplementation({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [showBackdrop, handleClose]);
+  }, [showBackdrop, open, handleClose]);
 
   const drawer = (
     <div
