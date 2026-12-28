@@ -4,9 +4,11 @@ import React from 'react';
 import { render } from '@testing-library/react';
 
 import FormField, { FormFieldProps } from '../../../lib/components/form-field';
+import Link from '../../../lib/components/link';
 import createWrapper, { FormFieldWrapper } from '../../../lib/components/test-utils/dom';
 
 import screenreaderOnlyStyles from '../../../lib/components/internal/components/screenreader-only/styles.css.js';
+import linkStyles from '../../../lib/components/link/styles.css.js';
 import liveRegionStyles from '../../../lib/components/live-region/test-classes/styles.css.js';
 
 function renderFormField(props: FormFieldProps = {}) {
@@ -147,6 +149,35 @@ describe('FormField component', () => {
     });
     expect(wrapper.findConstraint()?.getElement()).toHaveTextContent(constraintText);
     expect(wrapper.findWarning()?.getElement()).toHaveTextContent(warningText);
+  });
+
+  describe('links', () => {
+    test.each([
+      { slot: 'description', finder: (wrapper: FormFieldWrapper) => wrapper.findDescription() },
+      { slot: 'constraintText', finder: (wrapper: FormFieldWrapper) => wrapper.findConstraint() },
+    ])('default to the primary variant and body-s font size in $slot', ({ slot, finder }) => {
+      const { wrapper } = renderFormField({ [slot]: <Link href="#">Learn more</Link> });
+      const link = finder(wrapper)!.findLink()!.getElement();
+      expect(link).toHaveClass(linkStyles['variant-primary'], linkStyles['font-size-body-s']);
+    });
+
+    test('keep an explicit variant and font size', () => {
+      const { wrapper } = renderFormField({
+        description: (
+          <Link href="#" variant="secondary" fontSize="body-m">
+            Learn more
+          </Link>
+        ),
+      });
+      const link = wrapper.findDescription()!.findLink()!.getElement();
+      expect(link).toHaveClass(linkStyles['variant-secondary'], linkStyles['font-size-body-m']);
+    });
+
+    test('keep the secondary variant and body-m font size in the control', () => {
+      const { wrapper } = renderFormField({ description: 'Description', children: <Link href="#">Open</Link> });
+      const link = wrapper.findControl()!.findLink()!.getElement();
+      expect(link).toHaveClass(linkStyles['variant-secondary'], linkStyles['font-size-body-m']);
+    });
   });
 
   describe('live-region', () => {

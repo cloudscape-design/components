@@ -1,0 +1,5 @@
+<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.5 1.5H13.5V14.4L10.75 13.1L8 14.4L5.25 13.1L2.5 14.4Z" class="stroke-linejoin-round awsui-icon-outline"/>
+<path d="M5 5H11" class="awsui-icon-line-1"/>
+<path d="M5 7.5H9" class="awsui-icon-line-2"/>
+</svg>

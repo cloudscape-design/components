@@ -8,9 +8,13 @@
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 @use '../internal/generated/custom-css-properties/index.scss' as custom-props;
 @use '../internal/styles/style-api' as style-api;
+@use '../internal/styles/utils/theming' as theming;
 
 $separator-color: awsui.$color-border-tabs-divider;
 $label-horizontal-spacing: awsui.$space-xs;
+// Below this width the tab list (including the pagination buttons) becomes hard to use,
+// so the header actions wrap onto their own line instead of squeezing it further.
+$scroll-container-min-inline-size: 200px;
 
 // Style API v2
 $header-tokens: style-api.resolve((divider-color, divider-width), carrier);
@@ -59,6 +63,9 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
 .tab-header-scroll-container {
   display: flex;
   flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-inline-size: min(100%, $scroll-container-min-inline-size);
   max-inline-size: 100%;
 }
 
@@ -156,9 +163,49 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
     align-items: center;
   }
 
+  // The x-small dismiss icon is shorter than the button's line box and is top-aligned by default,
+  // so center it vertically within the button.
+  & > .tabs-tab-dismiss > .tabs-tab-dismiss-button {
+    display: flex;
+    align-items: center;
+  }
+
   &.refresh > span:first-of-type {
     margin-inline-start: calc(-1 * awsui.$space-scaled-xs);
   }
+}
+
+@mixin active-indicator-surface {
+  block-size: style-api.value(
+    $tab-tokens,
+    active-indicator-width,
+    var(#{custom-props.$styleTabsActiveIndicatorWidth}, awsui.$border-active-width)
+  );
+  border-start-start-radius: style-api.value(
+    $tab-tokens,
+    active-indicator-border-radius,
+    var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
+  );
+  border-start-end-radius: style-api.value(
+    $tab-tokens,
+    active-indicator-border-radius,
+    var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
+  );
+  border-end-start-radius: style-api.value(
+    $tab-tokens,
+    active-indicator-border-radius,
+    var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
+  );
+  border-end-end-radius: style-api.value(
+    $tab-tokens,
+    active-indicator-border-radius,
+    var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
+  );
+  background: style-api.value(
+    $tab-tokens,
+    active-indicator-color,
+    var(#{custom-props.$styleTabsActiveIndicatorColor}, awsui.$color-border-tabs-underline)
+  );
 }
 
 .tabs-tab-header-container:not(.tabs-tab-disabled) {
@@ -169,40 +216,11 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
     inset-inline-start: 0;
     inline-size: calc(100% - 1px);
     inset-block-end: calc(-1 * #{awsui.$border-divider-section-width});
-    block-size: style-api.value(
-      $tab-tokens,
-      active-indicator-width,
-      var(#{custom-props.$styleTabsActiveIndicatorWidth}, awsui.$border-active-width)
-    );
     --awsui-style-active-indicator-color: inherit;
     --awsui-style-active-indicator-width: inherit;
     --awsui-style-active-indicator-border-radius: inherit;
-    border-start-start-radius: style-api.value(
-      $tab-tokens,
-      active-indicator-border-radius,
-      var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
-    );
-    border-start-end-radius: style-api.value(
-      $tab-tokens,
-      active-indicator-border-radius,
-      var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
-    );
-    border-end-start-radius: style-api.value(
-      $tab-tokens,
-      active-indicator-border-radius,
-      var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
-    );
-    border-end-end-radius: style-api.value(
-      $tab-tokens,
-      active-indicator-border-radius,
-      var(#{custom-props.$styleTabsActiveIndicatorBorderRadius}, awsui.$border-radius-tabs-focus-ring)
-    );
-    background: style-api.value(
-      $tab-tokens,
-      active-indicator-color,
-      var(#{custom-props.$styleTabsActiveIndicatorColor}, awsui.$color-border-tabs-underline)
-    );
     opacity: 0;
+    @include active-indicator-surface;
   }
 
   &.refresh {
@@ -212,9 +230,30 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
       }
     }
   }
+
+  @include theming.one-theme-only {
+    &:after {
+      content: none;
+    }
+  }
 }
 
-.tabs-tab:not(:last-child) {
+.tabs-active-indicator {
+  list-style: none;
+  padding-block: 0;
+  padding-inline: 0;
+  margin-block: 0;
+  margin-inline: 0;
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  opacity: 0;
+  pointer-events: none;
+  @include active-indicator-surface;
+}
+
+.tabs-tab:has(+ .tabs-tab) {
   & > .tabs-tab-header-container {
     margin-inline-end: calc(-1 * #{awsui.$border-divider-section-width});
     // This is the divider for the tab
@@ -324,7 +363,7 @@ $content-tokens: style-api.resolve(style-api.$focus-ring, carrier);
 }
 
 // Remediate focus shadow
-.tabs-tab:last-child {
+.tabs-tab:not(:has(+ .tabs-tab)) {
   margin-inline-end: 1px;
   scroll-margin-inline-end: 1px;
   & > .tabs-tab-header-container {

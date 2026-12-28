@@ -11,6 +11,7 @@ export namespace ExpandableSectionProps {
   }
 
   export type Variant = 'default' | 'footer' | 'container' | 'navigation' | 'stacked' | 'inline';
+  export type ShowHeaderDivider = boolean | 'always' | 'auto';
   export interface ChangeDetail {
     expanded: boolean;
   }
@@ -49,6 +50,19 @@ export interface ExpandableSectionProps extends BaseComponentProps {
    * @visualrefresh `stacked` variant
    * */
   variant?: ExpandableSectionProps.Variant;
+
+  /**
+   * Determines when a divider is shown between the header and the content:
+   * * `auto` - Uses the variant's default. The `default` and `inline` variants show the divider when the section is
+   *   expanded, and also when it is collapsed if the section has header actions. Other variants don't show a divider.
+   * * `true` - Shows the divider when the section is expanded.
+   * * `always` - Shows the divider when the section is expanded or collapsed. On `container` and `stacked`, the same
+   *   as `true`.
+   * * `false` - Doesn't show the divider.
+   *
+   * Use with the `default`, `inline`, `container`, and `stacked` variants.
+   */
+  showHeaderDivider?: ExpandableSectionProps.ShowHeaderDivider;
 
   /**
    * Determines whether the default padding around the content section is removed.

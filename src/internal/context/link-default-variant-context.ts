@@ -4,7 +4,7 @@ import { createContext } from 'react';
 
 import { LinkProps } from '../../link/interfaces';
 
-export const defaultValue: { defaultVariant: LinkProps.Variant } = {
+export const defaultValue: { defaultVariant: LinkProps.Variant; defaultFontSize?: LinkProps.FontSize } = {
   defaultVariant: 'secondary',
 };
 

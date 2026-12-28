@@ -13,6 +13,7 @@ import {
   Ref,
 } from '../../../lib/components/property-filter/interfaces';
 import createWrapper from '../../../lib/components/test-utils/dom';
+import { createDropdownGeometry, measureOptionsList } from '../../__tests__/dropdown-geometry-model';
 import { createDefaultProps } from './common';
 
 const states: Record<string, string> = {
@@ -140,6 +141,58 @@ describe('filtering input', () => {
     });
   });
 
+  describe('suggestions dropdown layout', () => {
+    // The real position calculation runs against a modelled geometry (see `measureOptionsList`). The dropdown is at
+    // least 300px wide and at most 465px. It is laid out again only when the step of entering a filter changes, or the
+    // entered text grows into the next 16 characters. `modelled` is the width of a dropdown laid out for the new text.
+    let geometry: ReturnType<typeof createDropdownGeometry>;
+    beforeEach(() => {
+      geometry = createDropdownGeometry({
+        trigger: { left: 100, top: 568, width: 400, height: 32 },
+        measureContent: measureOptionsList,
+      });
+    });
+    afterEach(() => geometry.restore());
+
+    const openWith = (text: string) => {
+      const { container, propertyFilterWrapper: wrapper } = renderComponent();
+      // Typing opens the dropdown, so its first layout is for this text.
+      act(() => wrapper.setInputValue(text));
+      expect(wrapper.findDropdown().findOpenDropdown()).not.toBeNull();
+      return { container, wrapper };
+    };
+
+    const checkLayout = (
+      _: string,
+      before: string,
+      after: string,
+      first: string,
+      applied: string,
+      modelled: string
+    ) => {
+      const { container, wrapper } = openWith(before);
+      expect(geometry.appliedLayout(container).inlineSize).toBe(first);
+      act(() => wrapper.setInputValue(after));
+      expect(geometry.appliedLayout(container).inlineSize).toBe(applied);
+
+      const fresh = openWith(after);
+      expect(geometry.appliedLayout(fresh.container).inlineSize).toBe(modelled);
+    };
+
+    describe('when the content key changes', () => {
+      test.each([
+        ['a free text to an operator step', 'rang', 'range', '300px', '347px', '347px'],
+        ['an operator to a property value step', 'string', 'string=', '401px', '305px', '305px'],
+      ])('the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s', checkLayout);
+    });
+
+    describe('when the content key remains unchanged', () => {
+      test.each([
+        ['the same free text step, without value suggestions', 'xyz', 'longfreetext', '300px', '300px', '317px'],
+      ])('the entered text moves from %s (%j to %j): width %s, then %s; laid out again it would be %s', checkLayout);
+    });
+  });
+
   test('can be focused using the property filter ref', () => {
     const focusRef: React.Ref<Ref> = { current: null };
     const { propertyFilterWrapper: wrapper } = renderComponent({ ref: focusRef });
@@ -198,14 +251,28 @@ describe('filtering input', () => {
         'default = value',
         'stringWithTag = String With Tag Value 1tag1tag2filteringTag1filteringTag2',
       ]);
-      // operator suggestions
+      // operator suggestions, and value suggestions that contain the property label
       act(() => wrapper.setInputValue('string'));
       expect(
         wrapper
           .findDropdown()
           .findOptions()
           .map(optionWrapper => optionWrapper.getElement().textContent)
-      ).toEqual(['string =Equals', 'string !=Does not equal', 'string :Contains', 'string !:Does not contain']);
+      ).toEqual([
+        'string =Equals',
+        'string !=Does not equal',
+        'string :Contains',
+        'string !:Does not contain',
+        'stringWithTag = String With Tag Value 1tag1tag2',
+      ]);
+      // operator suggestions only, once an operator is being typed
+      act(() => wrapper.setInputValue('string !'));
+      expect(
+        wrapper
+          .findDropdown()
+          .findOptions()
+          .map(optionWrapper => optionWrapper.getElement().textContent)
+      ).toEqual(['string !=Does not equal', 'string !:Does not contain']);
       // value suggestions
       act(() => wrapper.setInputValue('string:'));
       expect(
@@ -272,6 +339,44 @@ describe('filtering input', () => {
         'string-other !=Does not equal',
         'string-other :Contains',
         'string-other !:Does not contain',
+      ]);
+    });
+
+    test('keeps value suggestions of other properties, when the text equals a property label', () => {
+      const { propertyFilterWrapper: wrapper } = renderComponent({
+        filteringProperties: [
+          { key: 'type', propertyLabel: 'Workflow type', groupValuesLabel: 'Workflow type values' },
+          { key: 'customer', propertyLabel: 'Customer', groupValuesLabel: 'Customer values' },
+          { key: 'customer-id', propertyLabel: 'Customer ID', groupValuesLabel: 'Customer ID values' },
+        ],
+        filteringOptions: [
+          { propertyKey: 'type', value: 'CustomerOnboarding' },
+          { propertyKey: 'type', value: 'MigrateCustomer' },
+          { propertyKey: 'type', value: 'Backup' },
+          { propertyKey: 'customer', value: 'Acme' },
+        ],
+      });
+      const getOptions = () =>
+        wrapper
+          .findDropdown()
+          .findOptions()
+          .map(optionWrapper => optionWrapper.getElement().textContent);
+
+      act(() => wrapper.setInputValue('custome'));
+      expect(getOptions()).toEqual([
+        'Customer',
+        'Customer ID',
+        'Workflow type = CustomerOnboarding',
+        'Workflow type = MigrateCustomer',
+      ]);
+
+      // The typed property is not suggested again, but properties that contain its label and a space are.
+      act(() => wrapper.setInputValue('customer'));
+      expect(getOptions()).toEqual([
+        'Customer ID',
+        'Customer =Equals',
+        'Workflow type = CustomerOnboarding',
+        'Workflow type = MigrateCustomer',
       ]);
     });
 

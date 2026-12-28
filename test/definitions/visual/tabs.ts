@@ -21,6 +21,16 @@ const suite: TestSuite = {
       },
     },
     {
+      description: 'header actions stay next to overflowing tabs and wrap only in narrow containers',
+      path: 'tabs/header-actions-overflow',
+      screenshotType: 'screenshotArea',
+      configuration: { width: 1200, height: 1400 },
+      setup: async ({ page }) => {
+        // Wait for the effect that measures overflow and renders the pagination buttons.
+        await page.waitForJsTimers(500);
+      },
+    },
+    {
       description: 'focuses next tab header after clicking on tab header without an href',
       path: 'tabs/integration-test',
       screenshotType: 'screenshotArea',

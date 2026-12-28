@@ -161,6 +161,23 @@ describe('List - Sortable', () => {
     expect(wrapper.findItemByIndex(2)!.getElement()).toHaveTextContent('Item 2');
   });
 
+  test('cancels with Escape when an ancestor stops the key from reaching the document', async () => {
+    // React 17+ handles events at its root container, so the drag handle stopping Escape stops it there.
+    const { wrapper } = renderSortableList();
+    const stopEscape = (event: KeyboardEvent) => event.key === 'Escape' && event.stopPropagation();
+    wrapper.getElement().addEventListener('keydown', stopEscape);
+    const dragHandle = wrapper.findItemByIndex(1)!.findDragHandle()!.getElement();
+    pressKey(dragHandle, 'Space');
+    await expectAnnouncement('Picked up item at position 1 of 3');
+    pressKey(dragHandle, 'ArrowDown');
+    await expectAnnouncement('Moving item to position 2 of 3');
+    pressKey(dragHandle, 'Escape');
+    await expectAnnouncement('Reordering canceled');
+    expect(wrapper.findItemByIndex(1)!.getElement()).toHaveTextContent('Item 1');
+    expect(wrapper.findItemByIndex(2)!.getElement()).toHaveTextContent('Item 2');
+    wrapper.getElement().removeEventListener('keydown', stopEscape);
+  });
+
   test('can move an item with UAP buttons', async () => {
     const { wrapper } = renderSortableList();
     const dragHandle = wrapper.findItemByIndex(1)!.findDragHandle()!.getElement();
@@ -330,6 +347,19 @@ describe('List - Sortable', () => {
       await interact(() => pressKey(handle, 'Escape'));
 
       expect(canAutoScroll(outer)).toBe(true);
+    });
+
+    test('scrolls only the nearest scroll container when moving an item with the keyboard', async () => {
+      const { outer, handle } = renderInScrollContainers({ innerScrolls: false });
+      Object.defineProperty(outer, 'scrollHeight', { configurable: true, value: 1000 });
+      Object.defineProperty(outer, 'clientHeight', { configurable: true, value: 100 });
+      outer.scrollTo = jest.fn();
+
+      await interact(() => pressKey(handle, 'Space'));
+      await interact(() => pressKey(handle, 'ArrowDown'));
+
+      expect(outer.scrollTo).not.toHaveBeenCalled();
+      await interact(() => pressKey(handle, 'Escape'));
     });
 
     test('ignores ancestors that only scroll horizontally', async () => {

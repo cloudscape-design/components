@@ -41,7 +41,7 @@ const InternalLink = React.forwardRef(
   (
     {
       variant: providedVariant,
-      fontSize = 'body-m',
+      fontSize: providedFontSize,
       color = 'normal',
       external = false,
       target,
@@ -62,8 +62,9 @@ const InternalLink = React.forwardRef(
   ) => {
     checkSafeUrl('Link', href);
     const isButton = !href;
-    const { defaultVariant } = useContext(LinkDefaultVariantContext);
+    const { defaultVariant, defaultFontSize } = useContext(LinkDefaultVariantContext);
     const variant = providedVariant || defaultVariant;
+    const fontSize = providedFontSize ?? defaultFontSize ?? 'body-m';
     const specialStyles = ['top-navigation', 'link', 'recovery', 'info'];
     const hasSpecialStyle = specialStyles.indexOf(variant) > -1;
 

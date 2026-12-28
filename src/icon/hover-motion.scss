@@ -1447,6 +1447,50 @@ $icon-hover-motion: (
       ),
     ),
   ),
+  'group': (
+    (
+      part: 'awsui-icon-head-front',
+      duration: 450ms,
+      easing: $_ease-spring,
+      to: (
+        transform: translateX(0.9px),
+      ),
+    ),
+    (
+      part: 'awsui-icon-head-back',
+      duration: 450ms,
+      easing: $_ease-spring,
+      base: (
+        transition-delay: 70ms,
+      ),
+      to: (
+        transform: translateX(-0.9px),
+        transition-delay: 70ms,
+      ),
+    ),
+  ),
+  'group-active': (
+    (
+      part: 'awsui-icon-head-front',
+      duration: 450ms,
+      easing: $_ease-spring,
+      to: (
+        transform: translateX(0.9px),
+      ),
+    ),
+    (
+      part: 'awsui-icon-head-back',
+      duration: 450ms,
+      easing: $_ease-spring,
+      base: (
+        transition-delay: 70ms,
+      ),
+      to: (
+        transform: translateX(-0.9px),
+        transition-delay: 70ms,
+      ),
+    ),
+  ),
   'insert-row': (
     (
       part: 'awsui-icon-frame',
@@ -1610,6 +1654,54 @@ $icon-hover-motion: (
       ),
     ),
   ),
+  'pie-chart': (
+    (
+      part: 'awsui-icon-ring',
+      duration: 500ms,
+      easing: $_ease-spring,
+      origin: 8px 8px,
+      to: (
+        transform: scale(0.78),
+      ),
+    ),
+  ),
+  'receipt': (
+    (
+      part: 'awsui-icon-outline',
+      duration: 450ms,
+      easing: $_ease-spring,
+      origin: 8px 1.5px,
+      to: (
+        transform: scaleY(0.88),
+      ),
+    ),
+    (
+      part: 'awsui-icon-line-1',
+      duration: 350ms,
+      easing: cubic-bezier(0.4, 0, 0.2, 1),
+      origin: left center,
+      base: (
+        transform-box: fill-box,
+      ),
+      to: (
+        transform: scaleX(0.625),
+      ),
+    ),
+    (
+      part: 'awsui-icon-line-2',
+      duration: 350ms,
+      easing: cubic-bezier(0.4, 0, 0.2, 1),
+      origin: left center,
+      base: (
+        transform-box: fill-box,
+        transition-delay: 60ms,
+      ),
+      to: (
+        transform: scaleX(1.6),
+        transition-delay: 60ms,
+      ),
+    ),
+  ),
   'transcript': (
     (
       part: 'awsui-icon-line-top',
@@ -1627,6 +1719,26 @@ $icon-hover-motion: (
       origin: 4px 0,
       to: (
         transform: scaleX(1.6),
+      ),
+    ),
+  ),
+  'user-profile': (
+    (
+      part: 'awsui-icon-head',
+      duration: 450ms,
+      easing: $_ease-spring,
+      to: (
+        transform: translateY(0.8px),
+      ),
+    ),
+  ),
+  'user-profile-active': (
+    (
+      part: 'awsui-icon-head',
+      duration: 450ms,
+      easing: $_ease-spring,
+      to: (
+        transform: translateY(0.8px),
       ),
     ),
   ),

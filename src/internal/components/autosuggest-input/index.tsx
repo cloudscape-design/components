@@ -54,6 +54,7 @@ interface AutosuggestInputProps
   ariaActivedescendant?: string;
   dropdownExpanded?: boolean;
   dropdownContentKey?: string;
+  dropdownPreserveSideOnContentKeyChange?: boolean;
   dropdownContentFocusable?: boolean;
   dropdownContent?: React.ReactNode;
   dropdownFooter?: React.ReactNode;
@@ -106,6 +107,7 @@ const AutosuggestInput = React.forwardRef(
       clearAriaLabel,
       dropdownExpanded = true,
       dropdownContentKey,
+      dropdownPreserveSideOnContentKeyChange,
       dropdownContentFocusable = false,
       dropdownContent = null,
       dropdownFooter = null,
@@ -443,6 +445,7 @@ const AutosuggestInput = React.forwardRef(
         minWidth={getDropdownMinWidth({ expandToViewport, triggerWidth, dropdownWidth })}
         maxWidth={getBreakpointValue('xxs')} // AWSUI-19898
         contentKey={dropdownContentKey}
+        __preserveSideOnContentKeyChange={dropdownPreserveSideOnContentKeyChange}
         onFocus={handleFocus}
         onBlur={handleBlur}
         trigger={

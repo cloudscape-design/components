@@ -239,6 +239,7 @@ export const getDropdownPosition = ({
   stretchHeight = false,
   isMobile = false,
   maxHeight,
+  keepDropBlockStart,
 }: {
   triggerElement: HTMLElement;
   dropdownElement: HTMLElement;
@@ -250,6 +251,7 @@ export const getDropdownPosition = ({
   stretchHeight?: boolean;
   isMobile?: boolean;
   maxHeight?: number;
+  keepDropBlockStart?: boolean;
 }): DropdownPosition => {
   // Determine the space available around the dropdown that it can grow in
   const availableSpace = getAvailableSpace({
@@ -296,7 +298,8 @@ export const getDropdownPosition = ({
   }
 
   const dropBlockStart =
-    availableSpace.blockEnd < dropdownElement.offsetHeight && availableSpace.blockStart > availableSpace.blockEnd;
+    keepDropBlockStart ??
+    (availableSpace.blockEnd < dropdownElement.offsetHeight && availableSpace.blockStart > availableSpace.blockEnd);
   const availableHeight = dropBlockStart ? availableSpace.blockStart : availableSpace.blockEnd;
   // Try and crop the bottom item when all options can't be displayed, affordance for "there's more"
   const croppedHeight = Math.max(stretchHeight ? availableHeight : Math.floor(availableHeight / 31) * 31 + 16, 15);
@@ -316,7 +319,8 @@ const getInteriorDropdownPosition = (
   trigger: HTMLElement,
   dropdown: HTMLElement,
   overflowParents: ReadonlyArray<BoundingBox>,
-  isMobile?: boolean
+  isMobile?: boolean,
+  keepDropBlockStart?: boolean
 ): InteriorDropdownPosition => {
   const availableSpace = getInteriorAvailableSpace({ trigger, overflowParents, isMobile });
   const {
@@ -343,7 +347,8 @@ const getInteriorDropdownPosition = (
   const insetInlineStart = dropInlineStart ? 0 - inlineSize : triggerInlineSize;
 
   const dropBlockStart =
-    availableSpace.blockEnd < dropdown.offsetHeight && availableSpace.blockStart > availableSpace.blockEnd;
+    keepDropBlockStart ??
+    (availableSpace.blockEnd < dropdown.offsetHeight && availableSpace.blockStart > availableSpace.blockEnd);
   const insetBlockEnd = dropBlockStart ? parentDropdownBlockStart + parentDropdownHeight - triggerBlockEnd : 0;
   const availableHeight = dropBlockStart ? availableSpace.blockStart : availableSpace.blockEnd;
   // Try and crop the bottom item when all options can't be displayed, affordance for "there's more"
@@ -372,7 +377,8 @@ export const calculatePosition = (
   isMobile: boolean,
   minWidth?: DropdownWidthConstraint,
   maxWidth?: DropdownWidthConstraint,
-  maxHeight?: number
+  maxHeight?: number,
+  keepDropBlockStart?: boolean
 ): [DropdownPosition, LogicalDOMRect] => {
   // cleaning previously assigned values,
   // so that they are not reused in case of screen resize and similar events
@@ -393,7 +399,7 @@ export const calculatePosition = (
     canExpandOutsideViewport: stretchHeight,
   });
   const position: DropdownPosition | InteriorDropdownPosition = interior
-    ? getInteriorDropdownPosition(triggerElement, dropdownElement, overflowParents, isMobile)
+    ? getInteriorDropdownPosition(triggerElement, dropdownElement, overflowParents, isMobile, keepDropBlockStart)
     : getDropdownPosition({
         triggerElement,
         dropdownElement,
@@ -405,6 +411,7 @@ export const calculatePosition = (
         stretchHeight,
         isMobile,
         maxHeight,
+        keepDropBlockStart,
       });
 
   const triggerBox = getLogicalBoundingClientRect(triggerElement);

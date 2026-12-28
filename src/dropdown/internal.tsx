@@ -37,6 +37,7 @@ export interface InternalDropdownProps
     InternalBaseComponentProps {
   onMouseDown?: React.MouseEventHandler;
   contentKey?: string;
+  __preserveSideOnContentKeyChange?: boolean;
   dropdownId?: string;
   dropdownContentId?: string;
   stretchHeight?: boolean;
@@ -232,6 +233,7 @@ const InternalDropdown = ({
   onFocusLeave,
   onEscape,
   contentKey,
+  __preserveSideOnContentKeyChange = false,
   dropdownContentId,
   ariaRole,
   ariaLabel,
@@ -251,6 +253,8 @@ const InternalDropdown = ({
   const verticalContainerRef = useRef<HTMLDivElement>(null);
   // To keep track of the initial position (drop up/down) which is kept the same during fixed repositioning
   const fixedPosition = useRef<DropdownPosition | null>(null);
+  // Whether the last calculated position opened above the trigger, for portal and non-portal dropdowns alike
+  const lastDropBlockStart = useRef<boolean>();
 
   // Use external trigger ref if provided, otherwise use internal ref
   const triggerRef = externalTriggerRef || internalTriggerRef;
@@ -280,6 +284,7 @@ const InternalDropdown = ({
     target: HTMLDivElement,
     verticalContainer: HTMLDivElement
   ) => {
+    lastDropBlockStart.current = position.dropBlockStart;
     verticalContainer.style.maxBlockSize = position.blockSize;
 
     // Only apply occupy-entire-width when matching trigger width exactly and not in portal mode
@@ -397,9 +402,32 @@ const InternalDropdown = ({
 
   useResizeObserver(() => dropdownRef.current, fixStretching);
 
+  const previousLayout = useRef({ open: false, interior, matchTriggerWidth, isMobile, expandToViewport });
   useLayoutEffect(() => {
+    // When an opted-in dropdown is re-laid out only because its content changed, keep it above or below the trigger.
+    const previous = previousLayout.current;
+    previousLayout.current = { open: !!open, interior, matchTriggerWidth, isMobile, expandToViewport };
+    let keepDropBlockStart =
+      __preserveSideOnContentKeyChange &&
+      open &&
+      previous.open &&
+      previous.interior === interior &&
+      previous.matchTriggerWidth === matchTriggerWidth &&
+      previous.isMobile === isMobile &&
+      previous.expandToViewport === expandToViewport
+        ? lastDropBlockStart.current
+        : undefined;
     const onDropdownOpen = () => {
       if (open && dropdownRef.current && triggerRef.current && verticalContainerRef.current) {
+        // Recalculating the position clamps the scroll offset of the list, so restore it afterwards.
+        // The offsets are read before and restored after the content is forced onto single lines, which shrinks it.
+        const scrolled =
+          keepDropBlockStart === undefined
+            ? []
+            : [verticalContainerRef.current, ...Array.from(verticalContainerRef.current.querySelectorAll('*'))]
+                .filter(element => element.scrollTop > 0)
+                .map(element => [element, element.scrollTop] as const);
+
         if (scrollable) {
           dropdownRef.current.classList.add(styles.nowrap);
         }
@@ -417,15 +445,18 @@ const InternalDropdown = ({
             isMobile,
             minWidth,
             maxWidth,
-            maxHeight
+            maxHeight,
+            keepDropBlockStart
           ),
           dropdownRef.current,
           verticalContainerRef.current
         );
+        keepDropBlockStart = undefined;
 
         if (scrollable) {
           dropdownRef.current.classList.remove(styles.nowrap);
         }
+        scrolled.forEach(([element, scrollTop]) => (element.scrollTop = scrollTop));
       }
     };
     onDropdownOpen();

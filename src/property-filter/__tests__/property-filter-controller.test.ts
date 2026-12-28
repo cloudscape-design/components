@@ -405,6 +405,25 @@ describe('getAutosuggestOptions', () => {
     // `filterText` should match `value` property of operator suggestions for autosuggest filtering to work
     expect(actual).toEqual(expected);
   });
+  test('returns operator and value suggestions, when the filtering text equals a property label', () => {
+    const parsedText: ParsedText = {
+      step: 'operator',
+      operatorPrefix: '',
+      property: filteringProperties[0],
+    };
+    const expected = {
+      filterText: 'string',
+      options: [...expectedOperatorSuggestions, ...expectedValueSuggestions],
+    };
+    const actual = getAutosuggestOptions(
+      parsedText,
+      filteringProperties,
+      filteringOptions,
+      customGroupText,
+      i18nStrings
+    );
+    expect(actual).toEqual(expected);
+  });
   test('returns value suggestions for a given property, when the filteringText starts with this property`s labels followed by a completed operator', () => {
     const parsedText: ParsedText = {
       step: 'property',

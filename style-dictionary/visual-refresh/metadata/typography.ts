@@ -171,6 +171,8 @@ const metadata: StyleDictionary.MetadataIndex = {
   },
   letterSpacingBodyS: {
     description: 'The default letter spacing for small body text.',
+    themeable: true,
+    public: true,
   },
   letterSpacingDisplayL: {
     description: 'The default letter spacing for large display text.',

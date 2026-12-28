@@ -151,6 +151,26 @@ const permutations = createPermutations<FormFieldProps>([
       'LongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableTextLongUnbreakableText',
     ],
   },
+  {
+    label: ['Normal label'],
+    description: [
+      <>
+        Plain link in the description{' '}
+        <Link external={true} href="#">
+          External link
+        </Link>
+      </>,
+    ],
+    constraintText: [
+      <>
+        Plain link in the constraint text{' '}
+        <Link external={true} href="#">
+          External link
+        </Link>
+      </>,
+    ],
+    children: [<Input value="" onChange={() => {}} />],
+  },
 ]);
 /* eslint-enable react/jsx-key */
 

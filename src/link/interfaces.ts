@@ -32,6 +32,7 @@ export interface LinkProps extends BaseComponentProps {
    * - Alert
    * - Popover
    * - Help Panel (main `content` only)
+   * - Form field (`description` and `constraintText` only)
    */
   variant?: LinkProps.Variant;
 
