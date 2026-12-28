@@ -40,7 +40,7 @@ git grep -n -e 'spaceSegmentGap' -e 'space-segment-gap'
 4. **Use visual contexts, not variant tokens.** When a component looks different inside another (for example inside a flashbar), override the base token in that context file. Don't add `...InFlash`-style tokens.
 5. **Theme differences go in values, not names or selectors.** Token names never contain a theme (`OneTheme`, `RefreshOnly`). Give each theme its own value instead of a `one-theme-only` SCSS rule; if a scoped rule is unavoidable, comment why.
 6. **Don't retune shared tokens for one component.** Changing a shared token changes every component that uses it. Add component tokens instead.
-7. **Values must pass the theming schema.** A themeable token's default must be a value builders could also set. `currentColor` is rejected.
+7. **Values must pass the theming schema.** A themeable token's default must be a value builders could also set.
 8. **Public tokens are forever.** Never rename, remove or make private a public token, or change what it means. Renames are free only while a token is private, so fix the name before publishing.
 9. **Descriptions are public docs.** One sentence on where the token applies. Don't imply a component prop or feature that doesn't exist.
 10. **No new dev pages for token changes.** Updating an existing `pages/theming/` page is optional too.
