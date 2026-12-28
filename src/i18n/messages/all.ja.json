@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "項目の選択"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "カルーセル",
+    "i18nStrings.itemAriaRoleDescription": "スライド",
+    "i18nStrings.nextButtonAriaLabel": "次のページ",
+    "i18nStrings.pageIndicatorAriaLabel": "{pageNumber} ページ",
+    "i18nStrings.pageIndicatorsAriaLabel": "表示するページを選択",
+    "i18nStrings.pagesCompactText": "{currentPage}/{pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "自動ローテーションを一時停止",
+    "i18nStrings.playButtonAriaLabel": "自動ローテーションを開始",
+    "i18nStrings.previousButtonAriaLabel": "前のページ"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "行 {row}、列 {column}",
     "i18nStrings.cursorPositionAriaLabel": "カーソルは行 {row}",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "期間の入力",
     "i18nStrings.customRelativeRangeOptionDescription": "過去のカスタム範囲を設定",
     "i18nStrings.customRelativeRangeOptionLabel": "カスタム範囲",
+    "i18nStrings.customRelativeRangeTriggerLabel": "カスタム",
     "i18nStrings.customRelativeRangeUnitLabel": "時間の単位",
     "i18nStrings.dateConstraintText": "日付には YYYY/MM/DD を使用します。",
     "i18nStrings.datePlaceholder": "YYYY-MM-DD",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "終了時刻",
     "i18nStrings.errorIconAriaLabel": "エラー",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {直近 {amount} 日間} other {直近 {amount} 日間} zero {直近 {amount} 日間}}} hour {{amount, plural, one {直近 {amount} 時間} other {直近 {amount} 時間} zero {直近 {amount} 時間}}} minute {{amount, plural, one {直近 {amount} 分間} other {直近 {amount} 分間} zero {直近 {amount} 分間}}} month {{amount, plural, one {直近 {amount} か月間} other {直近 {amount} か月間} zero {直近 {amount} か月間}}} second {{amount, plural, one {直近 {amount} 秒間} other {直近 {amount} 秒間} zero {直近 {amount} 秒間}}} week {{amount, plural, one {直近 {amount} 週間} other {直近 {amount} 週間} zero {直近 {amount} 週間}}} year {{amount, plural, one {直近 {amount} 年間} other {直近 {amount} 年間} zero {直近 {amount} 年間}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount}日} hour {{amount}時間} minute {{amount}分} month {{amount}か月} second {{amount}秒} week {{amount}週間} year {{amount}年} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {直近の {range}} other {直近の {range}}}} hour {{amount, plural, one {直近の {range}} other {直近の {range}}}} minute {{amount, plural, one {直近の {range}} other {直近の {range}}}} month {{amount, plural, one {直近の {range}} other {直近の {range}}}} second {{amount, plural, one {直近の {range}} other {直近の {range}}}} week {{amount, plural, one {直近の {range}} other {直近の {range}}}} year {{amount, plural, one {直近の {range}} other {直近の {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {日間} other {日間} zero {日間}}} hour {{amount, plural, one {時間} other {時間} zero {時間}}} minute {{amount, plural, one {分間} other {分間} zero {分間}}} month {{amount, plural, one {か月間} other {か月間} zero {か月間}}} second {{amount, plural, one {秒間} other {秒間} zero {秒間}}} week {{amount, plural, one {週間} other {週間} zero {週間}}} year {{amount, plural, one {年間} other {年間} zero {年間}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "クイック範囲",
     "i18nStrings.isoDateConstraintText": "日付には YYYY-MM-DD を使用します。",
     "i18nStrings.isoDatePlaceholder": "YYYY-MM-DD",
     "i18nStrings.isoDateTimeConstraintText": "日付には YYYY-MM-DD を使用します。時刻には 24 時間形式を使用します。",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "グループに {token__propertyLabel}{token__operator}{token__value} フィルターを追加",
     "i18nStrings.tokenEditorAddNewTokenLabel": "新しいフィルターを追加",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "フィルターアクションを追加",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "フィルターのプロパティ",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "アクションをフィルタリングし、{token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "フィルターを取り外し、{token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "グループからフィルターを取り外す",
     "i18nStrings.tokenEditorTokenRemoveLabel": "フィルターを取り外す",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "値をフィルタリング",
     "i18nStrings.tokenLimitShowFewer": "少なく表示",
     "i18nStrings.tokenLimitShowMore": "さらに表示",
     "i18nStrings.valueText": "値"

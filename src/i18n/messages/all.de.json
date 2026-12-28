@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "Elementauswahl"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "Karussell",
+    "i18nStrings.itemAriaRoleDescription": "Folie",
+    "i18nStrings.nextButtonAriaLabel": "Nächste Seite",
+    "i18nStrings.pageIndicatorAriaLabel": "Seite {pageNumber}",
+    "i18nStrings.pageIndicatorsAriaLabel": "Anzuzeigende Seite wählen",
+    "i18nStrings.pagesCompactText": "{currentPage} von {pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "Automatische Drehung pausieren",
+    "i18nStrings.playButtonAriaLabel": "Automatische Drehung starten",
+    "i18nStrings.previousButtonAriaLabel": "Vorherige Seite"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "Ln {row}, Col {column}",
     "i18nStrings.cursorPositionAriaLabel": "Cursor in Zeile {row}",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "Dauer eingeben",
     "i18nStrings.customRelativeRangeOptionDescription": "Benutzerdefinierten Bereich in der Vergangenheit festlegen",
     "i18nStrings.customRelativeRangeOptionLabel": "Benutzerdefinierter Bereich",
+    "i18nStrings.customRelativeRangeTriggerLabel": "Benutzerdefiniert",
     "i18nStrings.customRelativeRangeUnitLabel": "Zeiteinheit",
     "i18nStrings.dateConstraintText": "Verwenden Sie für Datum JJJJ/MM/TT.",
     "i18nStrings.datePlaceholder": "JJJJ-MM-TT",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "Endzeit",
     "i18nStrings.errorIconAriaLabel": "Fehler",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {Letzter {amount} Tag} other {Letzte {amount} Tage} zero {Letzte {amount} Tage}}} hour {{amount, plural, one {Letzte {amount} Stunde} other {Letzte {amount} Stunden} zero {Letzte {amount} Stunden}}} minute {{amount, plural, one {Letzte {amount} Minute} other {Letzte {amount} Minuten} zero {Letzte {amount} Minuten}}} month {{amount, plural, one {Letzter {amount} Monat} other {Letzte {amount} Monate} zero {Letzte {amount} Monate}}} second {{amount, plural, one {Letzte {amount} Sekunde} other {Letzte {amount} Sekunden} zero {Letzte {amount} Sekunden}}} week {{amount, plural, one {Letzte {amount} Woche} other {Letzte {amount} Wochen} zero {Letzte {amount} Wochen}}} year {{amount, plural, one {Letztes {amount} Jahr} other {Letzte {amount} Jahre} zero {Letzte {amount} Jahre}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount} d} hour {{amount} h} minute {{amount} min} month {{amount} Mon.} second {{amount} s} week {{amount} W.} year {{amount} J.} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {Letzter {range}} other {Letzte {range}}}} hour {{amount, plural, one {Letzte {range}} other {Letzte {range}}}} minute {{amount, plural, one {Letzte {range}} other {Letzte {range}}}} month {{amount, plural, one {Letzter {range}} other {Letzte {range}}}} second {{amount, plural, one {Letzte {range}} other {Letzte {range}}}} week {{amount, plural, one {Letzte {range}} other {Letzte {range}}}} year {{amount, plural, one {Letztes {range}} other {Letzte {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {Tag} other {Tage} zero {Tage}}} hour {{amount, plural, one {Stunde} other {Stunden} zero {Stunden}}} minute {{amount, plural, one {Minute} other {Minuten} zero {Minuten}}} month {{amount, plural, one {Monat} other {Monate} zero {Monate}}} second {{amount, plural, one {Sekunde} other {Sekunden} zero {Sekunden}}} week {{amount, plural, one {Woche} other {Wochen} zero {Wochen}}} year {{amount, plural, one {Jahr} other {Jahre} zero {Jahre}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "Schnellauswahl für Zeiträume",
     "i18nStrings.isoDateConstraintText": "Verwenden Sie für das Datum das Format JJJJ-MM-TT.",
     "i18nStrings.isoDatePlaceholder": "JJJJ-MM-TT",
     "i18nStrings.isoDateTimeConstraintText": "Verwenden Sie für das Datum das Format JJJJ-MM-TT. Verwenden Sie für die Zeit das 24-Stunden-Format.",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "Filter {token__propertyLabel} {token__operator} {token__value} zur Gruppe hinzufügen",
     "i18nStrings.tokenEditorAddNewTokenLabel": "Neuen Filter hinzufügen",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "Filteraktionen hinzufügen",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "Eigenschaften filtern",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "Filteraktionen, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "Filter entfernen, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "Filter aus Gruppe entfernen",
     "i18nStrings.tokenEditorTokenRemoveLabel": "Filter entfernen",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "Filterwerte",
     "i18nStrings.tokenLimitShowFewer": "Weniger anzeigen",
     "i18nStrings.tokenLimitShowMore": "Mehr anzeigen",
     "i18nStrings.valueText": "Wert"

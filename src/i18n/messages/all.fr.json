@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "Sélection de l’élément"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "carrousel",
+    "i18nStrings.itemAriaRoleDescription": "diapositive",
+    "i18nStrings.nextButtonAriaLabel": "Page suivante",
+    "i18nStrings.pageIndicatorAriaLabel": "Page {pageNumber}",
+    "i18nStrings.pageIndicatorsAriaLabel": "Choisir la page à afficher",
+    "i18nStrings.pagesCompactText": "{currentPage} sur {pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "Mettre en pause la rotation automatique",
+    "i18nStrings.playButtonAriaLabel": "Démarrer la rotation automatique",
+    "i18nStrings.previousButtonAriaLabel": "Page précédente"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "Lig {row}, Col {column}",
     "i18nStrings.cursorPositionAriaLabel": "Curseur sur la ligne {row}",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "Saisir une durée",
     "i18nStrings.customRelativeRangeOptionDescription": "Définir une plage personnalisée dans le passé",
     "i18nStrings.customRelativeRangeOptionLabel": "Plage personnalisée",
+    "i18nStrings.customRelativeRangeTriggerLabel": "Personnalisé",
     "i18nStrings.customRelativeRangeUnitLabel": "Unité de temps",
     "i18nStrings.dateConstraintText": "Pour la date, utilisez le format AAAA/MM/JJ.",
     "i18nStrings.datePlaceholder": "AAAA-MM-JJ",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "Heure de fin",
     "i18nStrings.errorIconAriaLabel": "Erreur",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {Dernier {amount} jour} other {Derniers {amount} jours} zero {Derniers {amount} jours}}} hour {{amount, plural, one {Dernière {amount} heure} other {Dernières {amount} heures} zero {Dernières {amount} heures}}} minute {{amount, plural, one {Dernière {amount} minute} other {Dernières {amount} minutes} zero {Dernières {amount} minutes}}} month {{amount, plural, one {Dernier {amount} mois} other {Derniers {amount} mois} zero {Derniers {amount} mois}}} second {{amount, plural, one {Dernière {amount} seconde} other {Dernières {amount} secondes} zero {Dernières {amount} secondes}}} week {{amount, plural, one {Dernière {amount} semaine} other {Dernières {amount} semaines} zero {Dernières {amount} semaines}}} year {{amount, plural, one {Dernière {amount} année} other {Dernières {amount} années} zero {Dernières {amount} années}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount}j} hour {{amount}h} minute {{amount}min} month {{amount}m} second {{amount}s} week {{amount}sem} year {{amount}a} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {Dernier {range}} other {Derniers {range}}}} hour {{amount, plural, one {Dernière {range}} other {Dernières {range}}}} minute {{amount, plural, one {Dernière {range}} other {Dernières {range}}}} month {{amount, plural, one {Dernier {range}} other {Derniers {range}}}} second {{amount, plural, one {Dernière {range}} other {Dernières {range}}}} week {{amount, plural, one {Dernière {range}} other {Dernières {range}}}} year {{amount, plural, one {Dernier {range}} other {Derniers {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {jour} other {jours} zero {jours}}} hour {{amount, plural, one {heure} other {heures} zero {heures}}} minute {{amount, plural, one {minute} other {minutes} zero {minutes}}} month {{amount, plural, one {mois} other {mois} zero {mois}}} second {{amount, plural, one {seconde} other {secondes} zero {secondes}}} week {{amount, plural, one {semaine} other {semaines} zero {semaines}}} year {{amount, plural, one {année} other {années} zero {années}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "Plages rapides",
     "i18nStrings.isoDateConstraintText": "Pour la date, utilisez le format AAAA-MM-JJ.",
     "i18nStrings.isoDatePlaceholder": "AAAA-MM-JJ",
     "i18nStrings.isoDateTimeConstraintText": "Pour la date, utilisez le format AAAA-MM-JJ. Pour l’heure, utilisez le format 24 heures.",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "Ajouter le filtre {token__propertyLabel} {token__operator} {token__value} au groupe",
     "i18nStrings.tokenEditorAddNewTokenLabel": "Ajouter un nouveau filtre",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "Ajouter des actions de filtrage",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "Filtrer les propriétés",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "Actions de filtrage, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "Supprimer le filtre, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "Supprimer le filtre du groupe",
     "i18nStrings.tokenEditorTokenRemoveLabel": "Supprimer le filtre",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "Valeurs de filtre",
     "i18nStrings.tokenLimitShowFewer": "Afficher moins",
     "i18nStrings.tokenLimitShowMore": "Afficher plus",
     "i18nStrings.valueText": "Valeur"

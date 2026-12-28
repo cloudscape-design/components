@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "Öge seçimi"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "döngü",
+    "i18nStrings.itemAriaRoleDescription": "slayt",
+    "i18nStrings.nextButtonAriaLabel": "Sonraki sayfa",
+    "i18nStrings.pageIndicatorAriaLabel": "Sayfa {pageNumber}",
+    "i18nStrings.pageIndicatorsAriaLabel": "Görüntülenecek sayfayı seçin",
+    "i18nStrings.pagesCompactText": "{currentPage} / {pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "Otomatik döndürmeyi duraklat",
+    "i18nStrings.playButtonAriaLabel": "Otomatik döndürmeyi başlat",
+    "i18nStrings.previousButtonAriaLabel": "Önceki sayfa"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "Satır {row}, Sütun {column}",
     "i18nStrings.cursorPositionAriaLabel": "İmleç {row}. satırda",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "Bir süre girin",
     "i18nStrings.customRelativeRangeOptionDescription": "Geçmişte özel bir aralık belirleyin",
     "i18nStrings.customRelativeRangeOptionLabel": "Özel aralık",
+    "i18nStrings.customRelativeRangeTriggerLabel": "Özel",
     "i18nStrings.customRelativeRangeUnitLabel": "Zaman birimi",
     "i18nStrings.dateConstraintText": "Tarih için YYYY/AA/GG kullanın.",
     "i18nStrings.datePlaceholder": "YYYY-AA-GG",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "Bitiş zamanı",
     "i18nStrings.errorIconAriaLabel": "Hata",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {Son {amount} gün} other {Son {amount} gün} zero {Son {amount} gün}}} hour {{amount, plural, one {Son {amount} saat} other {Son {amount} saat} zero {Son {amount} saat}}} minute {{amount, plural, one {Son {amount} dakika} other {Son {amount} dakika} zero {Son {amount} dakika}}} month {{amount, plural, one {Son {amount} ay} other {Son {amount} ay} zero {Son {amount} ay}}} second {{amount, plural, one {Son {amount} saniye} other {Son {amount} saniye} zero {Son {amount} saniye}}} week {{amount, plural, one {Son {amount} hafta} other {Son {amount} hafta} zero {Son {amount} hafta}}} year {{amount, plural, one {Son {amount} yıl} other {Son {amount} yıl} zero {Son {amount} yıl}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount} g.} hour {{amount} sa.} minute {{amount} dk.} month {{amount} ay} second {{amount} sn.} week {{amount} h.} year {{amount} y.} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {Son {range}} other {Son {range}}}} hour {{amount, plural, one {Son {range}} other {Son {range}}}} minute {{amount, plural, one {Son {range}} other {Son {range}}}} month {{amount, plural, one {Son {range}} other {Son {range}}}} second {{amount, plural, one {Son {range}} other {Son {range}}}} week {{amount, plural, one {Son {range}} other {Son {range}}}} year {{amount, plural, one {Son {range}} other {Son {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {gün} other {gün} zero {gün}}} hour {{amount, plural, one {saat} other {saat} zero {saat}}} minute {{amount, plural, one {dakika} other {dakika} zero {dakika}}} month {{amount, plural, one {ay} other {ay} zero {ay}}} second {{amount, plural, one {saniye} other {saniye} zero {saniye}}} week {{amount, plural, one {hafta} other {hafta} zero {hafta}}} year {{amount, plural, one {yıl} other {yıl} zero {yıl}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "Hızlı aralıklar",
     "i18nStrings.isoDateConstraintText": "Tarih için YYYYY-AA-GG kullanın.",
     "i18nStrings.isoDatePlaceholder": "YYYY-AA-GG",
     "i18nStrings.isoDateTimeConstraintText": "Tarih için YYYY-AA-GG kullanın. Zaman için 24 saat biçimini kullanın.",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "{token__propertyLabel} {token__operator} {token__value} filtresini gruba ekle",
     "i18nStrings.tokenEditorAddNewTokenLabel": "Yeni filtre ekle",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "Filtre ekleme eylemleri",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "Özellikleri filtrele",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "Filtre eylemleri, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "{token__formattedText} filtresini kaldır",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "Filtreyi gruptan kaldır",
     "i18nStrings.tokenEditorTokenRemoveLabel": "Filtreyi kaldır",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "Değerleri filtrele",
     "i18nStrings.tokenLimitShowFewer": "Daha az göster",
     "i18nStrings.tokenLimitShowMore": "Daha fazla göster",
     "i18nStrings.valueText": "Değer"
