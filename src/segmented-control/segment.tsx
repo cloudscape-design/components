@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { useMergeRefs } from '@cloudscape-design/component-toolkit/internal';
 
 import InternalIcon from '../icon/internal';
+import { useComplexContentElement } from '../internal/components/interactive-grid-content/complex-content-scope';
 import useHiddenDescription from '../internal/hooks/use-hidden-description';
 import { useVisualRefresh } from '../internal/hooks/use-visual-mode';
 import { getStyleClassName } from '../internal/utils/style-slot';
@@ -49,6 +50,7 @@ export const Segment = React.forwardRef(
     ref: React.Ref<HTMLButtonElement>
   ) => {
     const buttonRef = useRef<HTMLElement>(null);
+    const { tabIndex: segmentTabIndex } = useComplexContentElement(buttonRef, { tabIndex });
     const [showTooltip, setShowTooltip] = useState(false);
     const isDisabledWithReason = disabled && !!disabledReason;
 
@@ -73,7 +75,7 @@ export const Segment = React.forwardRef(
         disabled={disabled && !disabledReason}
         aria-disabled={isDisabledWithReason ? 'true' : undefined}
         type="button"
-        tabIndex={tabIndex}
+        tabIndex={segmentTabIndex}
         aria-pressed={isActive ? 'true' : 'false'}
         aria-label={!text ? iconAlt : undefined}
         onFocus={isDisabledWithReason ? () => setShowTooltip(true) : undefined}

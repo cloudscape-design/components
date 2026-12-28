@@ -7,6 +7,7 @@ import { useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/inte
 
 import { useInternalI18n } from '../i18n/context';
 import { getBaseProps } from '../internal/base-component/index.js';
+import { useComplexContentElement } from '../internal/components/interactive-grid-content/complex-content-scope';
 import { useFormFieldContext } from '../internal/context/form-field-context.js';
 import { fireNonCancelableEvent } from '../internal/events/index.js';
 import customCssProps from '../internal/generated/custom-css-properties/index.js';
@@ -55,6 +56,9 @@ export default function InternalSlider({
   const i18n = useInternalI18n('slider');
 
   const handleRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Safari does not make a range input focusable without an explicit tab index.
+  const { tabIndex } = useComplexContentElement(inputRef, { tabIndex: 0 });
   const [showTooltip, setShowTooltip] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const labelsId = useUniqueId('labels');
@@ -199,8 +203,8 @@ export default function InternalSlider({
         )}
 
         <input
-          // we need to add this because input[type=range] isn't natively focusable in Safari.
-          tabIndex={0}
+          ref={inputRef}
+          tabIndex={tabIndex}
           aria-label={ariaLabel}
           // aria-labelledby has precedence over aria-label in accessible name calculation.
           // When aria-label is provided for Input, it should override aria-labelledBy from form-field context.
