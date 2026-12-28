@@ -28,6 +28,5 @@ export const AppLayoutWidgetizedState = createWidgetizedAppLayoutState(
 );
 export const loadFormatter = () => Promise.resolve(null);
 
-export const reportAppLayoutError = (detail: { error: Error; appLayoutPart: string }): void => {
-  console.log('reportAppLayoutError: ', detail);
-};
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const reportAppLayoutError = (detail: { error: Error; appLayoutPart: string }): void => {};
