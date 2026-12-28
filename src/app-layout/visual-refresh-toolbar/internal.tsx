@@ -27,3 +27,7 @@ export const AppLayoutWidgetizedState = createWidgetizedAppLayoutState(
   createLoadableComponent(AppLayoutStateImplementation)
 );
 export const loadFormatter = () => Promise.resolve(null);
+
+export const reportAppLayoutError = (detail: { error: Error; appLayoutPart: string }): void => {
+  console.log('reportAppLayoutError: ', detail);
+};

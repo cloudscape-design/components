@@ -5,6 +5,7 @@ import React, { Component, createContext, useContext, useState } from 'react';
 
 import { useMergeRefs } from '@cloudscape-design/component-toolkit/internal';
 
+import { reportAppLayoutError } from '../app-layout/visual-refresh-toolbar/internal';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { metrics } from '../internal/metrics';
 import { SomeRequired } from '../internal/types';
@@ -111,6 +112,7 @@ export function AppLayoutBuiltInErrorBoundary({
           appLayoutPart: appLayoutPart ?? '',
         });
         console.log(`[AwsUiAppLayoutError] appLayoutPart=${appLayoutPart ?? ''}`, error?.error);
+        reportAppLayoutError({ error: error.error, appLayoutPart: appLayoutPart ?? '' });
       }}
     >
       <ErrorBoundariesContext.Provider value={{ ...context, suppressed: nextSuppressed, renderFallback }}>

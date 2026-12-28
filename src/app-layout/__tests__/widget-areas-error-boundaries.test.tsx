@@ -4,6 +4,7 @@ import React from 'react';
 import { act, render } from '@testing-library/react';
 
 import AppLayout from '../../../lib/components/app-layout';
+import { reportAppLayoutError } from '../../../lib/components/app-layout/visual-refresh-toolbar/internal';
 import ErrorBoundary from '../../../lib/components/error-boundary';
 import { metrics } from '../../../lib/components/internal/metrics';
 import awsuiPlugins from '../../../lib/components/internal/plugins';
@@ -12,6 +13,11 @@ import * as awsuiWidgetPlugins from '../../../lib/components/internal/plugins/wi
 import * as awsuiWidgetInternal from '../../../lib/components/internal/plugins/widget/core';
 import createWrapper, { ErrorBoundaryWrapper } from '../../../lib/components/test-utils/dom';
 import { describeEachAppLayout, getGlobalDrawersTestUtils } from './utils';
+
+jest.mock('../../../lib/components/app-layout/visual-refresh-toolbar/internal', () => ({
+  ...jest.requireActual('../../../lib/components/app-layout/visual-refresh-toolbar/internal'),
+  reportAppLayoutError: jest.fn(),
+}));
 
 const drawerDefaults: DrawerConfig = {
   id: 'test',
@@ -114,6 +120,9 @@ describe('AppLayout error boundaries: errors in different areas does not crash t
             .filter(call => call[0] === 'awsui-app-layout-error-boundary-fired')
             .map(call => call[1].appLayoutPart);
           expect(reportedParts).toEqual(appLayoutParts);
+          expect(jest.mocked(reportAppLayoutError).mock.calls).toEqual(
+            appLayoutParts.map(appLayoutPart => [{ error: expect.any(Error), appLayoutPart }])
+          );
         };
 
         test('left drawer content', () => {
@@ -332,6 +341,7 @@ describe('AppLayout error boundaries: errors in different areas does not crash t
               'awsui-app-layout-error-boundary-fired',
               expect.anything()
             );
+            expect(reportAppLayoutError).not.toHaveBeenCalled();
             expect(consoleSpy).toHaveBeenCalled();
             expect(onError).toHaveBeenCalled();
           } else {
