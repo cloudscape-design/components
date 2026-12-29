@@ -53,3 +53,13 @@ test('AppLayout should not render content during SSR', () => {
   expect(content).toContain('SSR breadcrumbs');
   expect(content).toContain('SSR navigation');
 });
+
+test('AppLayout should render with a drawer with a custom trigger icon during SSR', () => {
+  globalWithFlags[Symbol.for('awsui-visual-refresh-flag')] = () => true;
+  globalWithFlags[Symbol.for('awsui-global-flags')] = { appLayoutToolbar: true };
+  const drawer = { id: 'drawer', content: 'Drawer', ariaLabels: { drawerName: 'Drawer' } };
+
+  expect(() =>
+    renderToStaticMarkup(<AppLayout drawers={[{ ...drawer, trigger: { iconSvg: <svg data-testid="icon" /> } }]} />)
+  ).not.toThrow();
+});

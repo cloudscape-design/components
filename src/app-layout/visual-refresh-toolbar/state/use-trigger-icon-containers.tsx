@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { InternalDrawer } from '../interfaces';
@@ -12,24 +12,32 @@ import { InternalDrawer } from '../interfaces';
  */
 export function useTriggerIconContainers(drawers: ReadonlyArray<InternalDrawer>) {
   const containers = useRef(new Map<string, HTMLElement>());
+  const [isMounted, setIsMounted] = useState(false);
 
-  // Runtime drawers already provide `iconSvgMarkup`
-  const drawersWithCustomSvgIcon = drawers.filter(
-    drawer => React.isValidElement(drawer.trigger?.iconSvg) && !drawer.trigger?.iconSvgMarkup
-  );
+  // Runtime drawers already provide `iconSvgMarkup`. There is no other layout to hand the icons over to on the server.
+  const drawersWithCustomSvgIcon =
+    typeof document === 'undefined'
+      ? []
+      : drawers.filter(drawer => React.isValidElement(drawer.trigger?.iconSvg) && !drawer.trigger?.iconSvgMarkup);
+  const hasCustomSvgIcon = drawersWithCustomSvgIcon.length > 0;
+
+  // Portals are not supported during hydration, so they are rendered after mounting
+  useEffect(() => {
+    if (hasCustomSvgIcon) {
+      setIsMounted(true);
+    }
+  }, [hasCustomSvgIcon]);
 
   for (const id of containers.current.keys()) {
     if (!drawersWithCustomSvgIcon.some(drawer => drawer.id === id)) {
       containers.current.delete(id);
     }
   }
-
-  const portals = drawersWithCustomSvgIcon.map(drawer => {
-    if (!containers.current.has(drawer.id)) {
-      containers.current.set(drawer.id, document.createElement('span'));
+  for (const { id } of drawersWithCustomSvgIcon) {
+    if (!containers.current.has(id)) {
+      containers.current.set(id, document.createElement('span'));
     }
-    return createPortal(drawer.trigger!.iconSvg, containers.current.get(drawer.id)!, drawer.id);
-  });
+  }
 
   return {
     drawers: drawers.map(drawer =>
@@ -37,6 +45,10 @@ export function useTriggerIconContainers(drawers: ReadonlyArray<InternalDrawer>)
         ? { ...drawer, trigger: { ...drawer.trigger, iconSvgContainer: containers.current.get(drawer.id) } }
         : drawer
     ),
-    portals,
+    portals: isMounted
+      ? drawersWithCustomSvgIcon.map(drawer =>
+          createPortal(drawer.trigger!.iconSvg, containers.current.get(drawer.id)!, drawer.id)
+        )
+      : [],
   };
 }
