@@ -128,7 +128,12 @@ export function BasicS3Table<T>({
             title={i18nStrings.noMatchTitle}
             subtitle={i18nStrings.noMatchSubtitle}
             action={
-              <InternalButton onClick={() => actions.setFiltering('')}>
+              <InternalButton
+                onClick={() => {
+                  actions.setFiltering('');
+                  textFilterRef.current?.focus();
+                }}
+              >
                 {i18nStrings.clearFilterButtonText}
               </InternalButton>
             }

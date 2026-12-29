@@ -78,6 +78,15 @@ test('should reset the filtering and sorting state when changing path', async ()
   expect(wrapper.findTextFilter()!.findInput().findNativeInput().getElement()).toHaveValue('');
 });
 
+test('moves focus to the filter input after clearing the filter from the no-match state', async () => {
+  const wrapper = await renderModal(<S3Modal {...modalDefaultProps} />);
+  wrapper.findTextFilter()!.findInput().setInputValue('no-such-bucket');
+  wrapper.findTable()!.findEmptySlot()!.findButton()!.click();
+  const input = wrapper.findTextFilter()!.findInput().findNativeInput().getElement();
+  expect(input).toHaveValue('');
+  expect(input).toHaveFocus();
+});
+
 test('reloads current data upon the refresh button click', async () => {
   const fetchBuckets = jest.fn(() => Promise.resolve([]));
   await renderModal(<S3Modal {...modalDefaultProps} fetchBuckets={fetchBuckets} />);
