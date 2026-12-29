@@ -109,12 +109,14 @@ $icon-offset: awsui.$space-xxxs;
     }
   }
 
-  // The border is drawn by the parent.
   &.in-parent-border {
     border-block-width: 0;
     border-inline-width: 0;
-    // The border of the parent takes the space of the one of the trigger, so the height is the same.
-    min-block-size: calc(#{awsui.$size-vertical-input} - 2 * #{awsui.$border-width-field});
+    min-block-size: 0;
+    padding-block: 0;
+    block-size: 100%;
+    background-color: transparent;
+    padding-inline-end: calc(#{styles.$control-padding-horizontal} - #{awsui.$space-xxs});
   }
 
   // read-only in-filtering-token (i.e. for property filter readOnlyOperations)

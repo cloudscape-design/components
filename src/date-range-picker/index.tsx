@@ -323,14 +323,13 @@ const DateRangePicker = React.forwardRef(
         );
       }
     }
+
     const isInlineOptionSelected =
       hasInlineOptions && inlineRelativeOptions.some(option => isOptionSelected(option, value));
-    // The "Custom" label is regular text, not a placeholder: it is shown when an inline option is selected, and when
-    // there is no value. The placeholder is not used with inline options.
     const isCustomLabelShown = hasInlineOptions && (isInlineOptionSelected || !value);
-    // A relative range that is not one of the inline options is shown in the trigger as "Last 7d" in bold.
     const isRelativeRangeOutsideInlineOptions =
       hasInlineOptions && value?.type === 'relative' && !isInlineOptionSelected;
+
     const formattedDate: string | JSX.Element = renderDateRange({
       locale: normalizedLocale,
       range: isInlineOptionSelected ? null : value,
@@ -341,16 +340,13 @@ const DateRangePicker = React.forwardRef(
       hideTimeOffset: hideTime || hideTimeOffset,
       timeOffset: normalizedTimeOffset,
     });
-    // The ghost copy is only used for measuring, so it carries no ids, refs, handlers or test-util classes.
+
     const renderTrigger = (isGhost: boolean, tabIndex?: number, collapsed = false) => {
       // The text stays in the DOM, so it still names the trigger.
       const text = (
         <span
           id={isGhost ? undefined : triggerContentId}
-          className={clsx(
-            collapsed && styles['trigger-text-collapsed'],
-            isRelativeRangeOutsideInlineOptions && styles['trigger-text-emphasized']
-          )}
+          className={collapsed ? styles['trigger-text-collapsed'] : undefined}
         >
           {formattedDate}
         </span>
@@ -472,6 +468,10 @@ const DateRangePicker = React.forwardRef(
                 onSelect={onSelectInlineOption}
                 collapsibleTrigger={!renderTriggerContent && (value === null || isInlineOptionSelected)}
                 triggerRef={triggerRef}
+                triggerClassName={clsx({
+                  [styles['trigger-box-selected']]: isRelativeRangeOutsideInlineOptions && !disabled,
+                  [styles['trigger-box-hoverable']]: !isRelativeRangeOutsideInlineOptions && !disabled && !readOnly,
+                })}
                 renderTrigger={renderTrigger}
               />
             ) : (

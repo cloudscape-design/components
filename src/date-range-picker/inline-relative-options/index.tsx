@@ -34,6 +34,7 @@ interface InlineRelativeOptionsProps {
   // Whether the trigger can show only its icon, as the last resort when there is no space.
   collapsibleTrigger: boolean;
   triggerRef: React.RefObject<HTMLElement>;
+  triggerClassName?: string;
   renderTrigger: (isGhost: boolean, tabIndex?: number, collapsed?: boolean) => React.ReactNode;
 }
 
@@ -53,6 +54,7 @@ export function InlineRelativeOptions({
   onSelect,
   collapsibleTrigger,
   triggerRef,
+  triggerClassName,
   renderTrigger,
 }: InlineRelativeOptionsProps) {
   const selectedIndex = options.findIndex(option => isOptionSelected(option, value));
@@ -98,7 +100,7 @@ export function InlineRelativeOptions({
               onSelect={() => onSelect(options[index])}
             />
           ))}
-          <div className={styles['trigger-slot']}>
+          <div className={clsx(styles['trigger-slot'], triggerClassName)}>
             <NavigableTrigger triggerRef={triggerRef} collapsed={triggerCollapsed} renderTrigger={renderTrigger} />
           </div>
         </InternalNavigableGroup>

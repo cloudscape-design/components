@@ -8,28 +8,37 @@
 @use '../../internal/styles/utils/theming' as theming;
 @use '@cloudscape-design/component-toolkit/internal/focus-visible' as focus-visible;
 @use './shared';
+$box-inset-block: calc(#{awsui.$space-static-xxs} - #{awsui.$border-width-field});
+
+$box-inset-inline: awsui.$space-xxs;
+
+$box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field} + #{awsui.$border-width-button}));
+
+@mixin box-radius {
+  border-start-start-radius: $box-radius;
+  border-start-end-radius: $box-radius;
+  border-end-start-radius: $box-radius;
+  border-end-end-radius: $box-radius;
+}
 
 .row {
   inline-size: 100%;
 }
 
-// The border of the container, which has a different color and width of the inline-start side for each state.
 @mixin container-border($color, $inline-start-width: awsui.$border-width-field) {
   border-block: awsui.$border-width-field solid $color;
   border-inline-end: awsui.$border-width-field solid $color;
   border-inline-start: $inline-start-width solid $color;
 }
 
-// Draws the border around the options and the trigger, which are fused without a divider.
 .container {
   @include styles.styles-reset;
   display: flex;
-  // The options and the trigger are siblings, and the free space is divided evenly between all of them.
   justify-content: space-between;
-  column-gap: shared.$option-gap;
-  // The trigger has the same space at the inline-end side, inside of it.
-  padding-inline-start: shared.$box-inset-inline;
+  column-gap: awsui.$space-static-xxxs;
+  padding-inline-start: $box-inset-inline;
   inline-size: 100%;
+  min-block-size: awsui.$size-vertical-input;
   box-sizing: border-box;
   border-start-start-radius: styles.$control-border-radius;
   border-start-end-radius: styles.$control-border-radius;
@@ -37,8 +46,6 @@
   border-end-end-radius: styles.$control-border-radius;
 }
 
-// The disabled and read-only states take precedence over the validation ones.
-// Each rule excludes the other states, so the order of the rules does not matter.
 .container-disabled {
   background-color: awsui.$color-background-input-disabled;
   @include container-border(awsui.$color-border-input-disabled);
@@ -67,9 +74,11 @@
 .trigger-slot {
   flex: 0 1 auto;
   min-inline-size: 0;
+  margin-block: $box-inset-block;
+  margin-inline-end: $box-inset-inline;
+  @include box-radius;
 }
 
-// Only in the measurement copy, to group the options that are measured. Their parent is the container, as in the real one.
 .box {
   display: contents;
 }
@@ -80,14 +89,13 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  // The box is as high as a segment of the segmented control: the height of the container minus its border and gap.
-  margin-block: shared.$box-inset-block;
+  margin-block: $box-inset-block;
   margin-inline: 0;
   padding-block: 0;
   padding-inline: awsui.$space-xs;
   border-block: none;
   border-inline: none;
-  @include shared.box-radius;
+  @include box-radius;
   white-space: nowrap;
 
   &:focus {
@@ -99,7 +107,6 @@
   }
 }
 
-// The colors of the states. Each rule excludes the states of the other ones, so the order of the rules does not matter.
 .option:disabled {
   background: transparent;
   color: awsui.$color-text-interactive-disabled;
@@ -111,7 +118,6 @@
 }
 
 .option:not(.selected):not(:disabled) {
-  // As in the segmented control, a focused option has no hover style.
   &:not(:hover),
   &:focus {
     background: awsui.$color-background-segment-default;
@@ -139,7 +145,6 @@
   @include styles.measurement-ghost-anchor;
 }
 
-// Hidden single-row copy with all the options, laid out at its natural width.
 .ghost {
   @include styles.measurement-ghost;
   display: flex;
