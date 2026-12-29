@@ -61,6 +61,7 @@ export default function AutosuggestTokenModeResizablePage() {
                 tokenDismissLabel: v => `Remove ${v}`,
               }}
               options={[]}
+              expandToViewport={true}
               ariaLabel="Regions"
               placeholder="Search or add a region"
               empty="No options"
