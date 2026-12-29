@@ -14,11 +14,14 @@ export function useTriggerIconContainers(drawers: ReadonlyArray<InternalDrawer>)
   const containers = useRef(new Map<string, HTMLElement>());
   const [isMounted, setIsMounted] = useState(false);
 
-  // Runtime drawers already provide `iconSvgMarkup`. There is no other layout to hand the icons over to on the server.
   const drawersWithCustomSvgIcon =
     typeof document === 'undefined'
-      ? []
-      : drawers.filter(drawer => React.isValidElement(drawer.trigger?.iconSvg) && !drawer.trigger?.iconSvgMarkup);
+      ? [] // There is no other layout to hand the icons over to on the server.
+      : drawers.filter(
+          drawer =>
+            // Runtime drawers already provide `iconSvgMarkup`
+            React.isValidElement(drawer.trigger?.iconSvg) && !drawer.trigger?.iconSvgMarkup
+        );
   const hasCustomSvgIcon = drawersWithCustomSvgIcon.length > 0;
 
   // Portals are not supported during hydration, so they are rendered after mounting
