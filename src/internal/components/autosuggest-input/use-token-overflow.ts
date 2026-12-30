@@ -54,13 +54,13 @@ export function useTokenOverflow({
     // The tokens and the input share the available space, whatever the tokens currently take.
     const availableWidth = tokens.offsetWidth + input.offsetWidth;
     const gap = parseFloat(getComputedStyle(tokens).columnGap) || 0;
-    const inputMinWidth = parseFloat(getComputedStyle(input).minInlineSize) || 0;
+    const inputPreferredWidth = parseFloat(getComputedStyle(input).flexBasis) || 0;
     const triggerWidth = measureTriggerRef.current?.offsetWidth ?? 0;
     const tokenWidths = Array.from(measure.querySelectorAll<HTMLElement>(`.${styles['measurement-token']}`)).map(
       el => el.offsetWidth
     );
 
-    const budget = availableWidth - inputMinWidth;
+    const budget = availableWidth - inputPreferredWidth;
     const totalWidth = tokenWidths.reduce((sum, width) => sum + width + gap, -gap);
     setVisibleCount(
       totalWidth <= budget ? tokenWidths.length : countFittingFromEnd(tokenWidths, budget - triggerWidth - gap, gap)
@@ -68,17 +68,17 @@ export function useTokenOverflow({
     // Space in the field that neither the tokens nor the input take (borders, padding).
     const fixedWidth = Math.max(0, fieldWidth - availableWidth);
     setReservedFieldWidth(
-      tokenWidths.length > 0 ? getFieldWidthForTokens(totalWidth + fixedWidth, inputMinWidth) : null
+      tokenWidths.length > 0 ? getFieldWidthForTokens(totalWidth + fixedWidth, inputPreferredWidth) : null
     );
   }, [enabled, tokenCount, tokenContentKey, fieldWidth, layoutKey, measureRef, measureTriggerRef, tokensRef, inputRef]);
 
   return { visibleCount: Math.min(visibleCount, tokenCount), reservedFieldWidth };
 }
 
-// Returns the smallest field width whose remaining space, after the input minimum, can hold the tokens.
-function getFieldWidthForTokens(tokensAndFixedWidth: number, inputMinWidth: number) {
+// Returns the smallest field width whose remaining space, after the input preferred width, can hold the tokens.
+function getFieldWidthForTokens(tokensAndFixedWidth: number, inputPreferredWidth: number) {
   // The offset widths used by the budget are rounded, so leave one pixel of slack.
-  return Math.ceil(tokensAndFixedWidth + inputMinWidth) + 1;
+  return Math.ceil(tokensAndFixedWidth + inputPreferredWidth) + 1;
 }
 
 function countFittingFromEnd(widths: number[], budget: number, gap: number) {

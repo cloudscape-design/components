@@ -14,10 +14,10 @@ interface Geometry {
   available: number;
   tokensShare?: number;
   gap?: number;
-  inputMinWidth?: string;
+  inputPreferredWidth?: string;
 }
 
-function setGeometry({ token, trigger, available, tokensShare = 0.5, gap = 0, inputMinWidth = '0px' }: Geometry) {
+function setGeometry({ token, trigger, available, tokensShare = 0.5, gap = 0, inputPreferredWidth = '0px' }: Geometry) {
   const tokensWidth = Math.round(available * tokensShare);
   jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
     if (this.classList.contains(styles['measurement-token'])) {
@@ -31,7 +31,7 @@ function setGeometry({ token, trigger, available, tokensShare = 0.5, gap = 0, in
     const style = getComputedStyle(element);
     const part = (element as HTMLElement).dataset.part;
     const overrides: Record<string, string> =
-      part === 'tokens' ? { columnGap: `${gap}px` } : part === 'input' ? { minInlineSize: inputMinWidth } : {};
+      part === 'tokens' ? { columnGap: `${gap}px` } : part === 'input' ? { flexBasis: inputPreferredWidth } : {};
     return new Proxy(style, { get: (target, prop: string) => overrides[prop] ?? (target as any)[prop] });
   });
 }
@@ -153,8 +153,8 @@ describe('useTokenOverflow', () => {
     expect(getByTestId('measure').inert).toBe(true);
   });
 
-  test('reserves the input minimum width defined in CSS', () => {
-    setGeometry({ available: 399, token: 100, trigger: 30, inputMinWidth: '100px' });
+  test('reserves the input preferred width defined in CSS', () => {
+    setGeometry({ available: 399, token: 100, trigger: 30, inputPreferredWidth: '100px' });
     expect(visibleCountFor({ tokenCount: 3, fieldWidth: 399 })).toBe(2);
   });
 });

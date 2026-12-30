@@ -8,7 +8,7 @@ import createWrapper from '../../../lib/components/test-utils/dom';
 
 const tokenWidth = 100;
 const overflowTriggerWidth = 30;
-const inputMinWidth = 40;
+const inputPreferredWidth = 40;
 const fieldPaddingWidth = 20; // Space in the field that neither the tokens nor the input take.
 const tokenValues = ['us-east-1', 'eu-west-1', 'ap-southeast-1', 'ca-central-1'];
 
@@ -48,7 +48,7 @@ function getTokensContentWidth(within?: Element) {
 // Sizes the field like a shrink-to-fit box in a container: as wide as its content or the width reserved
 // for all the tokens, whichever is larger, but not wider than the container.
 function getFieldWidth() {
-  const contentWidth = fieldPaddingWidth + getTokensContentWidth() + inputMinWidth;
+  const contentWidth = fieldPaddingWidth + getTokensContentWidth() + inputPreferredWidth;
   const reserve = Array.from(findAutosuggest().getElement().querySelectorAll<HTMLElement>('*')).find(
     element => element.style.gridTemplateColumns
   );
@@ -58,7 +58,7 @@ function getFieldWidth() {
 
 // The tokens shrink to leave the input its minimum width, and the input takes the rest.
 function getTokensWidth(within: Element) {
-  const maxWidth = Math.max(0, getFieldWidth() - fieldPaddingWidth - inputMinWidth);
+  const maxWidth = Math.max(0, getFieldWidth() - fieldPaddingWidth - inputPreferredWidth);
   return Math.min(getTokensContentWidth(within), maxWidth);
 }
 
@@ -72,7 +72,7 @@ function mockDimensions() {
     }
     if (this.tagName === 'INPUT') {
       return Math.max(
-        inputMinWidth,
+        inputPreferredWidth,
         getFieldWidth() - fieldPaddingWidth - getTokensWidth(findAutosuggest().getElement())
       );
     }
@@ -87,7 +87,7 @@ function mockDimensions() {
   jest.spyOn(window, 'getComputedStyle').mockImplementation(element => {
     const style = getComputedStyle(element);
     const overrides: Record<string, string> =
-      element.tagName === 'INPUT' ? { minInlineSize: `${inputMinWidth}px` } : {};
+      element.tagName === 'INPUT' ? { flexBasis: `${inputPreferredWidth}px` } : {};
     return new Proxy(style, { get: (target, prop: string) => overrides[prop] ?? (target as any)[prop] });
   });
 }
