@@ -322,6 +322,18 @@ const DateRangePicker = React.forwardRef(
           'A function for i18nStrings.formatRelativeRangeInline was not provided. Inline relative options will not be correctly rendered.'
         );
       }
+      if (!formatRelativeRangeShort && hasInlineOptions) {
+        warnOnce(
+          'DateRangePicker',
+          'A function for i18nStrings.formatRelativeRangeShort was not provided. Relative ranges will not be correctly rendered in the trigger when inline relative options are used.'
+        );
+      }
+      if (!customTriggerLabel && hasInlineOptions) {
+        warnOnce(
+          'DateRangePicker',
+          'A string for i18nStrings.customRelativeRangeTriggerLabel was not provided. The trigger will not be correctly rendered when inline relative options are used.'
+        );
+      }
     }
 
     const isInlineOptionSelected =
