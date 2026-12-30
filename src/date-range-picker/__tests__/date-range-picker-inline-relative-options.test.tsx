@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
+
 import '../../__a11y__/to-validate-a11y';
 import DateRangePicker, { DateRangePickerProps } from '../../../lib/components/date-range-picker';
 import FormField from '../../../lib/components/form-field';
@@ -13,6 +15,10 @@ import { isValidRange } from './is-valid-range';
 
 let mockAvailableWidth: number | null = null;
 
+jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
+  ...jest.requireActual('@cloudscape-design/component-toolkit/internal'),
+  warnOnce: jest.fn(),
+}));
 jest.mock('@cloudscape-design/component-toolkit', () => ({
   ...jest.requireActual('@cloudscape-design/component-toolkit'),
   useContainerQuery: () => [mockAvailableWidth, jest.fn()],
@@ -54,6 +60,7 @@ function getOptionTexts(wrapper: ReturnType<typeof renderDateRangePicker>['wrapp
 
 beforeEach(() => {
   mockAvailableWidth = null;
+  (warnOnce as jest.Mock).mockReset();
 });
 
 describe('Date range picker: inline relative options', () => {
@@ -119,6 +126,48 @@ describe('Date range picker: inline relative options', () => {
     test('has no accessibility violations', async () => {
       const { container } = renderInFormField();
       await expect(container).toValidateA11y();
+    });
+  });
+  describe('missing i18n strings', () => {
+    const warnings: Array<[keyof DateRangePickerProps.I18nStrings, string]> = [
+      [
+        'formatRelativeRangeInline',
+        'A function for i18nStrings.formatRelativeRangeInline was not provided. Inline relative options will not be correctly rendered.',
+      ],
+      [
+        'formatRelativeRangeShort',
+        'A function for i18nStrings.formatRelativeRangeShort was not provided. Relative ranges will not be correctly rendered in the trigger when inline relative options are used.',
+      ],
+      [
+        'customRelativeRangeTriggerLabel',
+        'A string for i18nStrings.customRelativeRangeTriggerLabel was not provided. The trigger will not be correctly rendered when inline relative options are used.',
+      ],
+      [
+        'inlineRelativeOptionsLabel',
+        'A string for i18nStrings.inlineRelativeOptionsLabel was not provided. The inline relative options will not have an accessible name.',
+      ],
+    ];
+    test.each(warnings)('warns when %s is not provided', (name, message) => {
+      renderDateRangePicker({ i18nStrings: { ...i18nStrings, [name]: undefined } });
+      expect(warnOnce).toHaveBeenCalledTimes(1);
+      expect(warnOnce).toHaveBeenCalledWith('DateRangePicker', message);
+    });
+    test('does not warn when all the strings are provided', () => {
+      renderDateRangePicker();
+      expect(warnOnce).not.toHaveBeenCalled();
+    });
+    test('does not warn about the strings of the inline options when there are no inline options', () => {
+      renderDateRangePicker({
+        inlineRelativeOptions: [],
+        i18nStrings: {
+          ...i18nStrings,
+          formatRelativeRangeInline: undefined,
+          formatRelativeRangeShort: undefined,
+          customRelativeRangeTriggerLabel: undefined,
+          inlineRelativeOptionsLabel: undefined,
+        },
+      });
+      expect(warnOnce).not.toHaveBeenCalled();
     });
   });
   test('does not display options when there are none, or when only absolute ranges are supported', () => {
