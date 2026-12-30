@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import * as React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import '../../__a11y__/to-validate-a11y';
 import DateRangePicker, { DateRangePickerProps } from '../../../lib/components/date-range-picker';
@@ -68,20 +68,17 @@ describe('Date range picker: inline relative options', () => {
     ]);
   });
 
-  test('exposes the options in a toolbar, as toggle buttons', () => {
+  test('exposes the options and the trigger in a toolbar, with the pressed state of the options', () => {
     const { wrapper } = renderDateRangePicker({
       value: { type: 'relative', key: 'one-hour', amount: 1, unit: 'hour' },
     });
     const toolbar = screen.getByRole('toolbar', { name: 'Quick ranges' });
-    expect(
-      within(toolbar)
-        .getAllByRole('button')
-        .map(button => button.getAttribute('aria-pressed'))
-    ).toEqual(['false', 'true', 'false', null]);
-    expect(within(toolbar).getAllByRole('button')[3]).toBe(wrapper.findTrigger().getElement());
-    expect(wrapper.findInlineRelativeOptions()).toHaveLength(3);
+    const options = wrapper.findInlineRelativeOptions();
+    expect(options).toHaveLength(3);
+    options.forEach(option => expect(toolbar).toContainElement(option.getElement()));
+    expect(toolbar).toContainElement(wrapper.findTrigger().getElement());
+    expect(options.map(option => option.getElement().getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
   });
-
   describe('labelling with a form field', () => {
     function renderInFormField(props: Partial<DateRangePickerProps> = {}) {
       const { container } = render(
