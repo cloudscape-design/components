@@ -306,7 +306,6 @@ const DateRangePicker = React.forwardRef(
       'i18nStrings.customRelativeRangeTriggerLabel',
       i18nStrings?.customRelativeRangeTriggerLabel
     );
-    const inlineOptionsLabel = i18n('i18nStrings.inlineRelativeOptionsLabel', i18nStrings?.inlineRelativeOptionsLabel);
     if (isDevelopment) {
       if (!formatRelativeRange && rangeSelectorMode !== 'absolute-only') {
         warnOnce(
@@ -331,12 +330,6 @@ const DateRangePicker = React.forwardRef(
           warnOnce(
             'DateRangePicker',
             'A string for i18nStrings.customRelativeRangeTriggerLabel was not provided. The trigger will not be correctly rendered when inline relative options are used.'
-          );
-        }
-        if (!inlineOptionsLabel) {
-          warnOnce(
-            'DateRangePicker',
-            'A string for i18nStrings.inlineRelativeOptionsLabel was not provided. The inline relative options will not have an accessible name.'
           );
         }
       }
@@ -476,7 +469,7 @@ const DateRangePicker = React.forwardRef(
                 availableWidth={inlineOptionsAvailableWidth}
                 ghostWidth={inlineOptionsGhostWidth}
                 ghostRef={inlineOptionsGhostRef}
-                toolbarLabel={inlineOptionsLabel}
+                toolbarLabel={i18n('i18nStrings.inlineRelativeOptionsLabel', i18nStrings?.inlineRelativeOptionsLabel)}
                 formatShort={formatRelativeRangeInline}
                 formatLong={formatRelativeRange}
                 onSelect={onSelectInlineOption}

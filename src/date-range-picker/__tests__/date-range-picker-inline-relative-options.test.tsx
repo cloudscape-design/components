@@ -142,10 +142,6 @@ describe('Date range picker: inline relative options', () => {
         'customRelativeRangeTriggerLabel',
         'A string for i18nStrings.customRelativeRangeTriggerLabel was not provided. The trigger will not be correctly rendered when inline relative options are used.',
       ],
-      [
-        'inlineRelativeOptionsLabel',
-        'A string for i18nStrings.inlineRelativeOptionsLabel was not provided. The inline relative options will not have an accessible name.',
-      ],
     ];
     test.each(warnings)('warns when %s is not provided', (name, message) => {
       renderDateRangePicker({ i18nStrings: { ...i18nStrings, [name]: undefined } });
@@ -164,7 +160,6 @@ describe('Date range picker: inline relative options', () => {
           formatRelativeRangeInline: undefined,
           formatRelativeRangeShort: undefined,
           customRelativeRangeTriggerLabel: undefined,
-          inlineRelativeOptionsLabel: undefined,
         },
       });
       expect(warnOnce).not.toHaveBeenCalled();
