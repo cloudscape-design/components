@@ -175,7 +175,6 @@ const DateRangePicker = React.forwardRef(
     const isSingleGrid = useMobile();
     const {
       availableWidth: inlineOptionsAvailableWidth,
-      requiredWidth: inlineOptionsGhostWidth,
       sensorRef: inlineOptionsSensorRef,
       ghostRef: inlineOptionsGhostRef,
     } = useFitsInline<HTMLDivElement>(showInlineOptions);
@@ -201,7 +200,18 @@ const DateRangePicker = React.forwardRef(
     const contextLocale = useLocale();
     const normalizedLocale = normalizeLocale('DateRangePicker', locale || contextLocale);
 
+    // The trigger is replaced when the value switches between absolute and relative with inline options, so the focus
+    // is restored once the new trigger is rendered.
+    const shouldRestoreTriggerFocus = useRef(false);
+    useEffect(() => {
+      if (shouldRestoreTriggerFocus.current) {
+        triggerRef.current?.focus();
+        shouldRestoreTriggerFocus.current = false;
+      }
+    });
+
     const closeDropdown = (focusTrigger = false) => {
+      shouldRestoreTriggerFocus.current = focusTrigger && isDropDownOpen;
       setIsDropDownOpen(false);
       if (focusTrigger) {
         triggerRef.current?.focus();
@@ -476,7 +486,6 @@ const DateRangePicker = React.forwardRef(
                 invalid={!!invalid}
                 warning={!!warning}
                 availableWidth={inlineOptionsAvailableWidth}
-                ghostWidth={inlineOptionsGhostWidth}
                 ghostRef={inlineOptionsGhostRef}
                 toolbarLabel={i18n('i18nStrings.inlineRelativeOptionsLabel', i18nStrings?.inlineRelativeOptionsLabel)}
                 formatShort={formatRelativeRangeInline}

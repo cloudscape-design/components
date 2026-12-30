@@ -14,7 +14,7 @@ function measureGhost(ghost: HTMLElement): null | InlineOptionsMeasurements {
     return null;
   }
   // Each option carries the gap after it, so the width of any subset of the options is the sum of their widths.
-  const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+  const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
   const optionWidths = Array.from(box.children).map(option => option.getBoundingClientRect().width + gap);
   const triggerWidth = trigger.getBoundingClientRect().width;
   return {
@@ -42,27 +42,26 @@ function isSameMeasurements(a: null | InlineOptionsMeasurements, b: null | Inlin
  * group of options (hidden ghost with all the options and the trigger). Measuring them independently avoids
  * the feedback loop where hiding options would shrink the measured width and never show them again.
  *
- * `ghostWidth` is the width of the ghost, which changes together with the options, the value or the locale.
+ * The ghost is measured after every render, which is when its options, the value or the locale change.
  */
 export function useVisibleOptions({
   priorities,
   selectedIndex,
   collapsibleTrigger,
   availableWidth,
-  ghostWidth,
 }: {
   priorities: ReadonlyArray<number>;
   selectedIndex: number;
   collapsibleTrigger: boolean;
   availableWidth: null | number;
-  ghostWidth: null | number;
 }) {
   const ghostElementRef = useRef<HTMLDivElement>(null);
   const [measurements, setMeasurements] = useState<null | InlineOptionsMeasurements>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const next = ghostElementRef.current ? measureGhost(ghostElementRef.current) : null;
     setMeasurements(previous => (isSameMeasurements(previous, next) ? previous : next));
-  }, [ghostWidth]);
+  });
   return {
     ...getVisibleOptions({ priorities, selectedIndex, measurements, availableWidth, collapsibleTrigger }),
     // To be set on the ghost, besides the ref of the width of the ghost.

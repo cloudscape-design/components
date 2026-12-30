@@ -8,7 +8,7 @@ import { useMergeRefs, useSingleTabStopNavigation } from '@cloudscape-design/com
 import InternalNavigableGroup from '../../navigable-group/internal';
 import { DateRangePickerProps } from '../interfaces';
 import { MEASURE_ATTRIBUTE, useVisibleOptions } from './use-visible-options';
-import { isOptionSelected } from './utils';
+import { getOptionValue, isOptionSelected } from './utils';
 
 import testutilStyles from '../test-classes/styles.css.js';
 import styles from './styles.css.js';
@@ -26,7 +26,6 @@ interface InlineRelativeOptionsProps {
   toolbarLabel?: string;
   // The measurements of the sensor and of the ghost, from `useFitsInline`. The sensor must be outside of the dropdown.
   availableWidth: null | number;
-  ghostWidth: null | number;
   ghostRef: React.Ref<HTMLDivElement>;
   formatShort?: (value: DateRangePickerProps.RelativeValue) => string;
   formatLong?: (value: DateRangePickerProps.RelativeValue) => string;
@@ -47,7 +46,6 @@ export function InlineRelativeOptions({
   warning,
   toolbarLabel,
   availableWidth,
-  ghostWidth,
   ghostRef,
   formatShort,
   formatLong,
@@ -67,14 +65,8 @@ export function InlineRelativeOptions({
     selectedIndex,
     collapsibleTrigger,
     availableWidth,
-    ghostWidth,
   });
   const mergedGhostRef = useMergeRefs(ghostElementRef, ghostRef);
-  const getRelativeValue = (option: DateRangePickerProps.InlineRelativeOption): DateRangePickerProps.RelativeValue => ({
-    type: 'relative',
-    amount: option.amount,
-    unit: option.unit,
-  });
   // The container draws the border around the options and the trigger, which are fused.
   const containerClassName = clsx(
     styles.container,
@@ -95,8 +87,8 @@ export function InlineRelativeOptions({
               selected={index === selectedIndex}
               disabled={disabled}
               readOnly={readOnly}
-              text={formatShort?.(getRelativeValue(options[index]))}
-              ariaLabel={formatLong?.(getRelativeValue(options[index]))}
+              text={formatShort?.(getOptionValue(options[index]))}
+              ariaLabel={formatLong?.(getOptionValue(options[index]))}
               onSelect={() => onSelect(options[index])}
             />
           ))}
@@ -111,7 +103,7 @@ export function InlineRelativeOptions({
             <div {...{ [MEASURE_ATTRIBUTE]: 'box' }} className={styles.box}>
               {options.map((option, index) => (
                 <span key={index} className={styles.option}>
-                  {formatShort?.(getRelativeValue(option))}
+                  {formatShort?.(getOptionValue(option))}
                 </span>
               ))}
             </div>

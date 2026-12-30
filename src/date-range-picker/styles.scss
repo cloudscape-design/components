@@ -16,10 +16,10 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .root {
   @include styles.styles-reset;
-  &:not(.wide) {
+  &:not(.wide):not(.root-inline-options) {
     max-inline-size: 32em;
   }
-  &.wide {
+  &.wide:not(.root-inline-options) {
     max-inline-size: 39em;
   }
 }

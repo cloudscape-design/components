@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import * as React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 
 import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
 
@@ -10,6 +10,7 @@ import DateRangePicker, { DateRangePickerProps } from '../../../lib/components/d
 import FormField from '../../../lib/components/form-field';
 import createWrapper from '../../../lib/components/test-utils/dom';
 import { KeyCode } from '../../internal/keycode';
+import { changeMode } from './change-mode';
 import { i18nStrings as baseI18nStrings } from './i18n-strings';
 import { isValidRange } from './is-valid-range';
 
@@ -75,6 +76,21 @@ describe('Date range picker: inline relative options', () => {
     ]);
   });
 
+  test('passes the key of the options to the formatting functions', () => {
+    const { wrapper } = renderDateRangePicker({
+      i18nStrings: {
+        ...i18nStrings,
+        formatRelativeRange: range => `Long ${range.key}`,
+        formatRelativeRangeInline: range => `Short ${range.key}`,
+      },
+    });
+    expect(getOptionTexts(wrapper)).toEqual(['Short five-minutes', 'Short one-hour', 'Short one-day']);
+    expect(wrapper.findInlineRelativeOptions().map(option => option.getElement().getAttribute('aria-label'))).toEqual([
+      'Long five-minutes',
+      'Long one-hour',
+      'Long one-day',
+    ]);
+  });
   test('exposes the options and the trigger in a toolbar, with the pressed state of the options', () => {
     const { wrapper } = renderDateRangePicker({
       value: { type: 'relative', key: 'one-hour', amount: 1, unit: 'hour' },
@@ -126,6 +142,42 @@ describe('Date range picker: inline relative options', () => {
     test('has no accessibility violations', async () => {
       const { container } = renderInFormField();
       await expect(container).toValidateA11y();
+    });
+  });
+  describe('focus when the value switches between absolute and relative', () => {
+    function ControlledDateRangePicker({ initialValue }: { initialValue: DateRangePickerProps.Value | null }) {
+      const [value, setValue] = React.useState(initialValue);
+      return (
+        <DateRangePicker
+          {...defaultProps}
+          dateOnly={true}
+          value={value}
+          onChange={event => setValue(event.detail.value)}
+        />
+      );
+    }
+    function renderControlled(initialValue: DateRangePickerProps.Value | null) {
+      const { container } = render(<ControlledDateRangePicker initialValue={initialValue} />);
+      return createWrapper(container).findDateRangePicker()!;
+    }
+    test('focuses the new trigger after applying an absolute range', () => {
+      const wrapper = renderControlled(null);
+      wrapper.findTrigger().click();
+      changeMode(wrapper, 'absolute');
+      act(() => wrapper.findDropdown()!.findStartDateInput()!.setInputValue('2024/01/01'));
+      act(() => wrapper.findDropdown()!.findEndDateInput()!.setInputValue('2024/01/02'));
+      act(() => wrapper.findDropdown()!.findApplyButton().click());
+      expect(wrapper.findInlineRelativeOptions()).toHaveLength(0);
+      expect(document.activeElement).toBe(wrapper.findTrigger().getElement());
+    });
+    test('focuses the new trigger after applying a relative range', () => {
+      const wrapper = renderControlled({ type: 'absolute', startDate: '2024-01-01', endDate: '2024-01-02' });
+      wrapper.findTrigger().click();
+      changeMode(wrapper, 'relative');
+      act(() => wrapper.findDropdown()!.findRelativeRangeRadioGroup()!.findInputByValue('one-hour')!.click());
+      act(() => wrapper.findDropdown()!.findApplyButton().click());
+      expect(wrapper.findInlineRelativeOptions()).toHaveLength(3);
+      expect(document.activeElement).toBe(wrapper.findTrigger().getElement());
     });
   });
   describe('missing i18n strings', () => {
@@ -384,6 +436,54 @@ describe('Date range picker: inline relative options', () => {
 
     const getCollapsedText = (wrapper: ReturnType<typeof renderDateRangePicker>['wrapper']) =>
       wrapper.findTrigger().getElement().querySelector('[class*="trigger-text-collapsed"]');
+    test('takes the gap between the options from the container', () => {
+      const getComputedStyle = window.getComputedStyle;
+      jest
+        .spyOn(window, 'getComputedStyle')
+        .mockImplementation(element =>
+          element.getAttribute('data-awsui-inline-options-measure') === 'container'
+            ? ({ columnGap: '2px' } as CSSStyleDeclaration)
+            : getComputedStyle(element)
+        );
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const measure = this.getAttribute('data-awsui-inline-options-measure');
+        const optionsCount = this.firstElementChild?.children.length ?? 0;
+        const width = measure === 'trigger' ? 100 : measure === 'container' ? 4 + 42 * optionsCount + 100 : 40;
+        return { width } as DOMRect;
+      });
+      mockAvailableWidth = 230;
+      const { wrapper } = renderDateRangePicker({ inlineRelativeOptions: options });
+      expect(getOptionTexts(wrapper)).toEqual(['1h', '1d', '1w']);
+    });
+    test('measures the options again when their widths change but their total width does not', () => {
+      const widths: Record<string, number> = { '5m': 30, '30m': 50 };
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const measure = this.getAttribute('data-awsui-inline-options-measure');
+        const optionsWidth = Array.from(this.firstElementChild?.children ?? []).reduce(
+          (sum, option) => sum + widths[option.textContent ?? ''],
+          0
+        );
+        const width =
+          measure === 'trigger'
+            ? 100
+            : measure === 'container'
+              ? 4 + optionsWidth + 100
+              : widths[this.textContent ?? ''];
+        return { width } as DOMRect;
+      });
+      mockAvailableWidth = 140;
+      const fiveMinutes = { key: 'five-minutes', amount: 5, unit: 'minute', priority: 1 } as const;
+      const thirtyMinutes = { key: 'thirty-minutes', amount: 30, unit: 'minute' } as const;
+      const { container, rerender } = render(
+        <DateRangePicker {...defaultProps} inlineRelativeOptions={[fiveMinutes, thirtyMinutes]} />
+      );
+      const wrapper = createWrapper(container).findDateRangePicker()!;
+      expect(getOptionTexts(wrapper)).toEqual(['5m']);
+      expect(getCollapsedText(wrapper)).toBeNull();
+      rerender(<DateRangePicker {...defaultProps} inlineRelativeOptions={[thirtyMinutes, fiveMinutes]} />);
+      expect(getOptionTexts(wrapper)).toEqual(['5m']);
+      expect(getCollapsedText(wrapper)).toBeNull();
+    });
     test('always shows the group of the selected option when it fits', () => {
       mockAvailableWidth = 184;
       const { wrapper } = renderDateRangePicker({
