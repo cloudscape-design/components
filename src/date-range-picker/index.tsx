@@ -341,6 +341,13 @@ const DateRangePicker = React.forwardRef(
       timeOffset: normalizedTimeOffset,
     });
 
+    // While the inline relative options are visible, the label names the whole component instead of the trigger.
+    const groupProps = showInlineOptions
+      ? { id: controlId, role: 'group', 'aria-labelledby': ariaLabelledby, 'aria-describedby': ariaDescribedby }
+      : undefined;
+    const triggerLabelProps = showInlineOptions
+      ? { ariaLabelledby: triggerContentId }
+      : { id: controlId, ariaLabelledby: joinStrings(ariaLabelledby, triggerContentId), ariaDescribedby };
     const renderTrigger = (isGhost: boolean, tabIndex?: number, collapsed = false) => {
       // The text stays in the DOM, so it still names the trigger.
       const text = (
@@ -365,13 +372,9 @@ const DateRangePicker = React.forwardRef(
       return (
         <ButtonTrigger
           ref={isGhost ? undefined : triggerRef}
-          id={isGhost || showInlineOptions ? undefined : controlId}
+          {...(!isGhost && triggerLabelProps)}
           invalid={invalid}
           warning={warning}
-          ariaLabelledby={
-            isGhost ? undefined : showInlineOptions ? triggerContentId : joinStrings(ariaLabelledby, triggerContentId)
-          }
-          ariaDescribedby={isGhost || showInlineOptions ? undefined : ariaDescribedby}
           className={clsx(!isGhost && testutilStyles.label, styles.label, {
             [styles['label-enabled']]: !readOnly && !disabled,
             [styles['label-in-inline-options']]: showInlineOptions,
@@ -427,13 +430,7 @@ const DateRangePicker = React.forwardRef(
     return (
       <div
         {...baseProps}
-        // While the inline relative options are visible, the label names the whole component instead of the trigger.
-        {...(showInlineOptions && {
-          id: controlId,
-          role: 'group',
-          'aria-labelledby': ariaLabelledby,
-          'aria-describedby': ariaDescribedby,
-        })}
+        {...groupProps}
         ref={mergedRef}
         className={clsx(
           baseProps.className,
