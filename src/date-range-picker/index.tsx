@@ -341,15 +341,15 @@ const DateRangePicker = React.forwardRef(
       timeOffset: normalizedTimeOffset,
     });
 
-    // While the inline relative options are visible, the label names the whole component instead of the trigger.
     const groupProps = showInlineOptions
       ? { id: controlId, role: 'group', 'aria-labelledby': ariaLabelledby, 'aria-describedby': ariaDescribedby }
       : undefined;
+
     const triggerLabelProps = showInlineOptions
       ? { ariaLabelledby: triggerContentId }
       : { id: controlId, ariaLabelledby: joinStrings(ariaLabelledby, triggerContentId), ariaDescribedby };
+
     const renderTrigger = (isGhost: boolean, tabIndex?: number, collapsed = false) => {
-      // The text stays in the DOM, so it still names the trigger.
       const text = (
         <span
           id={isGhost ? undefined : triggerContentId}
