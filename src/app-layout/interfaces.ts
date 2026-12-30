@@ -130,12 +130,15 @@ export interface BaseLayoutProps extends BaseComponentProps {
   stickyNotifications?: boolean;
 
   /**
-   * CSS selector for the application header.
+   * CSS selector for an element outside the app layout that stays at the top of the page, usually the wrapper of a top navigation.
+   * Defaults to `'#b #h'` (an element with ID `h` inside an element with ID `b`).
+   * For example, wrap the top navigation in `<div id="top-nav">` and set `headerSelector="#top-nav"`.
    */
   headerSelector?: string;
 
   /**
-   * CSS selector for the application footer.
+   * CSS selector for an element outside the app layout that stays at the bottom of the page.
+   * Defaults to `'#b #f'` (an element with ID `f` inside an element with ID `b`).
    */
   footerSelector?: string;
 
