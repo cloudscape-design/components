@@ -320,7 +320,6 @@ $inline-content-icon-padding: calc(
 
 .input-inline-content {
   display: flex;
-  min-inline-size: 0;
   padding-inline-start: $inline-content-icon-padding;
   // Inline content is not editable text, so it does not show the field's text cursor.
   cursor: default;
@@ -328,7 +327,8 @@ $inline-content-icon-padding: calc(
   // The inline content already clears the start icon; the input keeps room to type.
   + .input {
     padding-inline-start: styles.$control-padding-horizontal;
-    min-inline-size: 20%;
+    // Prefers room for twelve typed characters next to the padding, and shrinks in a narrower field.
+    flex-basis: calc(2 * #{styles.$control-padding-horizontal} + 12ch);
   }
 }
 
