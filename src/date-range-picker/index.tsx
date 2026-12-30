@@ -44,7 +44,6 @@ function renderDateRange({
   locale,
   range,
   placeholder = '',
-  customLabel,
   formatRelativeRange,
   absoluteFormat,
   hideTimeOffset,
@@ -53,8 +52,6 @@ function renderDateRange({
   locale?: string;
   range: null | DateRangePickerProps.Value;
   placeholder?: string;
-  // Regular text shown when there is no range, instead of the placeholder. For example the "Custom" label.
-  customLabel?: string;
   formatRelativeRange: DateRangePickerProps.I18nStrings['formatRelativeRange'];
   absoluteFormat: DateRangePickerProps.AbsoluteFormat;
   hideTimeOffset?: boolean;
@@ -70,7 +67,8 @@ function renderDateRange({
           format: absoluteFormat,
           locale,
         })
-    : (customLabel ?? placeholder);
+    : placeholder;
+
   const secondPart =
     range?.type === 'absolute'
       ? formatDateTimeWithOffset({
@@ -82,9 +80,8 @@ function renderDateRange({
         })
       : '';
 
-  const isPlaceholder = !range && customLabel === undefined;
   return (
-    <span className={(isPlaceholder && styles['label-text']) || undefined} aria-disabled={isPlaceholder}>
+    <span className={(!range && styles['label-text']) || undefined} aria-disabled={!range}>
       <span className={range?.type === 'absolute' ? styles['label-token-nowrap'] : undefined}>{firstPart}</span>
       <span>{secondPart && ' — '}</span>
       <span className={styles['label-token-nowrap']}>{secondPart}</span>
@@ -340,16 +337,19 @@ const DateRangePicker = React.forwardRef(
     const isRelativeRangeOutsideInlineOptions =
       hasInlineOptions && value?.type === 'relative' && !isInlineOptionSelected;
 
-    const formattedDate: string | JSX.Element = renderDateRange({
-      locale: normalizedLocale,
-      range: isInlineOptionSelected ? null : value,
-      placeholder,
-      customLabel: isCustomLabelShown ? customTriggerLabel : undefined,
-      formatRelativeRange: hasInlineOptions ? formatRelativeRangeShort : formatRelativeRange,
-      absoluteFormat,
-      hideTimeOffset: hideTime || hideTimeOffset,
-      timeOffset: normalizedTimeOffset,
-    });
+    const formattedDate = isCustomLabelShown ? (
+      <span>{customTriggerLabel}</span>
+    ) : (
+      renderDateRange({
+        locale: normalizedLocale,
+        range: value,
+        placeholder,
+        formatRelativeRange: hasInlineOptions ? formatRelativeRangeShort : formatRelativeRange,
+        absoluteFormat,
+        hideTimeOffset: hideTime || hideTimeOffset,
+        timeOffset: normalizedTimeOffset,
+      })
+    );
 
     const groupProps = showInlineOptions
       ? { id: controlId, role: 'group', 'aria-labelledby': ariaLabelledby, 'aria-describedby': ariaDescribedby }
