@@ -13529,8 +13529,9 @@ use the \`id\` attribute, consider setting it on a parent element instead.",
       "description": "A list of relative time ranges displayed next to the trigger, so that users can apply one with a single click.
 
 The options are displayed in the given order. When there isn't enough space for all of them, the options are
-hidden in groups, starting with the group with the lowest \`priority\`. At least one group, and the one containing
-the selected option, are always displayed.
+hidden in groups, starting with the group with the lowest \`priority\`. The selected option is always displayed,
+together with its group if there is enough space. When no option is selected, the group with the highest \`priority\`
+is displayed if there is enough space, and otherwise only its first option.
 
 Include the options in \`relativeOptions\` too, so that the hidden ones can still be selected in the dropdown.
 
