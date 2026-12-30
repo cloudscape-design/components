@@ -5,7 +5,12 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
-import { useMergeRefs, useResizeObserver, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
+import {
+  useMergeRefs,
+  useResizeObserver,
+  useStableCallback,
+  useUniqueId,
+} from '@cloudscape-design/component-toolkit/internal';
 import { getLogicalBoundingClientRect } from '@cloudscape-design/component-toolkit/internal';
 
 import { getBaseProps } from '../internal/base-component';
@@ -101,6 +106,7 @@ interface TransitionContentProps {
   interior: boolean;
   isRefresh: boolean;
   dropdownRef: React.RefObject<HTMLDivElement>;
+  onResize: () => void;
   verticalContainerRef: React.RefObject<HTMLDivElement>;
   expandToViewport?: boolean;
   minWidth?: string;
@@ -131,6 +137,7 @@ const TransitionContent = ({
   interior,
   isRefresh,
   dropdownRef,
+  onResize,
   verticalContainerRef,
   expandToViewport,
   minWidth,
@@ -152,6 +159,26 @@ const TransitionContent = ({
   styleClassNames,
 }: TransitionContentProps) => {
   const contentRef = useMergeRefs(dropdownRef, transitionRef);
+  const stableOnResize = useStableCallback(onResize);
+  const resizeFrameRef = useRef<number | null>(null);
+  // The check can resize the dropdown, which throws a loop error during observer delivery, and its first
+  // synchronous run happens before the dropdown is positioned. Running it in the next frame avoids both.
+  useResizeObserver(dropdownRef, () => {
+    if (resizeFrameRef.current === null) {
+      resizeFrameRef.current = requestAnimationFrame(() => {
+        resizeFrameRef.current = null;
+        stableOnResize();
+      });
+    }
+  });
+  useEffect(
+    () => () => {
+      if (resizeFrameRef.current !== null) {
+        cancelAnimationFrame(resizeFrameRef.current);
+      }
+    },
+    []
+  );
   const dropdownStyles: Record<string, string> = {};
   if (minWidth) {
     dropdownStyles[customCssProps.dropdownDefaultMinWidth] = minWidth;
@@ -400,8 +427,6 @@ const InternalDropdown = ({
     }
   };
 
-  useResizeObserver(() => dropdownRef.current, fixStretching);
-
   const previousLayout = useRef({ open: false, interior, matchTriggerWidth, isMobile, expandToViewport });
   useLayoutEffect(() => {
     // When an opted-in dropdown is re-laid out only because its content changed, keep it above or below the trigger.
@@ -648,6 +673,7 @@ const InternalDropdown = ({
                 onFocusLeave={focusLeaveHandler}
                 isRefresh={isRefresh}
                 dropdownRef={dropdownRef}
+                onResize={fixStretching}
                 verticalContainerRef={verticalContainerRef}
                 position={position}
                 id={dropdownContentId}

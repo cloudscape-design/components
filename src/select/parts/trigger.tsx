@@ -3,6 +3,7 @@
 import React from 'react';
 import clsx from 'clsx';
 
+import { useContainerQuery } from '@cloudscape-design/component-toolkit';
 import { useMergeRefs, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
 
 import ButtonTrigger from '../../internal/components/button-trigger';
@@ -19,6 +20,11 @@ import { SelectProps } from '../interfaces';
 import { SelectTriggerProps } from '../utils/use-select';
 
 import styles from './styles.css.js';
+
+export function useTriggerWidth(hasInlineLabel: boolean) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useContainerQuery(entry => entry.borderBoxWidth, [hasInlineLabel]);
+}
 
 export interface TriggerProps extends FormFieldValidationControlProps {
   placeholder: string | undefined;

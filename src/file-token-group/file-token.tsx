@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import { useResizeObserver, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
@@ -79,20 +79,16 @@ function InternalFileToken({
 
   const getDismissLabel = (fileIndex: number) => i18nStrings?.removeFileAriaLabel?.(fileIndex, file.name);
 
-  function isEllipsisActive() {
+  function measureTruncation() {
     const span = fileNameRef.current;
     const container = fileNameContainerRef.current;
-
-    if (span && container) {
-      return span.offsetWidth >= container.offsetWidth;
-    }
-    return false;
+    setIsTruncated(!!span && !!container && span.offsetWidth >= container.offsetWidth);
   }
 
-  useResizeObserver(
-    () => fileNameContainerRef.current,
-    () => setIsTruncated(isEllipsisActive())
-  );
+  useResizeObserver(fileNameContainerRef, measureTruncation);
+  // The file name can get wider without resizing its container, for example after a style change or when the
+  // file is replaced. The name is an inline element, which resize observers do not report, so re-measure on render.
+  useLayoutEffect(measureTruncation);
 
   const fileIsSingleRow =
     !showFileLastModified && !showFileSize && (!groupContainsImage || (groupContainsImage && !showFileThumbnail));

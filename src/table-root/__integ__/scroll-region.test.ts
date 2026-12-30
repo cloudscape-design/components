@@ -60,7 +60,7 @@ test(
 );
 
 test(
-  'adds the region when auto-layout content growth starts the overflow',
+  'exposes the overflowing region without a resize loop when its content grows',
   useBrowser({ width: 1200, height: 800 }, async browser => {
     await browser.url(pageUrl);
     const page = new BasePageObject(browser);
@@ -72,10 +72,27 @@ test(
     });
 
     // Growing a cell widens the table's own box; the ResizeObserver on that box re-measures and the region appears.
-    await page.click('[data-testid="grow"]');
+    const errors = await browser.execute(async () => {
+      const errors: string[] = [];
+      const onError = (event: ErrorEvent) => errors.push(event.message);
+      window.addEventListener('error', onError);
+      // A consumer that observes the table's size also sees any height added by the sticky scrollbar.
+      const observer = new ResizeObserver(() => {});
+      observer.observe(document.querySelector('[data-testid="grow-table"]')!);
+      document.querySelector<HTMLButtonElement>('[data-testid="grow"]')!.click();
+      // Allow the resize delivery and the scrollbar's subsequent layout to finish.
+      const nextFrame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));
+      await nextFrame();
+      await nextFrame();
+      await nextFrame();
+      observer.disconnect();
+      window.removeEventListener('error', onError);
+      return errors;
+    });
     await page.waitForAssertion(async () => {
       await expect(page.getElementAttribute(growTable, 'role')).resolves.toEqual('region');
       await expect(page.getElementAttribute(growTable, 'tabindex')).resolves.toEqual('0');
     });
+    expect(errors).toEqual([]);
   })
 );

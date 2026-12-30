@@ -221,6 +221,43 @@ describe('File loading', () => {
 });
 
 describe('Tooltip', () => {
+  test('makes a replacement filename keyboard accessible when it no longer fits', () => {
+    const width = jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return this instanceof HTMLSpanElement ? (this.textContent ?? '').length * 10 : 200;
+    });
+    try {
+      const { rerender } = testingLibraryRender(<FileTokenGroup {...defaultProps} items={[{ file: file1 }]} />);
+      expect(screen.queryByRole('button', { name: file1.name })).toBeNull();
+
+      rerender(<FileTokenGroup {...defaultProps} items={[{ file: file3 }]} />);
+      expect(screen.getByRole('button', { name: file3.name })).toHaveAttribute('tabindex', '0');
+    } finally {
+      width.mockRestore();
+    }
+  });
+
+  test('makes the filename keyboard accessible when its text grows without resizing the token', () => {
+    let textWidth = 100;
+    const width = jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return this instanceof HTMLSpanElement ? textWidth : 200;
+    });
+    try {
+      const { rerender } = testingLibraryRender(<FileTokenGroup {...defaultProps} items={[{ file: file1 }]} />);
+      expect(screen.queryByRole('button', { name: file1.name })).toBeNull();
+
+      // For example, a style change widens the text while its container keeps the same size.
+      textWidth = 250;
+      rerender(<FileTokenGroup {...defaultProps} items={[{ file: file1 }]} />);
+      expect(screen.getByRole('button', { name: file1.name })).toHaveAttribute('tabindex', '0');
+    } finally {
+      width.mockRestore();
+    }
+  });
+
   test('Should show ellipsis on long file names', () => {
     const wrapper = render({ items: [{ file: file3 }] });
     fireEvent.mouseEnter(wrapper.findFileToken(1)!.findFileName().getElement());

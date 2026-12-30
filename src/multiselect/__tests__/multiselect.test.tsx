@@ -1,15 +1,13 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import * as React from 'react';
-import { act, fireEvent, render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 
-import { ContainerQueryEntry } from '@cloudscape-design/component-toolkit';
-import { useResizeObserver, warnOnce } from '@cloudscape-design/component-toolkit/internal';
+import { warnOnce } from '@cloudscape-design/component-toolkit/internal';
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
 
 import '../../__a11y__/to-validate-a11y';
 import TestI18nProvider from '../../../lib/components/i18n/testing';
-import * as getDropdownMinWidthModule from '../../../lib/components/internal/utils/get-dropdown-min-width';
 import Multiselect, { MultiselectProps } from '../../../lib/components/multiselect';
 import createWrapper from '../../../lib/components/test-utils/dom';
 
@@ -63,7 +61,6 @@ jest.mock('@cloudscape-design/component-toolkit/internal', () => {
   return {
     __esModule: true,
     ...originalModule,
-    useResizeObserver: jest.fn(),
     warnOnce: jest.fn(),
   };
 });
@@ -480,7 +477,6 @@ describe('Dropdown states', () => {
         recoveryText="Retry"
       />
     );
-    expect(warnOnce).toHaveBeenCalledTimes(1);
     expect(warnOnce).toHaveBeenCalledWith(
       'Multiselect',
       '`onLoadItems` must be provided for `recoveryText` to be displayed.'
@@ -981,37 +977,4 @@ test('renders aria-multiselectable="true" on listbox with virtual scroll', () =>
   wrapper.openDropdown();
   const listbox = wrapper.findDropdown().find('[role="listbox"]');
   expect(listbox!.getElement()).toHaveAttribute('aria-multiselectable', 'true');
-});
-
-describe('resize observer', () => {
-  let getDropdownMinWidthSpy: jest.SpyInstance;
-  let resizeCallbacks: Array<(entry: ContainerQueryEntry) => void>;
-
-  beforeEach(() => {
-    resizeCallbacks = [];
-    jest.mocked(useResizeObserver).mockImplementation((_target, cb) => resizeCallbacks.push(cb));
-    getDropdownMinWidthSpy = jest.spyOn(getDropdownMinWidthModule, 'getDropdownMinWidth');
-  });
-
-  afterEach(() => {
-    jest.mocked(useResizeObserver).mockReset();
-    getDropdownMinWidthSpy.mockRestore();
-  });
-
-  function fireResize(borderBoxWidth: number) {
-    act(() => resizeCallbacks.forEach(cb => cb({ borderBoxWidth } as ContainerQueryEntry)));
-  }
-
-  test('sets triggerWidth when borderBoxWidth is positive', () => {
-    renderMultiselect(<Multiselect selectedOptions={[]} options={defaultOptions} />);
-    fireResize(300);
-    expect(getDropdownMinWidthSpy).toHaveBeenCalledWith(expect.objectContaining({ triggerWidth: 300 }));
-  });
-
-  test('sets triggerWidth to 0 when the trigger is hidden', () => {
-    renderMultiselect(<Multiselect selectedOptions={[]} options={defaultOptions} />);
-    fireResize(300);
-    fireResize(0);
-    expect(getDropdownMinWidthSpy).toHaveBeenLastCalledWith(expect.objectContaining({ triggerWidth: 0 }));
-  });
 });

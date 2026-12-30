@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
 import { getLogicalBoundingClientRect } from '@cloudscape-design/component-toolkit/internal';
 
@@ -85,6 +85,8 @@ export function useStickyScrollbar(
   const [inScrollableContainer, setInScrollableContainer] = useState(false);
   const getContentInlineSizeRef = useRef(getContentInlineSize);
   getContentInlineSizeRef.current = getContentInlineSize;
+  const inScrollableContainerRef = useRef(inScrollableContainer);
+  inScrollableContainerRef.current = inScrollableContainer;
 
   const wrapperEl = wrapperRef.current;
   useEffect(() => {
@@ -93,48 +95,55 @@ export function useStickyScrollbar(
     }
   }, [wrapperEl]);
 
-  // Update scrollbar position wrapper or table size change.
-  useEffect(() => {
-    if (wrapperRef.current && tableRef.current && typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(() => {
-        if (scrollbarContentRef.current) {
-          updatePosition(
-            tableRef.current,
-            wrapperRef.current,
-            scrollbarRef.current,
-            scrollbarContentRef.current,
-            inScrollableContainer,
-            getContentInlineSizeRef.current
-          );
-        }
-      });
-      // Scrollbar width must be in sync with wrapper width.
-      observer.observe(wrapperRef.current);
-      // Scrollbar content width must be in sync with table width.
-      observer.observe(tableRef.current);
-      return () => {
-        observer.disconnect();
-      };
-    }
-  }, [scrollbarContentRef, scrollbarRef, tableRef, wrapperRef, inScrollableContainer, offsetScrollbar]);
-
-  // Update scrollbar position when window resizes (vertically), or when the content changes width without
-  // resizing either observed element.
-  useEffect(() => {
-    const resizeHandler = () => {
+  const update = useCallback(
+    () =>
       updatePosition(
         tableRef.current,
         wrapperRef.current,
         scrollbarRef.current,
         scrollbarContentRef.current,
-        inScrollableContainer,
+        inScrollableContainerRef.current,
         getContentInlineSizeRef.current
-      );
-    };
-    resizeHandler();
-    window.addEventListener('resize', resizeHandler);
+      ),
+    [tableRef, wrapperRef, scrollbarRef, scrollbarContentRef]
+  );
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const table = tableRef.current;
+    if (!wrapper || !table || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    let frameId: number | null = null;
+    const observer = new ResizeObserver(() => {
+      if (frameId === null) {
+        frameId = requestAnimationFrame(() => {
+          frameId = null;
+          if (scrollbarContentRef.current) {
+            update();
+          }
+        });
+      }
+    });
+    // Scrollbar width must be in sync with wrapper width.
+    observer.observe(wrapper);
+    // Scrollbar content width must be in sync with table width.
+    observer.observe(table);
     return () => {
-      window.removeEventListener('resize', resizeHandler);
+      observer.disconnect();
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
     };
-  }, [tableRef, wrapperRef, scrollbarRef, scrollbarContentRef, inScrollableContainer, contentKey]);
+  }, [scrollbarContentRef, tableRef, wrapperRef, update]);
+
+  // Update scrollbar position when window resizes (vertically), when the scrollbar's own layout changes, or when
+  // the content changes width without resizing either observed element.
+  useEffect(() => {
+    update();
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+    };
+  }, [update, inScrollableContainer, offsetScrollbar, contentKey]);
 }
