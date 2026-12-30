@@ -17,6 +17,7 @@ import customCssProps from '../internal/generated/custom-css-properties';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { useMobile } from '../internal/hooks/use-mobile';
 import useMouseDownTarget from '../internal/hooks/use-mouse-down-target';
+import { NestedOverlayContext, useNestedOverlay } from '../internal/hooks/use-nested-overlay';
 import { usePortalModeClasses } from '../internal/hooks/use-portal-mode-classes';
 import { useVisualRefresh } from '../internal/hooks/use-visual-mode';
 import { nodeBelongs } from '../internal/utils/node-belongs';
@@ -265,6 +266,9 @@ const InternalDropdown = ({
   // inside the dropdown but releases outside it (e.g. drag-to-reorder, text selection)
   // is not mistaken for an outside click.
   const getMouseDownTarget = useMouseDownTarget();
+  // Interior dropdowns (sub-menus) are a part of their parent dropdown rather than a nested overlay.
+  const nestedOverlay = useNestedOverlay(!!open, !interior);
+  const { hadOpenNestedOverlayOnMouseDown } = nestedOverlay;
 
   const dropdownClasses = usePortalModeClasses(triggerRef);
   const [position, setPosition] = useState<DropdownContextProviderProps['position']>('bottom-right');
@@ -499,6 +503,8 @@ const InternalDropdown = ({
         !nodeBelongs(triggerRef.current, target) || (!externalTriggerRef && target === triggerRef.current);
 
       if (
+        // When an overlay nested in the dropdown is open, the click only dismisses that overlay.
+        !hadOpenNestedOverlayOnMouseDown() &&
         !nodeBelongs(dropdownRef.current, target) &&
         !nodeBelongs(dropdownRef.current, mouseDownTarget) &&
         isOutsideTrigger
@@ -511,7 +517,7 @@ const InternalDropdown = ({
     return () => {
       window.removeEventListener('click', clickListener, true);
     };
-  }, [open, onOutsideClick, triggerRef, externalTriggerRef, getMouseDownTarget]);
+  }, [open, onOutsideClick, triggerRef, externalTriggerRef, getMouseDownTarget, hadOpenNestedOverlayOnMouseDown]);
 
   // subscribe to Escape key press
   useEffect(() => {
@@ -638,7 +644,15 @@ const InternalDropdown = ({
                 hideBlockBorder={hideBlockBorder}
                 interior={interior}
                 header={header}
-                content={content}
+                content={
+                  interior ? (
+                    content
+                  ) : (
+                    <NestedOverlayContext.Provider value={nestedOverlay.contextValue}>
+                      {content}
+                    </NestedOverlayContext.Provider>
+                  )
+                }
                 expandToViewport={expandToViewport}
                 minWidth={getMinWidthCssValue()}
                 maxWidth={getMaxWidthCssValue()}
