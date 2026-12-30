@@ -155,3 +155,30 @@ test('pressing Escape does not fire onClose when backdrop is not set', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   expect(onClose).not.toHaveBeenCalled();
 });
+
+test('pressing Escape does not fire onClose when the drawer is closed', () => {
+  const onClose = jest.fn();
+  renderDrawer(
+    <Drawer backdrop={true} position="fixed" open={false} onClose={onClose}>
+      content
+    </Drawer>
+  );
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+test('pressing Escape does not fire onClose after the drawer is closed', () => {
+  const onClose = jest.fn();
+  const { rerender } = render(
+    <Drawer backdrop={true} position="fixed" open={true} onClose={onClose}>
+      content
+    </Drawer>
+  );
+  rerender(
+    <Drawer backdrop={true} position="fixed" open={false} onClose={onClose}>
+      content
+    </Drawer>
+  );
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  expect(onClose).not.toHaveBeenCalled();
+});
