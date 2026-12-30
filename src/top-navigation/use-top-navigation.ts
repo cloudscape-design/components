@@ -163,9 +163,11 @@ export function useTopNavigation({ identity, search, utilities }: UseTopNavigati
  */
 function getContentBoxWidth(element: Element): number {
   const style = getComputedStyle(element);
-  return (
-    parseFloat(style.width || '0px') - parseFloat(style.paddingLeft || '0px') - parseFloat(style.paddingRight || '0px')
-  );
+  const width = parseFloat(style.width || '0px');
+  if (!Number.isFinite(width)) {
+    return 0;
+  }
+  return width - parseFloat(style.paddingLeft || '0px') - parseFloat(style.paddingRight || '0px');
 }
 
 /**
