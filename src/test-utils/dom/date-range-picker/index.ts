@@ -64,8 +64,16 @@ export default class DateRangePickerWrapper extends ComponentWrapper {
    */
   @usesDom
   openDropdown(options = { expandToViewport: false }): void {
+    const root = this.getElement();
+    // With `expandToViewport` the dropdown is in a portal, which refers to the trigger wrapper of its picker.
+    const isOpen = options.expandToViewport
+      ? Array.from(root.ownerDocument.querySelectorAll('[data-awsui-referrer-id]')).some(portal => {
+          const referrer = root.ownerDocument.getElementById(portal.getAttribute('data-awsui-referrer-id') ?? '');
+          return !!referrer && root.contains(referrer) && !!portal.querySelector(`.${testutilStyles.dropdown}`);
+        })
+      : !!this.findDropdown();
     act(() => {
-      if (!this.findDropdown(options)) {
+      if (!isOpen) {
         this.findTrigger().click();
       }
     });

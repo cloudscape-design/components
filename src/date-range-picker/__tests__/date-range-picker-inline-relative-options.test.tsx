@@ -322,6 +322,24 @@ describe('Date range picker: inline relative options', () => {
     wrapper.openDropdown();
     expect(wrapper.findDropdown()).not.toBeNull();
   });
+  test('opens the dropdown with the test util when the dropdown of another component is open', () => {
+    const { container } = render(
+      <>
+        <DateRangePicker {...defaultProps} expandToViewport={true} />
+        <DateRangePicker {...defaultProps} expandToViewport={true} />
+      </>
+    );
+    const [first, second] = createWrapper(container).findAllDateRangePickers();
+    const isOpen = (wrapper: typeof second) =>
+      Array.from(document.querySelectorAll('[data-awsui-referrer-id]')).some(portal =>
+        wrapper.getElement().contains(document.getElementById(portal.getAttribute('data-awsui-referrer-id')!))
+      );
+    first.openDropdown({ expandToViewport: true });
+    second.openDropdown({ expandToViewport: true });
+    expect(isOpen(second)).toBe(true);
+    second.openDropdown({ expandToViewport: true });
+    expect(isOpen(second)).toBe(true);
+  });
   test('shows the option matching the value as selected, and "Custom" in the trigger', () => {
     const { wrapper } = renderDateRangePicker({
       value: { type: 'relative', key: 'one-hour', amount: 1, unit: 'hour' },
