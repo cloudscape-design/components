@@ -20,6 +20,7 @@ jest.mock('@cloudscape-design/component-toolkit', () => ({
 
 const i18nStrings: DateRangePickerProps.I18nStrings = {
   ...baseI18nStrings,
+  formatRelativeRange: range => `Last ${range.amount} ${range.unit}${range.amount === 1 ? '' : 's'}`,
   formatRelativeRangeInline: range => `${range.amount}${range.unit[0]}`,
   formatRelativeRangeShort: range => `Last ${range.amount}${range.unit[0]}`,
   customRelativeRangeTriggerLabel: 'Custom',
@@ -61,9 +62,9 @@ describe('Date range picker: inline relative options', () => {
 
     expect(getOptionTexts(wrapper)).toEqual(['5m', '1h', '1d']);
     expect(wrapper.findInlineRelativeOptions().map(option => option.getElement().getAttribute('aria-label'))).toEqual([
-      'minute5',
-      'hour1',
-      'day1',
+      'Last 5 minutes',
+      'Last 1 hour',
+      'Last 1 day',
     ]);
   });
 
