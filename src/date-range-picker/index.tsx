@@ -329,6 +329,15 @@ const DateRangePicker = React.forwardRef(
             'A string for i18nStrings.customRelativeRangeTriggerLabel was not provided. The trigger will not be correctly rendered when inline relative options are used.'
           );
         }
+        inlineRelativeOptions.forEach(option => {
+          const validationResult = isValidRange(getOptionValue(option));
+          if (validationResult?.valid === false) {
+            warnOnce(
+              'DateRangePicker',
+              `The inline relative option "${option.amount} ${option.unit}" is rejected by \`isValidRange\` with the message "${validationResult.errorMessage}". Inline relative options are applied without validation, so they must be valid.`
+            );
+          }
+        });
       }
     }
     const isInlineOptionSelected =

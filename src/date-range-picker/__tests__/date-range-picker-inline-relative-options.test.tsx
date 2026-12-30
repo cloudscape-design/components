@@ -148,6 +148,19 @@ describe('Date range picker: inline relative options', () => {
       expect(warnOnce).toHaveBeenCalledTimes(1);
       expect(warnOnce).toHaveBeenCalledWith('DateRangePicker', message);
     });
+    test('warns when an inline option is rejected by isValidRange', () => {
+      renderDateRangePicker({
+        isValidRange: range =>
+          range?.type === 'relative' && range.amount > 1
+            ? { valid: false, errorMessage: 'The amount must be 1.' }
+            : { valid: true },
+      });
+      expect(warnOnce).toHaveBeenCalledTimes(1);
+      expect(warnOnce).toHaveBeenCalledWith(
+        'DateRangePicker',
+        'The inline relative option "5 minute" is rejected by `isValidRange` with the message "The amount must be 1.". Inline relative options are applied without validation, so they must be valid.'
+      );
+    });
     test('does not warn when all the strings are provided', () => {
       renderDateRangePicker();
       expect(warnOnce).not.toHaveBeenCalled();

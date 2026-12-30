@@ -18,7 +18,7 @@ import { Settings, useDateRangePickerSettings } from './common';
 
 const inlineRelativeOptions: ReadonlyArray<DateRangePickerProps.InlineRelativeOption> = [
   { amount: 5, unit: 'minute' },
-  { amount: 30, unit: 'minute' },
+  { amount: 15, unit: 'minute' },
   { amount: 1, unit: 'hour', priority: 1 },
   { amount: 3, unit: 'hour' },
   { amount: 12, unit: 'hour' },

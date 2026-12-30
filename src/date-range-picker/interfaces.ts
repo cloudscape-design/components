@@ -207,6 +207,8 @@ export interface DateRangePickerProps
    *
    * Include the options in `relativeOptions` too, so that the hidden ones can still be selected in the dropdown.
    *
+   * The options are applied with a single click, without calling `isValidRange`. Make sure that they are valid ranges.
+   *
    * Has no effect when `rangeSelectorMode` is `absolute-only`.
    */
   inlineRelativeOptions?: ReadonlyArray<DateRangePickerProps.InlineRelativeOption>;
