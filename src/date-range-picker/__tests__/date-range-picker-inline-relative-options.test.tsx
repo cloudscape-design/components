@@ -113,9 +113,32 @@ describe('Date range picker: inline relative options', () => {
     }
     test('labels the whole component and not the trigger when there are inline options', () => {
       const { wrapper } = renderInFormField();
-      expect(screen.getByRole('group', { name: 'Time range Date range picker' })).toBe(wrapper.getElement());
+      const group = screen.getByRole('group', { name: 'Time range Date range picker' });
+      expect(wrapper.getElement()).toContainElement(group);
+      expect(group).toContainElement(wrapper.findTrigger().getElement());
       expect(wrapper.findTrigger().getElement().id).toBe('');
       expect(wrapper.findTrigger().getElement()).toHaveAccessibleName('Custom');
+    });
+    test('keeps the id of the component and sets the id of the form field control on the group', () => {
+      const { container } = render(
+        <FormField label="Time range">
+          <DateRangePicker {...defaultProps} id="range" />
+        </FormField>
+      );
+      const wrapper = createWrapper(container).findDateRangePicker()!;
+      expect(wrapper.getElement().id).toBe('range');
+      expect(screen.getByRole('group', { name: 'Time range Date range picker' }).id).not.toBe('');
+    });
+    test('marks the group as invalid when the component is invalid', () => {
+      renderInFormField({ invalid: true });
+      expect(screen.getByRole('group', { name: 'Time range Date range picker' })).toHaveAttribute(
+        'aria-invalid',
+        'true'
+      );
+    });
+    test('does not mark the group as invalid when the component is valid', () => {
+      renderInFormField();
+      expect(screen.getByRole('group', { name: 'Time range Date range picker' })).not.toHaveAttribute('aria-invalid');
     });
     test('does not open the dropdown when clicking the label', () => {
       const { wrapper } = renderInFormField();
@@ -141,6 +164,10 @@ describe('Date range picker: inline relative options', () => {
     });
     test('has no accessibility violations', async () => {
       const { container } = renderInFormField();
+      await expect(container).toValidateA11y();
+    });
+    test('has no accessibility violations when invalid', async () => {
+      const { container } = renderInFormField({ invalid: true });
       await expect(container).toValidateA11y();
     });
   });
@@ -281,6 +308,19 @@ describe('Date range picker: inline relative options', () => {
     expect(wrapper.findDropdown()).not.toBeNull();
     wrapper.findTrigger().click();
     expect(wrapper.findDropdown()).toBeNull();
+  });
+  test('keeps the dropdown open when clicking the trigger while it is open and there are no inline options', () => {
+    const { wrapper } = renderDateRangePicker({ inlineRelativeOptions: [] });
+    wrapper.findTrigger().click();
+    wrapper.findTrigger().click();
+    expect(wrapper.findDropdown()).not.toBeNull();
+  });
+  test('opens the dropdown with the test util only when it is closed', () => {
+    const { wrapper } = renderDateRangePicker();
+    wrapper.openDropdown();
+    expect(wrapper.findDropdown()).not.toBeNull();
+    wrapper.openDropdown();
+    expect(wrapper.findDropdown()).not.toBeNull();
   });
   test('shows the option matching the value as selected, and "Custom" in the trigger', () => {
     const { wrapper } = renderDateRangePicker({

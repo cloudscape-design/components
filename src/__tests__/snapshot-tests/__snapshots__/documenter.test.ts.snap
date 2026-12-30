@@ -44306,8 +44306,19 @@ but the subsequent \`onChange\` handler will contain the value in the "YYYY-MM-D
           },
         },
         {
+          "description": "Opens the dropdown. It does nothing when the dropdown is already open.",
           "name": "openDropdown",
-          "parameters": [],
+          "parameters": [
+            {
+              "defaultValue": "{ expandToViewport: false }",
+              "description": "* expandToViewport (boolean) - Use this when the component under test is rendered with an \`expandToViewport\` flag.",
+              "flags": {
+                "isOptional": false,
+              },
+              "name": "options",
+              "typeName": "{ expandToViewport: boolean; }",
+            },
+          ],
           "returnType": {
             "isNullable": false,
             "name": "void",

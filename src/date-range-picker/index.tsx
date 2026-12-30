@@ -370,9 +370,13 @@ const DateRangePicker = React.forwardRef(
       })
     );
 
-    const groupProps = showInlineOptions
-      ? { id: controlId, role: 'group', 'aria-labelledby': ariaLabelledby, 'aria-describedby': ariaDescribedby }
-      : undefined;
+    const groupProps = {
+      id: controlId,
+      role: 'group',
+      'aria-labelledby': ariaLabelledby,
+      'aria-describedby': ariaDescribedby,
+      'aria-invalid': invalid ? ('true' as const) : undefined,
+    };
 
     const triggerLabelProps = showInlineOptions
       ? { ariaLabelledby: triggerContentId }
@@ -411,7 +415,7 @@ const DateRangePicker = React.forwardRef(
           hideCaret={true}
           isInParentBorder={showInlineOptions}
           tabIndex={isGhost ? -1 : tabIndex}
-          onClick={isGhost ? undefined : () => setIsDropDownOpen(open => !open)}
+          onClick={isGhost ? undefined : () => setIsDropDownOpen(open => (showInlineOptions ? !open : true))}
           disabled={disabled}
           readOnly={readOnly}
           ariaHasPopup="dialog"
@@ -459,7 +463,6 @@ const DateRangePicker = React.forwardRef(
     return (
       <div
         {...baseProps}
-        {...groupProps}
         ref={mergedRef}
         className={clsx(
           baseProps.className,
@@ -492,6 +495,7 @@ const DateRangePicker = React.forwardRef(
                 formatLong={formatRelativeRange}
                 onSelect={onSelectInlineOption}
                 collapsibleTrigger={!renderTriggerContent && (value === null || isInlineOptionSelected)}
+                groupProps={groupProps}
                 triggerRef={triggerRef}
                 triggerClassName={clsx({
                   [styles['trigger-box-selected']]: isRelativeRangeOutsideInlineOptions && !disabled,

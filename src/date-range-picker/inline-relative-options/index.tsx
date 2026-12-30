@@ -32,6 +32,7 @@ interface InlineRelativeOptionsProps {
   onSelect: (option: DateRangePickerProps.InlineRelativeOption) => void;
   // Whether the trigger can show only its icon, as the last resort when there is no space.
   collapsibleTrigger: boolean;
+  groupProps: React.HTMLAttributes<HTMLDivElement>;
   triggerRef: React.RefObject<HTMLElement>;
   triggerClassName?: string;
   renderTrigger: (isGhost: boolean, tabIndex?: number, collapsed?: boolean) => React.ReactNode;
@@ -51,6 +52,7 @@ export function InlineRelativeOptions({
   formatLong,
   onSelect,
   collapsibleTrigger,
+  groupProps,
   triggerRef,
   triggerClassName,
   renderTrigger,
@@ -77,7 +79,7 @@ export function InlineRelativeOptions({
   );
 
   return (
-    <div className={styles.row}>
+    <div {...groupProps} className={styles.row}>
       <div role="toolbar" aria-label={toolbarLabel} className={containerClassName}>
         <InternalNavigableGroup getItemKey={element => element.getAttribute(INDEX_ATTRIBUTE) ?? TRIGGER_KEY}>
           {visibleIndexes.map(index => (

@@ -56,10 +56,18 @@ export default class DateRangePickerWrapper extends ComponentWrapper {
     return wrapper.findComponent(`.${testutilStyles.dropdown}`, DrpDropdownWrapper);
   }
 
+  /**
+   * Opens the dropdown. It does nothing when the dropdown is already open.
+   *
+   * @param options
+   * * expandToViewport (boolean) - Use this when the component under test is rendered with an `expandToViewport` flag.
+   */
   @usesDom
-  openDropdown(): void {
+  openDropdown(options = { expandToViewport: false }): void {
     act(() => {
-      this.findTrigger().click();
+      if (!this.findDropdown(options)) {
+        this.findTrigger().click();
+      }
     });
   }
 }
