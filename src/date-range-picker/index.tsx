@@ -338,7 +338,7 @@ const DateRangePicker = React.forwardRef(
       hasInlineOptions && value?.type === 'relative' && !isInlineOptionSelected;
 
     const formattedDate = isCustomLabelShown ? (
-      <span>{customTriggerLabel}</span>
+      <>{customTriggerLabel}</>
     ) : (
       renderDateRange({
         locale: normalizedLocale,
