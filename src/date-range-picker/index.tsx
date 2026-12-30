@@ -173,13 +173,15 @@ const DateRangePicker = React.forwardRef(
     });
     const ariaLabelledby = joinStrings(contextAriaLabelledby, ariaLabelId);
 
+    const hasInlineOptions = rangeSelectorMode !== 'absolute-only' && inlineRelativeOptions.length > 0;
+    const showInlineOptions = hasInlineOptions && value?.type !== 'absolute';
     const isSingleGrid = useMobile();
     const {
       availableWidth: inlineOptionsAvailableWidth,
       requiredWidth: inlineOptionsGhostWidth,
       sensorRef: inlineOptionsSensorRef,
       ghostRef: inlineOptionsGhostRef,
-    } = useFitsInline<HTMLDivElement>();
+    } = useFitsInline<HTMLDivElement>(showInlineOptions);
 
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     useForwardFocus(ref, triggerRef);
@@ -296,8 +298,6 @@ const DateRangePicker = React.forwardRef(
       }
     }
 
-    const hasInlineOptions = rangeSelectorMode !== 'absolute-only' && inlineRelativeOptions.length > 0;
-    const showInlineOptions = hasInlineOptions && value?.type !== 'absolute';
     const formatRelativeRangeInline = i18n(
       'i18nStrings.formatRelativeRangeInline',
       i18nStrings?.formatRelativeRangeInline,
