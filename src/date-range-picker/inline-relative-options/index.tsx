@@ -70,7 +70,7 @@ export function InlineRelativeOptions({
     collapsibleTrigger,
     availableWidth,
   });
-  // The container draws the border around the options and the trigger, which are fused.
+
   const containerClassName = clsx(
     styles.container,
     invalid && styles['container-invalid'],

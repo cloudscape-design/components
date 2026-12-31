@@ -170,9 +170,10 @@ const DateRangePicker = React.forwardRef(
     });
     const ariaLabelledby = joinStrings(contextAriaLabelledby, ariaLabelId);
 
+    const isSingleGrid = useMobile();
+
     const hasInlineOptions = rangeSelectorMode !== 'absolute-only' && inlineRelativeOptions.length > 0;
     const showInlineOptions = hasInlineOptions && value?.type !== 'absolute';
-    const isSingleGrid = useMobile();
     const {
       availableWidth: inlineOptionsAvailableWidth,
       sensorRef: inlineOptionsSensorRef,
