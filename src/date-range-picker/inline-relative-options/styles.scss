@@ -25,10 +25,10 @@ $box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field}
   inline-size: 100%;
 }
 
-@mixin container-border($color, $inline-start-width: awsui.$border-width-field) {
+@mixin status-border($color) {
   border-block: awsui.$border-width-field solid $color;
   border-inline-end: awsui.$border-width-field solid $color;
-  border-inline-start: $inline-start-width solid $color;
+  border-inline-start: styles.$invalid-control-left-border solid $color;
 }
 
 .container {
@@ -46,28 +46,28 @@ $box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field}
   border-end-end-radius: styles.$control-border-radius;
 
   &-disabled {
-    background-color: awsui.$color-background-input-disabled;
-    @include container-border(awsui.$color-border-input-disabled);
-  }
-
-  &:not(&-disabled) {
-    background-color: awsui.$color-background-input-default;
+    @include styles.form-disabled-element;
   }
 
   &-readonly:not(&-disabled) {
-    @include container-border(awsui.$color-border-input-disabled);
+    @include styles.form-readonly-element;
+  }
+
+  &:not(&-disabled):not(&-readonly) {
+    background-color: awsui.$color-background-input-default;
   }
 
   &-invalid:not(&-disabled):not(&-readonly) {
-    @include container-border(awsui.$color-text-status-error, awsui.$border-width-field-status-inline-start);
+    @include status-border(awsui.$color-text-status-error);
   }
 
   &-warning:not(&-disabled):not(&-readonly) {
-    @include container-border(awsui.$color-text-status-warning, awsui.$border-width-field-status-inline-start);
+    @include status-border(awsui.$color-text-status-warning);
   }
 
   &:not(&-disabled):not(&-readonly):not(&-invalid):not(&-warning) {
-    @include container-border(awsui.$color-border-input-default);
+    border-block: awsui.$border-width-field solid awsui.$color-border-input-default;
+    border-inline: awsui.$border-width-field solid awsui.$color-border-input-default;
   }
 }
 
