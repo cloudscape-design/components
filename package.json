@@ -106,7 +106,7 @@
     "eslint-plugin-unicorn": "^60.0.0",
     "execa": "^4.1.0",
     "fs-extra": "^11.2.0",
-    "glob": "^15.0.2",
+    "glob": "^15.0.14",
     "globals": "^16.1.0",
     "gulp": "^5.0.0",
     "html-validate": "^7.3.0",
