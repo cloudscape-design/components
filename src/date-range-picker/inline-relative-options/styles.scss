@@ -44,31 +44,31 @@ $box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field}
   border-start-end-radius: styles.$control-border-radius;
   border-end-start-radius: styles.$control-border-radius;
   border-end-end-radius: styles.$control-border-radius;
-}
 
-.container-disabled {
-  background-color: awsui.$color-background-input-disabled;
-  @include container-border(awsui.$color-border-input-disabled);
-}
+  &-disabled {
+    background-color: awsui.$color-background-input-disabled;
+    @include container-border(awsui.$color-border-input-disabled);
+  }
 
-.container:not(.container-disabled) {
-  background-color: awsui.$color-background-input-default;
-}
+  &:not(&-disabled) {
+    background-color: awsui.$color-background-input-default;
+  }
 
-.container-readonly:not(.container-disabled) {
-  @include container-border(awsui.$color-border-input-disabled);
-}
+  &-readonly:not(&-disabled) {
+    @include container-border(awsui.$color-border-input-disabled);
+  }
 
-.container-invalid:not(.container-disabled):not(.container-readonly) {
-  @include container-border(awsui.$color-text-status-error, awsui.$border-width-field-status-inline-start);
-}
+  &-invalid:not(&-disabled):not(&-readonly) {
+    @include container-border(awsui.$color-text-status-error, awsui.$border-width-field-status-inline-start);
+  }
 
-.container-warning:not(.container-disabled):not(.container-readonly) {
-  @include container-border(awsui.$color-text-status-warning, awsui.$border-width-field-status-inline-start);
-}
+  &-warning:not(&-disabled):not(&-readonly) {
+    @include container-border(awsui.$color-text-status-warning, awsui.$border-width-field-status-inline-start);
+  }
 
-.container:not(.container-disabled):not(.container-readonly):not(.container-invalid):not(.container-warning) {
-  @include container-border(awsui.$color-border-input-default);
+  &:not(&-disabled):not(&-readonly):not(&-invalid):not(&-warning) {
+    @include container-border(awsui.$color-border-input-default);
+  }
 }
 
 .trigger-slot {

@@ -16,16 +16,15 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .root {
   @include styles.styles-reset;
-  &:not(.wide):not(.root-inline-options) {
+  &:not(.wide):not(&-inline-options) {
     max-inline-size: 32em;
   }
-  &.wide:not(.root-inline-options) {
+  &.wide:not(&-inline-options) {
     max-inline-size: 39em;
   }
-}
-
-.root-inline-options {
-  inline-size: fit-content;
+  &-inline-options {
+    inline-size: fit-content;
+  }
 }
 
 .focus-lock {
@@ -34,11 +33,11 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .trigger-flexbox {
   display: flex;
-}
 
-.trigger-flexbox-end-icon {
-  inline-size: 100%;
-  justify-content: space-between;
+  &-end-icon {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
 }
 
 .calendar-container {
@@ -125,13 +124,14 @@ $calendar-header-color: awsui.$color-text-body-default;
 
 .icon-wrapper {
   color: awsui.$color-text-interactive-default;
+  &:not(&-end):not(&-only) {
+    margin-inline-end: awsui.$space-xs;
+  }
+  &-end:not(&-only) {
+    margin-inline-start: awsui.$space-xs;
+  }
 }
-.icon-wrapper:not(.icon-wrapper-end):not(.icon-wrapper-only) {
-  margin-inline-end: awsui.$space-xs;
-}
-.icon-wrapper-end:not(.icon-wrapper-only) {
-  margin-inline-start: awsui.$space-xs;
-}
+
 .trigger-text-collapsed {
   position: absolute;
   inline-size: 1px;
@@ -140,40 +140,46 @@ $calendar-header-color: awsui.$color-text-body-default;
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
 .label {
   cursor: default;
+  &-in-inline-options {
+    white-space: nowrap;
+    @include focus-visible.when-visible {
+      @include styles.segment-focus-highlight;
+    }
+  }
+  &.label-enabled:not(&-in-inline-options):hover > .trigger-flexbox > .icon-wrapper {
+    color: awsui.$color-text-interactive-hover;
+  }
 }
 
-.label-in-inline-options {
-  white-space: nowrap;
-  @include focus-visible.when-visible {
-    @include styles.segment-focus-highlight;
-  }
-}
-.trigger-box-selected {
-  background: awsui.$color-background-segment-active;
-  @include theming.one-theme-only {
-    box-shadow: inset 0 0 0 awsui.$border-width-field awsui.$color-border-segment-active;
-  }
-  > .label {
-    color: awsui.$color-text-segment-active;
-    > .trigger-flexbox > .icon-wrapper {
+.trigger-box {
+  &-selected {
+    background: awsui.$color-background-segment-active;
+    @include theming.one-theme-only {
+      box-shadow: inset 0 0 0 awsui.$border-width-field awsui.$color-border-segment-active;
+    }
+    > .label {
       color: awsui.$color-text-segment-active;
+      // Never matches the same element as the .label-enabled hover rule, which excludes inline options.
+      // stylelint-disable-next-line no-descending-specificity
+      > .trigger-flexbox > .icon-wrapper {
+        color: awsui.$color-text-segment-active;
+      }
     }
   }
-}
-.label.label-enabled:not(.label-in-inline-options):hover > .trigger-flexbox > .icon-wrapper {
-  color: awsui.$color-text-interactive-hover;
-}
-.trigger-box-hoverable:not(:focus-within):hover {
-  @include inline-options.hover-box;
-  > .label {
-    color: inline-options.$hover-color;
-    > .trigger-flexbox > .icon-wrapper {
+  &-hoverable:not(:focus-within):hover {
+    @include inline-options.hover-box;
+    > .label {
       color: inline-options.$hover-color;
+      > .trigger-flexbox > .icon-wrapper {
+        color: inline-options.$hover-color;
+      }
     }
   }
 }
+
 .label-text {
   @include styles.form-placeholder;
   // Placeholder text is purely decorative and not intended to be interacted
