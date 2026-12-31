@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "항목 선택"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "캐러셀",
+    "i18nStrings.itemAriaRoleDescription": "슬라이드",
+    "i18nStrings.nextButtonAriaLabel": "다음 페이지",
+    "i18nStrings.pageIndicatorAriaLabel": "{pageNumber}페이지",
+    "i18nStrings.pageIndicatorsAriaLabel": "표시할 페이지 선택",
+    "i18nStrings.pagesCompactText": "{currentPage}/{pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "자동 회전 일시 중지",
+    "i18nStrings.playButtonAriaLabel": "자동 회전 시작",
+    "i18nStrings.previousButtonAriaLabel": "이전 페이지"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "{row}번째 줄, {column}번째 열",
     "i18nStrings.cursorPositionAriaLabel": "{row}행 위의 커서",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "기간 입력",
     "i18nStrings.customRelativeRangeOptionDescription": "과거의 사용자 지정 범위 설정",
     "i18nStrings.customRelativeRangeOptionLabel": "사용자 지정 범위",
+    "i18nStrings.customRelativeRangeTriggerLabel": "사용자 지정",
     "i18nStrings.customRelativeRangeUnitLabel": "시간 단위",
     "i18nStrings.dateConstraintText": "날짜에는 YYYY/MM/DD를 사용합니다.",
     "i18nStrings.datePlaceholder": "YYYY-MM-DD",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "종료 시간",
     "i18nStrings.errorIconAriaLabel": "오류",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {지난 {amount}일} other {지난 {amount}일} zero {지난 {amount}일}}} hour {{amount, plural, one {지난 {amount}시간} other {지난 {amount}시간} zero {지난 {amount}시간}}} minute {{amount, plural, one {지난 {amount}분} other {지난 {amount}분} zero {지난 {amount}분}}} month {{amount, plural, one {지난 {amount}개월} other {지난 {amount}개월} zero {지난 {amount}개월}}} second {{amount, plural, one {지난 {amount}초} other {지난 {amount}초} zero {지난 {amount}초}}} week {{amount, plural, one {지난 {amount}주} other {지난 {amount}주} zero {지난 {amount}주}}} year {{amount, plural, one {지난 {amount}년} other {지난 {amount}년} zero {지난 {amount}년}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount}일} hour {{amount}시간} minute {{amount}분} month {{amount}개월} second {{amount}초} week {{amount}주} year {{amount}년} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {지난 {range}} other {지난 {range}}}} hour {{amount, plural, one {지난 {range}} other {지난 {range}}}} minute {{amount, plural, one {지난 {range}} other {지난 {range}}}} month {{amount, plural, one {지난 {range}} other {지난 {range}}}} second {{amount, plural, one {지난 {range}} other {지난 {range}}}} week {{amount, plural, one {지난 {range}} other {지난 {range}}}} year {{amount, plural, one {지난 {range}} other {지난 {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {일} other {일} zero {일}}} hour {{amount, plural, one {시간} other {시간} zero {시간}}} minute {{amount, plural, one {분} other {분} zero {분}}} month {{amount, plural, one {개월} other {개월} zero {개월}}} second {{amount, plural, one {초} other {초} zero {초}}} week {{amount, plural, one {주} other {주} zero {주}}} year {{amount, plural, one {년} other {년} zero {년}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "빠른 범위 선택",
     "i18nStrings.isoDateConstraintText": "날짜에는 YYYY-MM-DD를 사용합니다.",
     "i18nStrings.isoDatePlaceholder": "YYYY-MM-DD",
     "i18nStrings.isoDateTimeConstraintText": "날짜에는 YYYY-MM-DD를 사용합니다. 시간에는 24시간 형식을 사용합니다.",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "그룹에 필터 {token__propertyLabel}{token__operator}{token__value} 추가",
     "i18nStrings.tokenEditorAddNewTokenLabel": "새 필터 추가",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "필터 작업 추가",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "필터 속성",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "필터 작업, {token__formattedText} ",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "필터 {token__formattedText} 제거",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "그룹에서 필터 제거",
     "i18nStrings.tokenEditorTokenRemoveLabel": "필터 제거",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "필터 값",
     "i18nStrings.tokenLimitShowFewer": "간단히 표시",
     "i18nStrings.tokenLimitShowMore": "자세히 표시",
     "i18nStrings.valueText": "값"

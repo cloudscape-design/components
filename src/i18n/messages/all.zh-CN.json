@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "项目选择"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "轮播图",
+    "i18nStrings.itemAriaRoleDescription": "幻灯片",
+    "i18nStrings.nextButtonAriaLabel": "下一页",
+    "i18nStrings.pageIndicatorAriaLabel": "第 {pageNumber} 页",
+    "i18nStrings.pageIndicatorsAriaLabel": "选择要显示的页面",
+    "i18nStrings.pagesCompactText": "{currentPage}/{pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "暂停自动轮换",
+    "i18nStrings.playButtonAriaLabel": "启动自动轮换",
+    "i18nStrings.previousButtonAriaLabel": "上一页"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "第 {row} 行，第 {column} 列",
     "i18nStrings.cursorPositionAriaLabel": "光标位于第 {row} 行",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "输入持续时间",
     "i18nStrings.customRelativeRangeOptionDescription": "设置过去的自定义范围",
     "i18nStrings.customRelativeRangeOptionLabel": "自定义范围",
+    "i18nStrings.customRelativeRangeTriggerLabel": "自定义",
     "i18nStrings.customRelativeRangeUnitLabel": "时间单位",
     "i18nStrings.dateConstraintText": "对于日期，请使用 YYYY/MM/DD。",
     "i18nStrings.datePlaceholder": "YYYY-MM-DD",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "结束时间",
     "i18nStrings.errorIconAriaLabel": "错误",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {过去 {amount} 天} other {过去 {amount} 天} zero {过去 {amount} 天}}} hour {{amount, plural, one {过去 {amount} 小时} other {过去 {amount} 小时} zero {过去 {amount} 小时}}} minute {{amount, plural, one {过去 {amount} 分钟} other {过去 {amount} 分钟} zero {过去 {amount} 分钟}}} month {{amount, plural, one {过去 {amount} 月} other {过去 {amount} 月} zero {过去 {amount} 月}}} second {{amount, plural, one {过去 {amount} 秒} other {过去 {amount} 秒} zero {过去 {amount} 秒}}} week {{amount, plural, one {过去 {amount} 周} other {过去 {amount} 周} zero {过去 {amount} 周}}} year {{amount, plural, one {过去 {amount} 年} other {过去 {amount} 年} zero {过去 {amount} 年}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount} 天} hour {{amount} 小时} minute {{amount} 分钟} month {{amount} 个月} second {{amount} 秒} week {{amount} 周} year {{amount} 年} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {最近 {range}} other {最近 {range}}}} hour {{amount, plural, one {最近 {range}} other {最近 {range}}}} minute {{amount, plural, one {最近 {range}} other {最近 {range}}}} month {{amount, plural, one {最近 {range}} other {最近 {range}}}} second {{amount, plural, one {最近 {range}} other {最近 {range}}}} week {{amount, plural, one {最近 {range}} other {最近 {range}}}} year {{amount, plural, one {最近 {range}} other {最近 {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {天} other {天} zero {天}}} hour {{amount, plural, one {小时} other {小时} zero {小时}}} minute {{amount, plural, one {分钟} other {分钟} zero {分钟}}} month {{amount, plural, one {月} other {月} zero {月}}} second {{amount, plural, one {秒} other {秒} zero {秒}}} week {{amount, plural, one {周} other {周} zero {周}}} year {{amount, plural, one {年} other {年} zero {年}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "快速范围",
     "i18nStrings.isoDateConstraintText": "对于日期，请使用 YYYY-MM-DD。",
     "i18nStrings.isoDatePlaceholder": "YYYY-MM-DD",
     "i18nStrings.isoDateTimeConstraintText": "对于日期，请使用 YYYY-MM-DD。对于时间，请使用 24 小时格式。",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "向组添加筛选条件 {token__propertyLabel} {token__operator} {token__value}",
     "i18nStrings.tokenEditorAddNewTokenLabel": "添加新筛选条件",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "添加筛选条件操作",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "筛选条件属性",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "筛选条件操作，{token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "移除筛选条件，{token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "从组中移除筛选条件",
     "i18nStrings.tokenEditorTokenRemoveLabel": "移除筛选条件",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "筛选值",
     "i18nStrings.tokenLimitShowFewer": "显示更少",
     "i18nStrings.tokenLimitShowMore": "显示更多",
     "i18nStrings.valueText": "值"

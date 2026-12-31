@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "Seleção de item"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "carrossel",
+    "i18nStrings.itemAriaRoleDescription": "slide",
+    "i18nStrings.nextButtonAriaLabel": "Próxima página",
+    "i18nStrings.pageIndicatorAriaLabel": "Página {pageNumber}",
+    "i18nStrings.pageIndicatorsAriaLabel": "Escolha a página a ser exibida",
+    "i18nStrings.pagesCompactText": "{currentPage} de {pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "Pausar a rotação automática",
+    "i18nStrings.playButtonAriaLabel": "Iniciar a rotação automática",
+    "i18nStrings.previousButtonAriaLabel": "Página anterior"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "Ln {row}, Col {column}",
     "i18nStrings.cursorPositionAriaLabel": "Cursor na linha {row}",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "Inserir uma duração",
     "i18nStrings.customRelativeRangeOptionDescription": "Defina um intervalo personalizado no passado",
     "i18nStrings.customRelativeRangeOptionLabel": "Intervalo personalizado",
+    "i18nStrings.customRelativeRangeTriggerLabel": "Personalizado",
     "i18nStrings.customRelativeRangeUnitLabel": "Unidade de tempo",
     "i18nStrings.dateConstraintText": "Para data, use AAAA/MM/DD.",
     "i18nStrings.datePlaceholder": "AAAA-MM-DD",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "Horário de término",
     "i18nStrings.errorIconAriaLabel": "Erro",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {Último {amount} dia} other {Últimos {amount} dias} zero {Últimos {amount} dias}}} hour {{amount, plural, one {Última {amount} hora} other {Últimas {amount} horas} zero {Últimas {amount} horas}}} minute {{amount, plural, one {Último {amount} minuto} other {Últimos {amount} minutos} zero {Últimos {amount} minutos}}} month {{amount, plural, one {Último {amount} mês} other {Últimos {amount} meses} zero {Últimos {amount} meses}}} second {{amount, plural, one {Último {amount} segundo} other {Últimos {amount} segundos} zero {Últimos {amount} segundos}}} week {{amount, plural, one {Última {amount} semana} other {Últimas {amount} semanas} zero {Últimas {amount} semanas}}} year {{amount, plural, one {Último {amount} ano} other {Últimos {amount} anos} zero {Últimos {amount} anos}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount}d} hour {{amount}h} minute {{amount}min} month {{amount}m} second {{amount}s} week {{amount}sem} year {{amount}a} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {Último {range}} other {Últimos {range}}}} hour {{amount, plural, one {Última {range}} other {Últimas {range}}}} minute {{amount, plural, one {Último {range}} other {Últimos {range}}}} month {{amount, plural, one {Último {range}} other {Últimos {range}}}} second {{amount, plural, one {Último {range}} other {Últimos {range}}}} week {{amount, plural, one {Última {range}} other {Últimas {range}}}} year {{amount, plural, one {Último {range}} other {Últimos {range}}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {dia} other {dias} zero {dias}}} hour {{amount, plural, one {hora} other {horas} zero {horas}}} minute {{amount, plural, one {minuto} other {minutos} zero {minutos}}} month {{amount, plural, one {mês} other {meses} zero {meses}}} second {{amount, plural, one {segundo} other {segundos} zero {segundos}}} week {{amount, plural, one {semana} other {semanas} zero {semanas}}} year {{amount, plural, one {ano} other {anos} zero {anos}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "Intervalos rápidos",
     "i18nStrings.isoDateConstraintText": "Para a data, use AAAA-MM-DD.",
     "i18nStrings.isoDatePlaceholder": "AAAA-MM-DD",
     "i18nStrings.isoDateTimeConstraintText": "Para a data, use o formato AAAA-MM-DD. Para o horário, use o formato de 24 horas.",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "Adicionar filtro {token__propertyLabel} {token__operator} {token__value} ao grupo",
     "i18nStrings.tokenEditorAddNewTokenLabel": "Adicionar novo filtro",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "Adicionar ações de filtro",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "Propriedades do filtro",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "Ações de filtro, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "Remover filtro, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "Remover filtro do grupo",
     "i18nStrings.tokenEditorTokenRemoveLabel": "Remover filtro",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "Filtrar valores",
     "i18nStrings.tokenLimitShowFewer": "Mostrar menos",
     "i18nStrings.tokenLimitShowMore": "Mostrar mais",
     "i18nStrings.valueText": "Valor"

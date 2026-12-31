@@ -92,6 +92,17 @@
   "cards": {
     "ariaLabels.selectionGroupLabel": "Pemilihan item"
   },
+  "carousel": {
+    "i18nStrings.carouselAriaRoleDescription": "karosel",
+    "i18nStrings.itemAriaRoleDescription": "salindia",
+    "i18nStrings.nextButtonAriaLabel": "Halaman berikutnya",
+    "i18nStrings.pageIndicatorAriaLabel": "Halaman {pageNumber}",
+    "i18nStrings.pageIndicatorsAriaLabel": "Pilih halaman untuk ditampilkan",
+    "i18nStrings.pagesCompactText": "{currentPage} dari {pagesCount}",
+    "i18nStrings.pauseButtonAriaLabel": "Jeda rotasi otomatis",
+    "i18nStrings.playButtonAriaLabel": "Mulai rotasi otomatis",
+    "i18nStrings.previousButtonAriaLabel": "Halaman sebelumnya"
+  },
   "code-editor": {
     "i18nStrings.cursorPosition": "Brs. {row}, Kol. {column}",
     "i18nStrings.cursorPositionAriaLabel": "Kursor pada baris {row}",
@@ -167,6 +178,7 @@
     "i18nStrings.customRelativeRangeDurationPlaceholder": "Masukkan durasi",
     "i18nStrings.customRelativeRangeOptionDescription": "Atur rentang kustom pada masa lalu",
     "i18nStrings.customRelativeRangeOptionLabel": "Rentang kustom",
+    "i18nStrings.customRelativeRangeTriggerLabel": "Kustom",
     "i18nStrings.customRelativeRangeUnitLabel": "Satuan waktu",
     "i18nStrings.dateConstraintText": "Untuk tanggal, gunakan TTTT/BB/HH.",
     "i18nStrings.datePlaceholder": "TTTT-BB-HH",
@@ -176,7 +188,10 @@
     "i18nStrings.endTimeLabel": "Waktu berakhir",
     "i18nStrings.errorIconAriaLabel": "Kesalahan",
     "i18nStrings.formatRelativeRange": "{unit, select, day {{amount, plural, one {{amount} hari terakhir} other {{amount} hari terakhir} zero {{amount} hari terakhir}}} hour {{amount, plural, one {{amount} jam terakhir} other {{amount} jam terakhir} zero {{amount} jam terakhir}}} minute {{amount, plural, one {{amount} menit terakhir} other {{amount} menit terakhir} zero {{amount} menit terakhir}}} month {{amount, plural, one {{amount} bulan terakhir} other {{amount} bulan terakhir} zero {{amount} bulan terakhir}}} second {{amount, plural, one {{amount} detik terakhir} other {{amount} detik terakhir} zero {{amount} detik terakhir}}} week {{amount, plural, one {{amount} minggu terakhir} other {{amount} minggu terakhir} zero {{amount} minggu terakhir}}} year {{amount, plural, one {{amount} tahun terakhir} other {{amount} tahun terakhir} zero {{amount} tahun terakhir}}} other {}}",
+    "i18nStrings.formatRelativeRangeInline": "{unit, select, day {{amount} h} hour {{amount} j} minute {{amount} mnt} month {{amount} bln} second {{amount} dtk} week {{amount} mg} year {{amount} thn} other {}}",
+    "i18nStrings.formatRelativeRangeShort": "{unit, select, day {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} hour {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} minute {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} month {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} second {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} week {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} year {{amount, plural, one {{range} terakhir} other {{range} terakhir}}} other {}}",
     "i18nStrings.formatUnit": "{unit, select, day {{amount, plural, one {hari} other {hari} zero {hari}}} hour {{amount, plural, one {jam} other {jam} zero {jam}}} minute {{amount, plural, one {menit} other {menit} zero {menit}}} month {{amount, plural, one {bulan} other {bulan} zero {bulan}}} second {{amount, plural, one {detik} other {detik} zero {detik}}} week {{amount, plural, one {minggu} other {minggu} zero {minggu}}} year {{amount, plural, one {tahun} other {tahun} zero {tahun}}} other {}}",
+    "i18nStrings.inlineRelativeOptionsLabel": "Rentang cepat",
     "i18nStrings.isoDateConstraintText": "Untuk tanggal, gunakan TTTT-BB-HH.",
     "i18nStrings.isoDatePlaceholder": "TTTT-BB-HH",
     "i18nStrings.isoDateTimeConstraintText": "Untuk tanggal, gunakan TTTT-BB-HH. Untuk waktu, gunakan format 24 jam.",
@@ -344,10 +359,12 @@
     "i18nStrings.tokenEditorAddExistingTokenLabel": "Tambahkan {token__propertyLabel} {token__operator} {token__value} filter ke grup",
     "i18nStrings.tokenEditorAddNewTokenLabel": "Tambahkan filter baru",
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": "Tambahkan tindakan filter",
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": "Properti filter",
     "i18nStrings.tokenEditorTokenActionsAriaLabel": "Filter tindakan, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveAriaLabel": "Hapus filter, {token__formattedText}",
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": "Hapus filter dari grup",
     "i18nStrings.tokenEditorTokenRemoveLabel": "Hapus filter",
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": "Filter nilai",
     "i18nStrings.tokenLimitShowFewer": "Tampilkan lebih sedikit",
     "i18nStrings.tokenLimitShowMore": "Tampilkan selengkapnya",
     "i18nStrings.valueText": "Nilai"

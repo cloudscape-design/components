@@ -246,6 +246,7 @@ export interface I18nFormatArgTypes {
     "i18nStrings.customRelativeRangeDurationPlaceholder": never;
     "i18nStrings.customRelativeRangeOptionDescription": never;
     "i18nStrings.customRelativeRangeOptionLabel": never;
+    "i18nStrings.customRelativeRangeTriggerLabel": never;
     "i18nStrings.customRelativeRangeUnitLabel": never;
     "i18nStrings.dateConstraintText": never;
     "i18nStrings.datePlaceholder": never;
@@ -258,10 +259,20 @@ export interface I18nFormatArgTypes {
       "unit": string;
       "amount": number;
     }
+    "i18nStrings.formatRelativeRangeInline": {
+      "unit": string;
+      "amount": string | number;
+    }
+    "i18nStrings.formatRelativeRangeShort": {
+      "unit": string;
+      "amount": number;
+      "range": string | number;
+    }
     "i18nStrings.formatUnit": {
       "unit": string;
       "amount": number;
     }
+    "i18nStrings.inlineRelativeOptionsLabel": never;
     "i18nStrings.isoDateConstraintText": never;
     "i18nStrings.isoDatePlaceholder": never;
     "i18nStrings.isoDateTimeConstraintText": never;
@@ -490,6 +501,7 @@ export interface I18nFormatArgTypes {
     }
     "i18nStrings.tokenEditorAddNewTokenLabel": never;
     "i18nStrings.tokenEditorAddTokenActionsAriaLabel": never;
+    "i18nStrings.tokenEditorPropertyFilteringAriaLabel": never;
     "i18nStrings.tokenEditorTokenActionsAriaLabel": {
       "token__formattedText": string | number;
     }
@@ -498,6 +510,7 @@ export interface I18nFormatArgTypes {
     }
     "i18nStrings.tokenEditorTokenRemoveFromGroupLabel": never;
     "i18nStrings.tokenEditorTokenRemoveLabel": never;
+    "i18nStrings.tokenEditorValueFilteringAriaLabel": never;
     "i18nStrings.tokenLimitShowFewer": never;
     "i18nStrings.tokenLimitShowMore": never;
     "i18nStrings.valueText": never;
