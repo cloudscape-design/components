@@ -133,13 +133,6 @@ $margin-overlap: calc(-1 * #{awsui.$border-width-field});
   }
 }
 
-// Width sensor
-.sensor {
-  @include styles.measurement-ghost;
-  inset-inline-end: 0;
-  min-inline-size: 0;
-}
-
 .ghost-anchor {
   @include styles.measurement-ghost-anchor;
 }

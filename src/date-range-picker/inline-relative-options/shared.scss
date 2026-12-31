@@ -1,0 +1,13 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+@use '../../internal/styles/tokens' as awsui;
+@use '../../internal/styles/utils/theming' as theming;
+
+$hover-color: awsui.$color-text-segment-hover;
+@mixin hover-box {
+  background: awsui.$color-background-segment-hover;
+  @include theming.one-theme-only {
+    box-shadow: inset 0 0 0 awsui.$border-width-field awsui.$color-border-segment-hover;
+  }
+}

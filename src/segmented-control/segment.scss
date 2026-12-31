@@ -92,15 +92,13 @@ $segment-radius: calc($root-radius - (#{awsui.$border-width-field} + #{awsui.$bo
     );
 
   @include focus-visible.when-visible {
-    @include styles.focus-highlight(
-      $gutter: awsui.$space-segmented-control-focus-outline-gutter,
+    @include styles.segment-focus-highlight(
       $border-radius: style-api.value(
           $segment-tokens,
           focus-ring-radius,
           var(#{custom-props.$styleFocusRingBorderRadius}, awsui.$border-radius-control-default-focus-ring)
         ),
-      $box-shadow: var(#{custom-props.$styleFocusRingBoxShadow}),
-      $z-index: 1 // Prevents adjacent segments from overlapping the focus ring
+      $box-shadow: var(#{custom-props.$styleFocusRingBoxShadow})
     );
   }
 
