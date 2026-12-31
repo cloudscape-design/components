@@ -41,7 +41,9 @@ function isSameMeasurements(a: null | InlineOptionsMeasurements, b: null | Inlin
  * group of options (hidden ghost with all the options and the trigger). Measuring them independently avoids
  * the feedback loop where hiding options would shrink the measured width and never show them again.
  *
- * The ghost is measured after every render, which is when its options, the value or the locale change.
+ * The available width comes from `useFitsInline`. The ghost is measured after every render: when its options, the value
+ * or the locale change, and when `useFitsInline` observes a change of the ghost width (e.g. a font loads), which requires
+ * the `ghostRef` of `useFitsInline` on the ghost.
  */
 export function useVisibleOptions({
   priorities,
