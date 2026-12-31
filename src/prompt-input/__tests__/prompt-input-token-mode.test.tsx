@@ -237,10 +237,10 @@ describe('token mode rendering and props', () => {
     expect(editable).toHaveAttribute('contenteditable', 'false');
   });
 
-  test('aria-expanded is false when menu is not open', () => {
+  test('does not set aria-expanded when menu is not open', () => {
     const { wrapper } = renderTokenMode({ props: { tokens: [{ type: 'text', value: 'hello' }] } });
     const editable = wrapper.findContentEditableElement()!.getElement();
-    expect(editable.getAttribute('aria-expanded')).toBe('false');
+    expect(editable).not.toHaveAttribute('aria-expanded');
   });
 
   test('renders without name prop (no hidden input)', () => {
@@ -348,9 +348,9 @@ describe('token mode disabled, readOnly, and state', () => {
     expect(wrapper.findContentEditableElement()!.getElement()).toHaveAttribute('aria-haspopup', 'listbox');
   });
 
-  test('aria-expanded is false when menu is closed', () => {
+  test('does not set aria-expanded when menu is closed', () => {
     const { wrapper } = renderTokenMode({ props: { tokens: [{ type: 'text', value: 'hello' }] } });
-    expect(wrapper.findContentEditableElement()!.getElement()).toHaveAttribute('aria-expanded', 'false');
+    expect(wrapper.findContentEditableElement()!.getElement()).not.toHaveAttribute('aria-expanded');
   });
 
   test('caret spots inside references are aria-hidden', () => {
