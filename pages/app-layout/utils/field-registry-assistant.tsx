@@ -15,7 +15,7 @@ function AssistantFrame() {
     <iframe
       id="field-registry-assistant-frame"
       title="Form assistant"
-      src={`#/light/field-registry/frame-assistant?visualRefresh=${pageParams().get('visualRefresh') ?? 'false'}`}
+      src={`#/field-registry/frame-assistant?visualRefresh=${pageParams().get('visualRefresh') ?? 'false'}`}
       style={{ border: 0, inlineSize: '100%', blockSize: 720 }}
     />
   );

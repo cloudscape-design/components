@@ -112,7 +112,7 @@ const setupTest = (params: Record<string, string>, testFn: (page: FieldRegistryD
       frameForm: 'true',
       ...params,
     });
-    await browser.url(`#/light/app-layout/field-registry-demo?${query}`);
+    await browser.url(`#/app-layout/field-registry-demo?${query}`);
     await page.waitForVisible(formField('function-name').toSelector());
     await testFn(page);
   });

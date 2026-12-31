@@ -212,7 +212,7 @@ export default function FieldRegistryDemo() {
                 <iframe
                   id="field-registry-frame"
                   title="Network settings"
-                  src={`#/light/field-registry/frame-form?visualRefresh=${urlParams.visualRefresh}`}
+                  src={`#/field-registry/frame-form?visualRefresh=${urlParams.visualRefresh}`}
                   style={{ border: 0, inlineSize: '100%', blockSize: 480 }}
                 />
               </Container>
