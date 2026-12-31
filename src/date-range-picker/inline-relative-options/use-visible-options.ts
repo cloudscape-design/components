@@ -60,7 +60,7 @@ export function useVisibleOptions({
   const ghostTriggerRef = useRef<HTMLDivElement>(null);
   const ghostOptionRefs = useRef<Array<null | HTMLElement>>([]);
   const [measurements, setMeasurements] = useState<null | InlineOptionsMeasurements>(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Needs to measure after every render; isSameMeasurements prevents a loop.
   useLayoutEffect(() => {
     const next = measureGhost(
       ghostContainerRef.current,
