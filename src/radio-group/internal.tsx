@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React from 'react';
+import React, { useMemo } from 'react';
 import clsx from 'clsx';
 
 import { useUniqueId } from '@cloudscape-design/component-toolkit/internal';
@@ -10,8 +10,8 @@ import { getBaseProps } from '../internal/base-component';
 import RadioButton from '../internal/components/radio-button';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
-import { useFieldRegistration } from '../internal/field-registry';
-import { matchOption } from '../internal/field-registry/utils';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
+import { findOption } from '../internal/field-registry/utils';
 import useRadioGroupForwardFocus from '../internal/hooks/forward-focus/radio-group';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { getStyleClassName } from '../internal/utils/style-slot';
@@ -50,24 +50,13 @@ const InternalRadioGroup = React.forwardRef(
     const generatedName = useUniqueId('awsui-radio-');
 
     const [radioButtonRef, radioButtonRefIndex] = useRadioGroupForwardFocus(ref, items, value);
-    useFieldRegistration(!!__registerField, {
-      name,
-      type: 'radio',
-      value: value ?? null,
-      options: items,
-      readOnly,
-      labels: [ariaLabel],
-      setValue: next => {
-        const match = matchOption(items, next);
-        if (!match) {
-          return false;
-        }
-        if (match.value === value) {
-          return 'unchanged';
-        }
-        fireNonCancelableEvent(onChange, { value: match.value });
-        return 'changed';
-      },
+    const fieldProps = useMemo(() => ({ value, items, readOnly }), [value, items, readOnly]);
+    useFieldRegistration(!!__registerField, { type: 'radio', props: fieldProps, labels: [ariaLabel] }, next => {
+      const match = findOption(items, next);
+      if (!match) {
+        throw valueNotAccepted();
+      }
+      fireNonCancelableEvent(onChange, { value: match.value });
     });
 
     return (

@@ -15,8 +15,8 @@ import ScreenreaderOnly from '../internal/components/screenreader-only';
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
-import { useFieldRegistration } from '../internal/field-registry';
-import { matchOption } from '../internal/field-registry/utils';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
+import { findOption, optionValue } from '../internal/field-registry/utils';
 import { warnOnUnsupportedGroupedControlProps } from '../internal/grouped-control/dev-warnings';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component/index.js';
 import { SomeRequired } from '../internal/types';
@@ -154,33 +154,21 @@ const InternalMultiselect = React.forwardRef(
 
     const triggerRef = useRef<HTMLButtonElement>(null);
 
-    const selectedValues = useMemo(() => selectedOptions.map(option => option.value), [selectedOptions]);
-    useFieldRegistration(!!__registerField, {
-      name: controlId,
-      type: 'multiselect',
-      value: selectedValues,
-      options,
-      disabled,
-      readOnly,
-      statusType: restProps.statusType,
-      labels: [inlineLabelText, ariaLabel],
-      setValue: next => {
-        const matches: OptionDefinition[] = [];
-        for (const item of Array.isArray(next) ? next : [next]) {
-          const match = matchOption(options, item);
-          if (!match) {
-            return false;
-          }
-          matches.push(match);
+    const fieldProps = useMemo(
+      () => ({ selectedOptions, options, disabled, readOnly, statusType: restProps.statusType }),
+      [selectedOptions, options, disabled, readOnly, restProps.statusType]
+    );
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'multiselect', props: fieldProps, labels: [inlineLabelText, ariaLabel] },
+      next => {
+        const matches = Array.isArray(next) ? next.map(item => findOption(options, optionValue(item))) : [null];
+        if (matches.some(match => !match)) {
+          throw valueNotAccepted();
         }
-        if (matches.length === selectedOptions.length && matches.every(match => selectedValues.includes(match.value))) {
-          return 'unchanged';
-        }
-        fireNonCancelableEvent(restProps.onChange, { selectedOptions: matches });
-        return 'changed';
-      },
-      blur: () => fireNonCancelableEvent(restProps.onBlur, {}),
-    });
+        fireNonCancelableEvent(restProps.onChange, { selectedOptions: matches as OptionDefinition[] });
+      }
+    );
     const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
     useResizeObserver(
       () => triggerRef.current,

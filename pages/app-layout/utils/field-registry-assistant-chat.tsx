@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, Container, PromptInput, SpaceBetween, StatusIndicator, Table } from '~components';
 import type { FieldDescriptor } from '~components/internal/field-registry';
 import awsuiPlugins from '~components/internal/plugins';
+import type { SelectProps } from '~components/select';
 
 type Write = [label: string, value: unknown];
 type Decision = 'approve' | 'allow' | 'skip';
@@ -61,6 +62,53 @@ function parseValue(raw: string, field?: FieldDescriptor): unknown {
 
 const describeValue = (value: unknown) => (Array.isArray(value) ? value.join(', ') : String(value));
 
+const isGroup = (option: SelectProps.Option | SelectProps.OptionGroup): option is SelectProps.OptionGroup =>
+  Array.isArray((option as SelectProps.OptionGroup).options);
+
+const flatten = (options: SelectProps.Options = []): SelectProps.Option[] =>
+  options.flatMap(option => (isGroup(option) ? option.options : [option]));
+
+const matches = (wanted: unknown) => {
+  const text = String(wanted).toLowerCase();
+  return (option: { value?: string; label?: React.ReactNode }) =>
+    option.value?.toLowerCase() === text || (typeof option.label === 'string' && option.label.toLowerCase() === text);
+};
+
+function toValue(field: FieldDescriptor, value: unknown): unknown {
+  switch (field.type) {
+    case 'select':
+      return flatten(field.props.options).find(matches(value)) ?? value;
+    case 'multiselect':
+      return (Array.isArray(value) ? value : [value]).map(
+        item => flatten(field.props.options).find(matches(item)) ?? item
+      );
+    case 'radio':
+      return (field.props.items ?? []).find(matches(value))?.value ?? value;
+    case 'input':
+    case 'textarea':
+      return String(value);
+    default:
+      return value;
+  }
+}
+
+const statusOf = (field: FieldDescriptor) =>
+  field.type === 'select' || field.type === 'multiselect' ? field.props.statusType : undefined;
+
+function currentValue(field: FieldDescriptor): unknown {
+  switch (field.type) {
+    case 'checkbox':
+    case 'toggle':
+      return field.props.checked;
+    case 'select':
+      return field.props.selectedOption?.value ?? null;
+    case 'multiselect':
+      return field.props.selectedOptions.map(option => option.value);
+    default:
+      return field.props.value;
+  }
+}
+
 export default function AssistantChat() {
   const [fields, setFields] = useState<ReadonlyArray<FieldDescriptor>>([]);
   const latestFields = useRef(fields);
@@ -73,18 +121,48 @@ export default function AssistantChat() {
   const decide = useRef<((decision: Decision) => void) | null>(null);
   const allowedForChat = useRef(false);
 
-  useEffect(
-    () =>
-      awsuiPlugins.fieldRegistry.registerListener(next => {
-        latestFields.current = next;
-        setFields(next);
+  useEffect(() => {
+    const current = new Map<string, FieldDescriptor>();
+    const sync = () => {
+      const next = [...current.values()];
+      latestFields.current = next;
+      setFields(next);
+    };
+    const keep = (field: FieldDescriptor) => {
+      current.set(field.id, field);
+      sync();
+    };
+    const registry = awsuiPlugins.fieldRegistry;
+    const stops = [
+      registry.onAddField(keep),
+      registry.onRemoveField(field => {
+        current.delete(field.id);
+        sync();
       }),
-    []
-  );
+      registry.onValueChange(keep),
+      registry.onStateChange(keep),
+    ];
+    return () => stops.forEach(stop => stop());
+  }, []);
+
+  const valueChange = (id: string, timeoutMs = 1000) =>
+    new Promise<void>(resolve => {
+      const stop = awsuiPlugins.fieldRegistry.onValueChange(changed => {
+        if (changed.id === id) {
+          finish();
+        }
+      });
+      const timer = setTimeout(() => finish(), timeoutMs);
+      function finish() {
+        stop();
+        clearTimeout(timer);
+        resolve();
+      }
+    });
 
   const say = (message: Message) => setMessages(current => [...current, message]);
   const errorOf = (result: WriteResult) =>
-    result.problem ?? fields.find(candidate => candidate.id === result.id)?.errorText;
+    result.problem ?? fields.find(candidate => candidate.id === result.id)?.state.errorText;
   const summarize = (results: ReadonlyArray<WriteResult>) => {
     const attention = results.filter(errorOf).length;
     const total = results.length === 1 ? '1 field' : `${results.length} fields`;
@@ -118,13 +196,16 @@ export default function AssistantChat() {
         result = { label, problem: 'Not on this page' };
       } else if (decision === 'skip') {
         result = { label: field.label, problem: 'Skipped', skipped: true };
+      } else if (statusOf(field) === 'loading') {
+        result = { label: field.label, problem: 'Its options are still loading' };
       } else {
+        const updated = valueChange(field.id);
         try {
-          await awsuiPlugins.fieldRegistry.setValue(field.id, value);
+          await awsuiPlugins.fieldRegistry.setValue(field.id, toValue(field, value));
+          await updated;
           result = { label: field.label, id: field.id };
         } catch (error) {
-          const problem = field.statusType === 'loading' ? 'Its options are still loading' : (error as Error).message;
-          result = { label: field.label, problem };
+          result = { label: field.label, problem: (error as Error).message };
         }
       }
       results.push(result);
@@ -228,9 +309,9 @@ export default function AssistantChat() {
           {
             id: 'value',
             header: 'Value',
-            cell: field => (field.statusType === 'loading' ? 'Loading options…' : JSON.stringify(field.value)),
+            cell: field => (statusOf(field) === 'loading' ? 'Loading options…' : JSON.stringify(currentValue(field))),
           },
-          { id: 'error', header: 'Error', cell: field => field.errorText ?? '-' },
+          { id: 'error', header: 'Error', cell: field => field.state.errorText ?? '-' },
         ]}
       />
     </SpaceBetween>

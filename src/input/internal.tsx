@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { Ref, useRef } from 'react';
+import React, { Ref, useMemo, useRef } from 'react';
 import clsx from 'clsx';
 
 import { useMergeRefs, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
@@ -17,7 +17,7 @@ import { getBaseProps } from '../internal/base-component';
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireKeyboardEvent, fireNonCancelableEvent } from '../internal/events';
-import { useFieldRegistration } from '../internal/field-registry';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
 import { warnOnUnsupportedGroupedControlProps } from '../internal/grouped-control/dev-warnings';
 import { getGroupedControlClassNames } from '../internal/grouped-control/grouped-control-styles';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
@@ -166,24 +166,17 @@ function InternalInput(
     readOnly,
   });
 
-  useFieldRegistration(!!__registerField && type !== 'password', {
-    name: controlId ?? name,
-    type: 'input',
-    value: value ?? '',
-    disabled,
-    readOnly,
-    invalid,
-    labels: [inlineLabelText, ariaLabel],
-    setValue: next => {
-      const text = String(next ?? '');
-      if (text === (value ?? '')) {
-        return 'unchanged';
+  const fieldProps = useMemo(() => ({ value, disabled, readOnly }), [value, disabled, readOnly]);
+  useFieldRegistration(
+    !!__registerField && type !== 'password',
+    { type: 'input', props: fieldProps, invalid, labels: [inlineLabelText, ariaLabel] },
+    next => {
+      if (typeof next !== 'string') {
+        throw valueNotAccepted();
       }
-      handleChange(text);
-      return 'changed';
-    },
-    blur: () => fireNonCancelableEvent(onBlur),
-  });
+      handleChange(next);
+    }
+  );
 
   const hasPrefix = !!prefix;
   const hasSuffix = !!suffix;

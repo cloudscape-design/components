@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import {
@@ -12,8 +12,7 @@ import { getBaseProps } from '../internal/base-component';
 import AbstractSwitch from '../internal/components/abstract-switch';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
-import { useFieldRegistration } from '../internal/field-registry';
-import { parseBoolean } from '../internal/field-registry/utils';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
 import useForwardFocus from '../internal/hooks/forward-focus';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import WithNativeAttributes from '../internal/utils/with-native-attributes';
@@ -58,26 +57,17 @@ const InternalToggle = React.forwardRef<ToggleProps.Ref, InternalToggleProps>(
     const baseProps = getBaseProps(rest);
     const checkboxRef = useRef<HTMLInputElement>(null);
 
-    useFieldRegistration(!!__registerField, {
-      name: controlId ?? name,
-      type: 'toggle',
-      value: !!checked,
-      disabled,
-      readOnly,
-      labels: [ariaLabel, children],
-      setValue: next => {
-        const nextChecked = parseBoolean(next);
-        if (nextChecked === null) {
-          return false;
+    const fieldProps = useMemo(() => ({ checked, disabled, readOnly }), [checked, disabled, readOnly]);
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'toggle', props: fieldProps, labels: [ariaLabel, children] },
+      next => {
+        if (typeof next !== 'boolean') {
+          throw valueNotAccepted();
         }
-        if (nextChecked === !!checked) {
-          return 'unchanged';
-        }
-        fireNonCancelableEvent(onChange, { checked: nextChecked });
-        return 'changed';
-      },
-      blur: () => fireNonCancelableEvent(onBlur),
-    });
+        fireNonCancelableEvent(onChange, { checked: next });
+      }
+    );
 
     // The handle's follow-through animation only plays once the state has changed since mount.
     const [initialChecked] = useState(!!checked);

@@ -2,160 +2,99 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createContext, ReactNode, useContext, useEffect, useRef } from 'react';
 
-import { useStableCallback, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
+import { useStableCallback } from '@cloudscape-design/component-toolkit/internal';
 
+import type { CheckboxProps } from '../../checkbox/interfaces';
+import type { InputProps } from '../../input/interfaces';
+import type { MultiselectProps } from '../../multiselect/interfaces';
+import type { RadioGroupProps } from '../../radio-group/interfaces';
+import type { SelectProps } from '../../select/interfaces';
+import type { TextareaProps } from '../../textarea/interfaces';
+import type { ToggleProps } from '../../toggle/interfaces';
 import { awsuiPluginsInternal } from '../plugins/api';
-import type { FieldRegistration, FieldWriter } from '../plugins/controllers/field-registry';
+import type { FieldRegistration } from '../plugins/controllers/field-registry';
 
-export type FieldType = 'input' | 'textarea' | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'toggle';
-
-export interface FieldOption {
-  label?: ReactNode;
-  value?: string;
-  disabled?: boolean;
-  options?: ReadonlyArray<FieldOption>;
+export interface FieldPropsMap {
+  input: Pick<InputProps, 'value' | 'disabled' | 'readOnly'>;
+  textarea: Pick<TextareaProps, 'value' | 'disabled' | 'readOnly'>;
+  checkbox: Pick<CheckboxProps, 'checked' | 'disabled' | 'readOnly'>;
+  toggle: Pick<ToggleProps, 'checked' | 'disabled' | 'readOnly'>;
+  radio: Pick<RadioGroupProps, 'value' | 'items' | 'readOnly'>;
+  select: Pick<SelectProps, 'selectedOption' | 'options' | 'disabled' | 'readOnly' | 'statusType'>;
+  multiselect: Pick<MultiselectProps, 'selectedOptions' | 'options' | 'disabled' | 'readOnly' | 'statusType'>;
 }
 
-export interface FieldDescriptor {
-  id: string;
-  name?: string;
-  label: string;
-  type: FieldType;
-  value: unknown;
-  options?: ReadonlyArray<FieldOption>;
-  disabled?: boolean;
-  readOnly?: boolean;
-  invalid?: boolean;
-  errorText?: string;
-  warningText?: string;
-  statusType?: string;
-}
+export type FieldType = keyof FieldPropsMap;
 
 export interface FieldState {
+  invalid: boolean;
+  errorText?: string;
+}
+
+export type FieldDescriptor<T extends FieldType = FieldType> = {
+  [K in T]: {
+    id: string;
+    type: K;
+    label: string;
+    props: FieldPropsMap[K];
+    state: FieldState;
+  };
+}[T];
+
+export type FieldData<T extends FieldType = FieldType> = {
+  [K in T]: Omit<FieldDescriptor<K>, 'id'>;
+}[T];
+
+export interface FormFieldInfo {
   label?: ReactNode;
   errorText?: ReactNode;
-  warningText?: ReactNode;
 }
 
-export const FieldStateContext = createContext<FieldState | null>(null);
+export const FormFieldInfoContext = createContext<FormFieldInfo | null>(null);
 
-export const FieldRevealContext = createContext<(() => void) | null>(null);
-
-export type FieldWriteResult = 'changed' | 'unchanged' | false;
-
-export interface FieldRegistrationInput {
-  name?: string;
-  type: FieldType;
-  value: unknown;
-  options?: ReadonlyArray<FieldOption>;
-  disabled?: boolean;
-  readOnly?: boolean;
+export interface FieldRegistrationProps<T extends FieldType> {
+  type: T;
+  props: FieldPropsMap[T];
   invalid?: boolean;
-  statusType?: string;
   labels?: ReadonlyArray<ReactNode>;
-  setValue: (next: unknown) => FieldWriteResult;
-  blur?: () => void;
 }
 
-interface RegisteredField {
-  field: FieldDescriptor;
-  write: FieldWriter;
-  registration: FieldRegistration | null;
-}
+export const valueNotAccepted = () => new Error('The field does not accept this value.');
 
 const plainText = (node: ReactNode) => (typeof node === 'string' && node.trim() ? node : undefined);
 
-// A frame's React tree doesn't unmount when the frame reloads or is removed, so its fields would stay
-// in a registry owned by the parent window. They are removed when the page is hidden instead.
-const registeredFields = new Set<RegisteredField>();
+export function useFieldRegistration<T extends FieldType>(
+  enabled: boolean,
+  field: FieldRegistrationProps<T>,
+  fireChange: (value: unknown) => void
+): void {
+  const formField = useContext(FormFieldInfoContext);
+  const registration = useRef<FieldRegistration | null>(null);
+  const stopChanges = useRef<(() => void) | null>(null);
 
-const onPageHide = () => {
-  registeredFields.forEach(entry => {
-    entry.registration?.cleanup();
-    entry.registration = null;
-  });
-};
-
-const onPageShow = (event: PageTransitionEvent) => {
-  if (event.persisted) {
-    registeredFields.forEach(entry => {
-      entry.registration ??= awsuiPluginsInternal.fieldRegistry.registerField(entry.field, entry.write);
-    });
-  }
-};
-
-function track(entry: RegisteredField) {
-  if (registeredFields.size === 0) {
-    window.addEventListener('pagehide', onPageHide);
-    window.addEventListener('pageshow', onPageShow);
-  }
-  registeredFields.add(entry);
-}
-
-function untrack(entry: RegisteredField) {
-  entry.registration?.cleanup();
-  registeredFields.delete(entry);
-  if (registeredFields.size === 0) {
-    window.removeEventListener('pagehide', onPageHide);
-    window.removeEventListener('pageshow', onPageShow);
-  }
-}
-
-function resolveAll(waiting: { current: Array<() => void> }) {
-  const resolvers = waiting.current;
-  waiting.current = [];
-  resolvers.forEach(resolve => resolve());
-}
-
-export function useFieldRegistration(enabled: boolean, input: FieldRegistrationInput): void {
-  const fieldState = useContext(FieldStateContext);
-  const reveal = useContext(FieldRevealContext);
-  const id = useUniqueId('awsui-field-');
-  const entry = useRef<RegisteredField | null>(null);
-  const waitingForRender = useRef<Array<() => void>>([]);
-
-  const label = [fieldState?.label, ...(input.labels ?? [])].map(plainText).find(Boolean);
+  const label = [formField?.label, ...(field.labels ?? [])].map(plainText).find(Boolean);
   const registered = enabled && !!label;
-  const { name, type, value, options, disabled, readOnly, statusType } = input;
-  const invalid = !!input.invalid || !!fieldState?.errorText;
-  const errorText = plainText(fieldState?.errorText);
-  const warningText = plainText(fieldState?.warningText);
+  const { type, props } = field;
+  const invalid = !!field.invalid || !!formField?.errorText;
+  const errorText = plainText(formField?.errorText);
 
-  const write = useStableCallback(
-    (next: unknown) =>
-      new Promise<void>((resolve, reject) => {
-        if (input.disabled || input.readOnly) {
-          reject(new Error(input.disabled ? 'The field is disabled.' : 'The field is read-only.'));
-          return;
-        }
-        // React 16 can run the re-render's effects before setValue returns, so the write waits from the start.
-        waitingForRender.current.push(resolve);
-        const result = input.setValue(next);
-        if (result === 'changed') {
-          reveal?.();
-          return;
-        }
-        waitingForRender.current = waitingForRender.current.filter(waiting => waiting !== resolve);
-        if (result) {
-          resolve();
-        } else {
-          reject(new Error('The field does not accept this value.'));
-        }
-      })
-  );
-
-  const blur = useStableCallback(() => input.blur?.());
+  const change = useStableCallback((next: unknown) => {
+    const { disabled, readOnly }: { disabled?: boolean; readOnly?: boolean } = field.props;
+    if (disabled || readOnly) {
+      throw new Error(disabled ? 'The field is disabled.' : 'The field is read-only.');
+    }
+    fireChange(next);
+  });
 
   useEffect(() => {
     if (!registered) {
       return;
     }
     return () => {
-      if (entry.current) {
-        untrack(entry.current);
-        entry.current = null;
-      }
-      resolveAll(waitingForRender);
+      stopChanges.current?.();
+      stopChanges.current = null;
+      registration.current?.cleanup();
+      registration.current = null;
     };
   }, [registered]);
 
@@ -163,46 +102,14 @@ export function useFieldRegistration(enabled: boolean, input: FieldRegistrationI
     if (!registered || !label) {
       return;
     }
-    const field: FieldDescriptor = {
-      id,
-      name,
-      label,
-      type,
-      value,
-      options,
-      disabled,
-      readOnly,
-      invalid,
-      errorText,
-      warningText,
-      statusType,
-    };
-    if (entry.current) {
-      entry.current.field = field;
-      entry.current.registration?.update(field);
-    } else {
-      entry.current = { field, write, registration: awsuiPluginsInternal.fieldRegistry.registerField(field, write) };
-      track(entry.current);
+    const state: FieldState = errorText === undefined ? { invalid } : { invalid, errorText };
+    const data = { type, label, props, state } as FieldData;
+    if (registration.current) {
+      registration.current.update(data);
+      return;
     }
-    if (waitingForRender.current.length > 0) {
-      blur();
-      resolveAll(waitingForRender);
-    }
-  }, [
-    registered,
-    id,
-    name,
-    label,
-    type,
-    value,
-    options,
-    disabled,
-    readOnly,
-    invalid,
-    errorText,
-    warningText,
-    statusType,
-    write,
-    blur,
-  ]);
+    const fieldRegistry = awsuiPluginsInternal.fieldRegistry;
+    registration.current = fieldRegistry.registerField(data, document);
+    stopChanges.current = fieldRegistry.onFieldChanged(registration.current.id, change);
+  }, [registered, label, type, props, invalid, errorText, change]);
 }

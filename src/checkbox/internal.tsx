@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import clsx from 'clsx';
 
 import { useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
@@ -14,8 +14,7 @@ import AbstractSwitch from '../internal/components/abstract-switch';
 import CheckboxIcon from '../internal/components/checkbox-icon';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
-import { useFieldRegistration } from '../internal/field-registry';
-import { parseBoolean } from '../internal/field-registry/utils';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
 import useForwardFocus from '../internal/hooks/forward-focus';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import WithNativeAttributes from '../internal/utils/with-native-attributes';
@@ -66,26 +65,17 @@ const InternalCheckbox = React.forwardRef<CheckboxProps.Ref, InternalProps>(
     const baseProps = getBaseProps(rest);
     const checkboxRef = useRef<HTMLInputElement>(null);
 
-    useFieldRegistration(!!__registerField, {
-      name: controlId ?? name,
-      type: 'checkbox',
-      value: !!checked,
-      disabled,
-      readOnly,
-      labels: [ariaLabel, children],
-      setValue: next => {
-        const nextChecked = parseBoolean(next);
-        if (nextChecked === null) {
-          return false;
+    const fieldProps = useMemo(() => ({ checked, disabled, readOnly }), [checked, disabled, readOnly]);
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'checkbox', props: fieldProps, labels: [ariaLabel, children] },
+      next => {
+        if (typeof next !== 'boolean') {
+          throw valueNotAccepted();
         }
-        if (nextChecked === !!checked && !indeterminate) {
-          return 'unchanged';
-        }
-        fireNonCancelableEvent(onChange, { checked: nextChecked, indeterminate: false });
-        return 'changed';
-      },
-      blur: () => fireNonCancelableEvent(onBlur),
-    });
+        fireNonCancelableEvent(onChange, { checked: next, indeterminate: false });
+      }
+    );
     useForwardFocus(ref, checkboxRef);
     useEffect(() => {
       if (checkboxRef.current) {

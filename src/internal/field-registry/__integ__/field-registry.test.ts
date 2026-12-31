@@ -13,7 +13,7 @@ const assistantFields = wrapper.findTable('[data-testid="assistant-fields"]');
 const formField = (testId: string) => wrapper.findFormField(`[data-testid="${testId}"]`);
 
 const EXPECTED_RESULTS = [
-  'Function name: Use only letters, numbers, hyphens and underscores',
+  'Function name: Set',
   'Runtime: Set',
   'Region: Set',
   "Architecture: arm64 isn't available in EU (Ireland)",
@@ -58,9 +58,7 @@ class FieldRegistryDemoPage extends BasePageObject {
     await expect(
       this.getValue(formField('function-name').findControl().findInput().findNativeInput().toSelector())
     ).resolves.toBe('my function');
-    await expect(this.getText(formField('function-name').findError().toSelector())).resolves.toBe(
-      'Use only letters, numbers, hyphens and underscores'
-    );
+    await expect(this.isExisting(formField('function-name').findError().toSelector())).resolves.toBe(false);
     await expect(
       this.getText(formField('runtime').findControl().findSelect().findTrigger().toSelector())
     ).resolves.toBe('Python 3.13');
@@ -77,8 +75,8 @@ class FieldRegistryDemoPage extends BasePageObject {
       this.getText(formField('log-level').findControl().findSelect().findTrigger().toSelector())
     ).resolves.toBe('DEBUG');
     await expect(
-      this.isDisplayed(wrapper.findExpandableSection('[data-testid="advanced"]').findExpandedContent().toSelector())
-    ).resolves.toBe(true);
+      this.isExisting(wrapper.findExpandableSection('[data-testid="advanced"]').findExpandedContent().toSelector())
+    ).resolves.toBe(false);
   }
 
   async reloadFrame() {

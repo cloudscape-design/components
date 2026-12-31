@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import { useMergeRefs, useResizeObserver, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
@@ -19,8 +19,8 @@ import { prepareOptions } from '../internal/components/option/utils/prepare-opti
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
-import { useFieldRegistration } from '../internal/field-registry';
-import { matchOption } from '../internal/field-registry/utils';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
+import { findOption, optionValue } from '../internal/field-registry/utils';
 import { warnOnUnsupportedGroupedControlProps } from '../internal/grouped-control/dev-warnings';
 import checkControlled from '../internal/hooks/check-controlled';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
@@ -143,28 +143,21 @@ const InternalSelect = React.forwardRef(
     const selfControlId = useUniqueId('trigger');
     const controlId = formFieldContext.controlId ?? selfControlId;
 
-    useFieldRegistration(!!__registerField, {
-      name: controlId,
-      type: 'select',
-      value: selectedOption?.value,
-      options,
-      disabled,
-      readOnly,
-      statusType,
-      labels: [inlineLabelText, ariaLabel],
-      setValue: next => {
-        const match = matchOption(options, next);
+    const fieldProps = useMemo(
+      () => ({ selectedOption, options, disabled, readOnly, statusType }),
+      [selectedOption, options, disabled, readOnly, statusType]
+    );
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'select', props: fieldProps, labels: [inlineLabelText, ariaLabel] },
+      next => {
+        const match = findOption(options, optionValue(next));
         if (!match) {
-          return false;
-        }
-        if (selectedOption && match.value === selectedOption.value) {
-          return 'unchanged';
+          throw valueNotAccepted();
         }
         fireNonCancelableEvent(onChange, { selectedOption: match });
-        return 'changed';
-      },
-      blur: () => fireNonCancelableEvent(onBlur, {}),
-    });
+      }
+    );
 
     const selectedOptions = selectedOption ? [selectedOption] : [];
     const {
