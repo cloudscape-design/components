@@ -11,6 +11,7 @@ import { MergeProps, SharedProps } from './interfaces';
 import { getPropsToMerge, mergeProps } from './props-merger';
 import { useAppLayout } from './use-app-layout';
 import { useSkeletonSlotsAttributes } from './use-skeleton-slots-attributes';
+import { useTriggerIconContainers } from './use-trigger-icon-containers';
 
 export interface StateManager {
   setState:
@@ -33,7 +34,9 @@ export interface AppLayoutStateProps {
 
 export const AppLayoutStateProviderInternal = ({ appLayoutProps, stateManager, forwardRef }: AppLayoutStateProps) => {
   const [hasToolbar, setHasToolbar] = useState(stateManager.current.hasToolbar ?? false);
-  const appLayoutState = useAppLayout(hasToolbar, appLayoutProps, forwardRef);
+  const ownAppLayoutState = useAppLayout(hasToolbar, appLayoutProps, forwardRef);
+  const { drawers, portals } = useTriggerIconContainers(ownAppLayoutState.widgetizedState.drawers);
+  const appLayoutState = { ...ownAppLayoutState, widgetizedState: { ...ownAppLayoutState.widgetizedState, drawers } };
   const skeletonSlotsAttributes = useSkeletonSlotsAttributes(hasToolbar, appLayoutProps, appLayoutState);
 
   useLayoutEffect(() => {
@@ -53,7 +56,7 @@ export const AppLayoutStateProviderInternal = ({ appLayoutProps, stateManager, f
     stateManager.current.setToolbar = setHasToolbar;
   }, [stateManager]);
 
-  return <></>;
+  return <>{portals}</>;
 };
 
 export const AppLayoutStateProvider = (props: AppLayoutStateProps) => {

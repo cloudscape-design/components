@@ -7,11 +7,11 @@ import InternalButtonDropdown from '../../button-dropdown/internal';
 import { InternalButtonDropdownProps, InternalItemOrGroup } from '../../button-dropdown/internal-interfaces';
 import { CancelableEventHandler } from '../../types/events';
 import { AppLayoutProps } from '../interfaces';
-import { resolveTriggerIconSvg, RuntimeTriggerIconMarkup } from '../runtime-drawer/trigger-icon';
+import { resolveTriggerIconSvg, RuntimeTriggerIconMarkup, TriggerIconContainer } from '../runtime-drawer/trigger-icon';
 
 import testutilStyles from '../test-classes/styles.css.js';
 
-type Drawer = AppLayoutProps.Drawer & { trigger?: RuntimeTriggerIconMarkup; active?: boolean };
+type Drawer = AppLayoutProps.Drawer & { trigger?: RuntimeTriggerIconMarkup & TriggerIconContainer; active?: boolean };
 
 interface OverflowMenuProps {
   items: Array<Drawer>;

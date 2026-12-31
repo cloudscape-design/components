@@ -24,6 +24,17 @@ function findAllToolbars() {
   return createWrapper().findAllByClassName(testUtilStyles.toolbar);
 }
 
+// Shaped like an element created by a different React version, which this React cannot render
+function createForeignReactElement(type: string) {
+  return {
+    $$typeof: Symbol.for('react.transitional.element'),
+    type,
+    key: null,
+    ref: null,
+    props: {},
+  };
+}
+
 function delay() {
   // longer than a setTimeout(..., 0) used inside the implementation
   return act(() => new Promise(resolve => setTimeout(resolve, 10)));
@@ -182,18 +193,9 @@ describeEachAppLayout({ themes: ['refresh-toolbar'], sizes: ['desktop'] }, () =>
   });
 
   test('builds drawer trigger icons from markup', async () => {
-    // Shaped like an element created by a different React version, which this React cannot render
-    const foreignReactElement = {
-      $$typeof: Symbol.for('react.transitional.element'),
-      type: 'span',
-      key: null,
-      ref: null,
-      props: {},
-    };
-
     const drawerWithForeignIcon = {
       ...testDrawer,
-      trigger: { iconSvg: foreignReactElement, iconSvgMarkup: '<rect data-testid="icon-from-markup" />' },
+      trigger: { iconSvg: createForeignReactElement('span'), iconSvgMarkup: '<rect data-testid="icon-from-markup" />' },
     } as unknown as AppLayoutProps.Drawer;
 
     const { firstLayout } = await renderAsync(
@@ -214,6 +216,56 @@ describeEachAppLayout({ themes: ['refresh-toolbar'], sizes: ['desktop'] }, () =>
 
     const trigger = firstLayout.findDrawerTriggerById('security')!;
     expect(trigger.find('[data-testid="icon-from-markup"]')).toBeTruthy();
+  });
+
+  test('builds drawer trigger icons from a container rendered by the layout that owns the drawer', async () => {
+    const iconSvgContainer = document.createElement('span');
+    iconSvgContainer.innerHTML = '<svg data-testid="icon-from-container" viewBox="0 0 16 16"><path d="M0 0" /></svg>';
+    const drawerWithForeignIcon = {
+      ...testDrawer,
+      trigger: { iconSvg: createForeignReactElement('svg'), iconSvgContainer },
+    } as unknown as AppLayoutProps.Drawer;
+
+    const { firstLayout } = await renderAsync(
+      <AppLayout
+        {...defaultAppLayoutProps}
+        data-testid="first"
+        toolsHide={true}
+        drawers={[drawerWithForeignIcon]}
+        content={<AppLayout {...defaultAppLayoutProps} data-testid="second" navigationHide={true} toolsHide={true} />}
+      />
+    );
+
+    const icon = firstLayout.findDrawerTriggerById('security')!.find('svg')!.getElement();
+    expect(icon.getAttribute('data-testid')).toBe('icon-from-container');
+    expect(icon.getAttribute('viewBox')).toBe('0 0 16 16');
+    expect(icon.innerHTML).toBe('<path d="M0 0"></path>');
+  });
+
+  test('hands over the container with the rendered public drawer trigger icon', async () => {
+    const { firstLayout } = await renderAsync(
+      <AppLayout
+        {...defaultAppLayoutProps}
+        data-testid="first"
+        toolsHide={true}
+        content={
+          <AppLayout
+            {...defaultAppLayoutProps}
+            data-testid="second"
+            navigationHide={true}
+            drawers={[{ ...testDrawer, trigger: { iconSvg: <svg data-testid="public-icon" /> } }]}
+          />
+        }
+      />
+    );
+
+    expect(firstLayout.findDrawerTriggerById('security')!.find('[data-testid="public-icon"]')).toBeTruthy();
+    const { registrations } = awsuiPluginsInternal.appLayoutWidget.getStateForTesting();
+    const handedOverDrawers = registrations
+      .map(registration => (registration.props as SharedProps).drawers)
+      .find(Boolean);
+    const container = (handedOverDrawers![0].trigger as { iconSvgContainer: HTMLElement }).iconSvgContainer;
+    expect(container.innerHTML).toBe('<svg data-testid="public-icon"></svg>');
   });
 
   test('builds runtime drawer trigger icons from markup', async () => {
