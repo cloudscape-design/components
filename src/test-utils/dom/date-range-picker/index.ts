@@ -64,18 +64,23 @@ export default class DateRangePickerWrapper extends ComponentWrapper {
    */
   @usesDom
   openDropdown(options = { expandToViewport: false }): void {
-    const root = this.getElement();
-    // With `expandToViewport` the dropdown is in a portal, which refers to the trigger wrapper of its picker.
-    const isOpen = options.expandToViewport
-      ? Array.from(root.ownerDocument.querySelectorAll('[data-awsui-referrer-id]')).some(portal => {
-          const referrer = root.ownerDocument.getElementById(portal.getAttribute('data-awsui-referrer-id') ?? '');
-          return !!referrer && root.contains(referrer) && !!portal.querySelector(`.${testutilStyles.dropdown}`);
-        })
-      : !!this.findDropdown();
-    act(() => {
-      if (!isOpen) {
-        this.findTrigger().click();
+    const isOpen = () => {
+      if (!options.expandToViewport) {
+        return !!this.findDropdown();
       }
+      // The dropdown is in a portal, which refers to the trigger wrapper of its component.
+      const root = this.getElement();
+      return Array.from(root.ownerDocument.querySelectorAll('[data-awsui-referrer-id]')).some(portal => {
+        const referrer = root.ownerDocument.getElementById(portal.getAttribute('data-awsui-referrer-id') ?? '');
+        return !!referrer && root.contains(referrer) && !!portal.querySelector(`.${testutilStyles.dropdown}`);
+      });
+    };
+    // Only the trigger next to inline relative options closes an open dropdown when clicked.
+    if (this.findInlineRelativeOptions().length > 0 && isOpen()) {
+      return;
+    }
+    act(() => {
+      this.findTrigger().click();
     });
   }
 }

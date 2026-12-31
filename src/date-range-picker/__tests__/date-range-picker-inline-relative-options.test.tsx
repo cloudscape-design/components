@@ -322,6 +322,12 @@ describe('Date range picker: inline relative options', () => {
     wrapper.openDropdown();
     expect(wrapper.findDropdown()).not.toBeNull();
   });
+  test('opens the dropdown with the test util when there are no inline options', () => {
+    const { wrapper } = renderDateRangePicker({ inlineRelativeOptions: [] });
+    wrapper.openDropdown();
+    wrapper.openDropdown();
+    expect(wrapper.findDropdown()).not.toBeNull();
+  });
   test('opens the dropdown with the test util when the dropdown of another component is open', () => {
     const { container } = render(
       <>
