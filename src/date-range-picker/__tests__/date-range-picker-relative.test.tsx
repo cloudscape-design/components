@@ -84,6 +84,72 @@ describe('Date range picker', () => {
           await expect(container).toValidateA11y();
         });
 
+        test(`${testMessagePrefix}a value without key selects the custom option when no option without key matches`, () => {
+          const { wrapper } = renderDateRangePicker({
+            ...defaultProps,
+            granularity,
+            dateOnly,
+            value: { type: 'relative', amount: 5, unit: 'minute' },
+          });
+          wrapper.findTrigger().click();
+          const buttons = wrapper.findDropdown()!.findRelativeRangeRadioGroup()!.findButtons();
+
+          expect(buttons.map(button => button.findNativeInput().getElement().checked)).toEqual([
+            false,
+            false,
+            false,
+            false,
+            true,
+          ]);
+          expect(wrapper.findDropdown()!.findCustomRelativeRangeDuration()).not.toBeNull();
+        });
+
+        test(`${testMessagePrefix}reopening a saved custom range without key shows it in the custom range fields`, () => {
+          const { wrapper } = renderDateRangePicker({
+            ...defaultProps,
+            granularity,
+            dateOnly,
+            value:
+              granularity === 'day'
+                ? { type: 'relative', amount: 14, unit: 'day' }
+                : { type: 'relative', amount: 12, unit: 'month' },
+          });
+          wrapper.findTrigger().click();
+          const dropdown = wrapper.findDropdown()!;
+
+          expect(
+            dropdown.findRelativeRangeRadioGroup()!.findButtons().pop()!.findNativeInput().getElement()
+          ).toBeChecked();
+          expect(dropdown.findCustomRelativeRangeDuration()!.findNativeInput().getElement()).toHaveValue(
+            granularity === 'day' ? 14 : 12
+          );
+          expect(dropdown.findCustomRelativeRangeUnit()!.findTrigger().getElement()).toHaveTextContent(
+            granularity === 'day' ? 'days' : 'months'
+          );
+        });
+
+        test(`${testMessagePrefix}a value without key selects the option without key with the same amount and unit`, () => {
+          const { wrapper } = renderDateRangePicker({
+            ...defaultProps,
+            granularity,
+            dateOnly,
+            relativeOptions: [
+              { amount: 5, unit: 'minute', type: 'relative' },
+              { amount: 1, unit: 'hour', type: 'relative' },
+            ],
+            value: { type: 'relative', amount: 1, unit: 'hour' },
+          });
+          wrapper.findTrigger().click();
+          const radioGroup = wrapper.findDropdown()!.findRelativeRangeRadioGroup()!;
+
+          expect(radioGroup.findButtons().map(button => button.findNativeInput().getElement().checked)).toEqual([
+            false,
+            true,
+            false,
+          ]);
+          expect(wrapper.findDropdown()!.findCustomRelativeRangeDuration()).toBeNull();
+        });
+
         test(`${testMessagePrefix}selecting a pre-defined option`, () => {
           const onChangeSpy: jest.Mock<NonCancelableEventHandler<DateRangePickerProps.ChangeDetail>> = jest.fn();
           const { wrapper } = renderDateRangePicker({
@@ -117,7 +183,7 @@ describe('Date range picker', () => {
             granularity,
             dateOnly,
             relativeOptions: [
-              ...defaultProps.relativeOptions,
+              ...(defaultProps.relativeOptions ?? []),
               {
                 key: `previous-3-${granularity === 'day' ? 'days' : 'months'}`,
                 amount: 3,

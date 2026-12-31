@@ -1,6 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import { ComponentWrapper, createWrapper, ElementWrapper, usesDom } from '@cloudscape-design/test-utils-core/dom';
+import { escapeSelector } from '@cloudscape-design/test-utils-core/utils';
 import { act } from '@cloudscape-design/test-utils-core/utils-dom';
 
 import ButtonWrapper from '../button';
@@ -82,6 +83,27 @@ export class DrpDropdownWrapper extends ComponentWrapper {
 
   findRelativeRangeRadioGroup(): RadioGroupWrapper | null {
     return this.findComponent(`.${testutilStyles['relative-range-radio-group']}`, RadioGroupWrapper);
+  }
+
+  /**
+   * Returns the options of the relative range grid, in display order.
+   *
+   * The options are only rendered as a grid when the `relativeOptionsLayout` property is set to `grid`.
+   */
+  findRelativeRangeGridOptions(): Array<ElementWrapper<HTMLInputElement>> {
+    return this.findAllByClassName(testutilStyles['relative-range-grid-option']);
+  }
+
+  /**
+   * Returns the option of the relative range grid with the given amount and unit.
+   *
+   * @param value The `amount` and the `unit` of the option, for example `{ amount: 5, unit: 'minute' }`.
+   */
+  findRelativeRangeGridOptionByValue(value: { amount: number; unit: string }): ElementWrapper<HTMLInputElement> | null {
+    const safeUnit = escapeSelector(value.unit);
+    return this.find(
+      `.${testutilStyles['relative-range-grid-option']}[data-amount="${value.amount}"][data-unit="${safeUnit}"]`
+    );
   }
 
   findCustomRelativeRangeDuration(): InputWrapper | null {

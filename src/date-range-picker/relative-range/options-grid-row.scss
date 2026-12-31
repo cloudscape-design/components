@@ -1,0 +1,34 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+@use 'sass:string';
+@use '../../internal/styles/tokens' as awsui;
+
+// The options have the width of a day of the calendar, which is a seventh of the calendar grid.
+$options-grid-option-size: calc(#{awsui.$size-calendar-grid-width} / 7);
+
+$options-grid-min-gap: awsui.$space-xxs;
+$options-grid-max-gap: 36px;
+
+// The number of columns of every row, set by the options grid.
+$options-grid-columns-prop: --awsui-internal-options-grid-columns;
+
+// The space between the options of a full row.
+// It is a string for backwards compatibility with old CSS parsers.
+// Inside `max`, Sass removes the `calc`, but old versions of postcss-values-parser cannot read the operators of a parenthesized expression that is not in a `calc`.
+$options-grid-free-space-gap: string.unquote(
+  'calc((100% - var(#{$options-grid-columns-prop}) * #{$options-grid-option-size}) / (var(#{$options-grid-columns-prop}) - 1))'
+);
+
+.options-grid-row {
+  display: grid;
+  // The options keep their size, and only the space between them stretches. The maximum width of the row limits the
+  // space to the maximum gap. The columns have the same width in every row, so the options are aligned.
+  max-inline-size: calc(
+    var(#{$options-grid-columns-prop}) * #{$options-grid-option-size} + (var(#{$options-grid-columns-prop}) - 1) *
+      #{$options-grid-max-gap}
+  );
+  grid-template-columns: repeat(auto-fill, #{$options-grid-option-size});
+  justify-content: space-between;
+  column-gap: max(#{$options-grid-min-gap}, #{$options-grid-free-space-gap});
+}
