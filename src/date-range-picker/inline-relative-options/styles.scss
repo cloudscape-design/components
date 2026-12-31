@@ -79,10 +79,6 @@ $box-radius: calc(#{awsui.$border-radius-button} - (#{awsui.$border-width-field}
   @include box-radius;
 }
 
-.box {
-  display: contents;
-}
-
 .option {
   @include styles.font-body-m;
   appearance: none;

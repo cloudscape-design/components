@@ -14,6 +14,8 @@ import { changeMode } from './change-mode';
 import { i18nStrings as baseI18nStrings } from './i18n-strings';
 import { isValidRange } from './is-valid-range';
 
+import inlineOptionsStyles from '../../../lib/components/date-range-picker/inline-relative-options/styles.selectors.js';
+
 let mockAvailableWidth: number | null = null;
 
 jest.mock('@cloudscape-design/component-toolkit/internal', () => ({
@@ -436,13 +438,34 @@ describe('Date range picker: inline relative options', () => {
       { key: 'one-week', amount: 1, unit: 'week', priority: 2 },
     ];
 
-    beforeEach(() => {
+    const isGhostContainer = (element: Element) =>
+      !!element.parentElement?.classList.contains(inlineOptionsStyles.ghost);
+    const isTriggerSlot = (element: Element) => element.classList.contains(inlineOptionsStyles['trigger-slot']);
+
+    // The ghost container is 4px wider than its options, the gaps after them, and the trigger.
+    function mockGhostWidths({
+      getOptionWidth,
+      gap = 0,
+    }: {
+      getOptionWidth: (option: Element) => number;
+      gap?: number;
+    }) {
       jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-        const measure = this.getAttribute('data-awsui-inline-options-measure');
-        const optionsCount = this.firstElementChild?.children.length ?? 0;
-        const width = measure === 'trigger' ? 100 : measure === 'container' ? 4 + 40 * optionsCount + 100 : 40;
-        return { width } as DOMRect;
+        if (isTriggerSlot(this)) {
+          return { width: 100 } as DOMRect;
+        }
+        if (isGhostContainer(this)) {
+          const optionsWidth = Array.from(this.children)
+            .filter(child => !isTriggerSlot(child))
+            .reduce((sum, option) => sum + getOptionWidth(option) + gap, 0);
+          return { width: 4 + optionsWidth + 100 } as DOMRect;
+        }
+        return { width: getOptionWidth(this) } as DOMRect;
       });
+    }
+
+    beforeEach(() => {
+      mockGhostWidths({ getOptionWidth: () => 40 });
     });
 
     afterEach(() => {
@@ -467,36 +490,16 @@ describe('Date range picker: inline relative options', () => {
       jest
         .spyOn(window, 'getComputedStyle')
         .mockImplementation(element =>
-          element.getAttribute('data-awsui-inline-options-measure') === 'container'
-            ? ({ columnGap: '2px' } as CSSStyleDeclaration)
-            : getComputedStyle(element)
+          isGhostContainer(element) ? ({ columnGap: '2px' } as CSSStyleDeclaration) : getComputedStyle(element)
         );
-      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-        const measure = this.getAttribute('data-awsui-inline-options-measure');
-        const optionsCount = this.firstElementChild?.children.length ?? 0;
-        const width = measure === 'trigger' ? 100 : measure === 'container' ? 4 + 42 * optionsCount + 100 : 40;
-        return { width } as DOMRect;
-      });
+      mockGhostWidths({ getOptionWidth: () => 40, gap: 2 });
       mockAvailableWidth = 230;
       const { wrapper } = renderDateRangePicker({ inlineRelativeOptions: options });
       expect(getOptionTexts(wrapper)).toEqual(['1h', '1d', '1w']);
     });
     test('measures the options again when their widths change but their total width does not', () => {
       const widths: Record<string, number> = { '5m': 30, '30m': 50 };
-      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-        const measure = this.getAttribute('data-awsui-inline-options-measure');
-        const optionsWidth = Array.from(this.firstElementChild?.children ?? []).reduce(
-          (sum, option) => sum + widths[option.textContent ?? ''],
-          0
-        );
-        const width =
-          measure === 'trigger'
-            ? 100
-            : measure === 'container'
-              ? 4 + optionsWidth + 100
-              : widths[this.textContent ?? ''];
-        return { width } as DOMRect;
-      });
+      mockGhostWidths({ getOptionWidth: option => widths[option.textContent ?? ''] });
       mockAvailableWidth = 140;
       const fiveMinutes = { key: 'five-minutes', amount: 5, unit: 'minute', priority: 1 } as const;
       const thirtyMinutes = { key: 'thirty-minutes', amount: 30, unit: 'minute' } as const;

@@ -4,18 +4,17 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import { getVisibleOptions, InlineOptionsMeasurements } from './utils';
 
-export const MEASURE_ATTRIBUTE = 'data-awsui-inline-options-measure';
-
-function measureGhost(ghost: HTMLElement): null | InlineOptionsMeasurements {
-  const container = ghost.querySelector(`[${MEASURE_ATTRIBUTE}="container"]`);
-  const box = ghost.querySelector(`[${MEASURE_ATTRIBUTE}="box"]`);
-  const trigger = ghost.querySelector(`[${MEASURE_ATTRIBUTE}="trigger"]`);
-  if (!container || !box || !trigger) {
+function measureGhost(
+  container: null | HTMLElement,
+  trigger: null | HTMLElement,
+  options: ReadonlyArray<null | HTMLElement>
+): null | InlineOptionsMeasurements {
+  if (!container || !trigger || options.some(option => !option)) {
     return null;
   }
   // Each option carries the gap after it, so the width of any subset of the options is the sum of their widths.
   const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-  const optionWidths = Array.from(box.children).map(option => option.getBoundingClientRect().width + gap);
+  const optionWidths = options.map(option => option!.getBoundingClientRect().width + gap);
   const triggerWidth = trigger.getBoundingClientRect().width;
   return {
     optionWidths,
@@ -55,16 +54,23 @@ export function useVisibleOptions({
   collapsibleTrigger: boolean;
   availableWidth: null | number;
 }) {
-  const ghostElementRef = useRef<HTMLDivElement>(null);
+  const ghostContainerRef = useRef<HTMLDivElement>(null);
+  const ghostTriggerRef = useRef<HTMLDivElement>(null);
+  const ghostOptionRefs = useRef<Array<null | HTMLElement>>([]);
   const [measurements, setMeasurements] = useState<null | InlineOptionsMeasurements>(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    const next = ghostElementRef.current ? measureGhost(ghostElementRef.current) : null;
+    const next = measureGhost(
+      ghostContainerRef.current,
+      ghostTriggerRef.current,
+      ghostOptionRefs.current.slice(0, priorities.length)
+    );
     setMeasurements(previous => (isSameMeasurements(previous, next) ? previous : next));
   });
   return {
     ...getVisibleOptions({ priorities, selectedIndex, measurements, availableWidth, collapsibleTrigger }),
-    // To be set on the ghost, besides the ref of the width of the ghost.
-    ghostElementRef,
+    ghostContainerRef,
+    ghostTriggerRef,
+    ghostOptionRefs,
   };
 }

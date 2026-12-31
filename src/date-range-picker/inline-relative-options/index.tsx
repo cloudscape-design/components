@@ -3,11 +3,11 @@
 import React, { useRef } from 'react';
 import clsx from 'clsx';
 
-import { useMergeRefs, useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
+import { useSingleTabStopNavigation } from '@cloudscape-design/component-toolkit/internal';
 
 import InternalNavigableGroup from '../../navigable-group/internal';
 import { DateRangePickerProps } from '../interfaces';
-import { MEASURE_ATTRIBUTE, useVisibleOptions } from './use-visible-options';
+import { useVisibleOptions } from './use-visible-options';
 import { getOptionValue, isOptionSelected } from './utils';
 
 import testutilStyles from '../test-classes/styles.css.js';
@@ -61,14 +61,15 @@ export function InlineRelativeOptions({
   const {
     indexes: visibleIndexes,
     triggerCollapsed,
-    ghostElementRef,
+    ghostContainerRef,
+    ghostTriggerRef,
+    ghostOptionRefs,
   } = useVisibleOptions({
     priorities: options.map(option => option.priority ?? 0),
     selectedIndex,
     collapsibleTrigger,
     availableWidth,
   });
-  const mergedGhostRef = useMergeRefs(ghostElementRef, ghostRef);
   // The container draws the border around the options and the trigger, which are fused.
   const containerClassName = clsx(
     styles.container,
@@ -100,16 +101,20 @@ export function InlineRelativeOptions({
         </InternalNavigableGroup>
       </div>
       <div className={styles['ghost-anchor']}>
-        <div ref={mergedGhostRef} className={styles.ghost} aria-hidden="true">
-          <div {...{ [MEASURE_ATTRIBUTE]: 'container' }} className={containerClassName}>
-            <div {...{ [MEASURE_ATTRIBUTE]: 'box' }} className={styles.box}>
-              {options.map((option, index) => (
-                <span key={index} className={styles.option}>
-                  {formatShort?.(getOptionValue(option))}
-                </span>
-              ))}
-            </div>
-            <div {...{ [MEASURE_ATTRIBUTE]: 'trigger' }} className={styles['trigger-slot']}>
+        <div ref={ghostRef} className={styles.ghost} aria-hidden="true">
+          <div ref={ghostContainerRef} className={containerClassName}>
+            {options.map((option, index) => (
+              <span
+                key={index}
+                ref={element => {
+                  ghostOptionRefs.current[index] = element;
+                }}
+                className={styles.option}
+              >
+                {formatShort?.(getOptionValue(option))}
+              </span>
+            ))}
+            <div ref={ghostTriggerRef} className={styles['trigger-slot']}>
               {renderTrigger(true)}
             </div>
           </div>
