@@ -49,16 +49,25 @@ describe('getVisibleOptions', () => {
   // Five options of width 40, in a box with 4 of extra width, followed by a trigger of width 100.
   const measurements = { optionWidths: [40, 40, 40, 40, 40], extraWidth: 4, triggerWidth: 100 };
   const priorities = [0, 0, 1, 1, 2];
-  const getVisible = (
-    availableWidth: null | number,
-    selectedIndex = -1,
-    collapsibleTrigger = false,
-    measured: null | typeof measurements = measurements
-  ) => getVisibleOptions({ priorities, selectedIndex, measurements: measured, availableWidth, collapsibleTrigger });
+  const getVisible = (args: Partial<Parameters<typeof getVisibleOptions>[0]>) =>
+    getVisibleOptions({
+      priorities,
+      selectedIndex: -1,
+      measurements,
+      availableWidth: null,
+      collapsibleTrigger: false,
+      ...args,
+    });
 
   test('shows all the options until the widths are known', () => {
-    expect(getVisible(10, -1, true, null)).toEqual({ indexes: [0, 1, 2, 3, 4], triggerCollapsed: false });
-    expect(getVisible(null, -1, true)).toEqual({ indexes: [0, 1, 2, 3, 4], triggerCollapsed: false });
+    expect(getVisible({ availableWidth: 10, collapsibleTrigger: true, measurements: null })).toEqual({
+      indexes: [0, 1, 2, 3, 4],
+      triggerCollapsed: false,
+    });
+    expect(getVisible({ availableWidth: null, collapsibleTrigger: true })).toEqual({
+      indexes: [0, 1, 2, 3, 4],
+      triggerCollapsed: false,
+    });
   });
 
   test.each([
@@ -71,52 +80,56 @@ describe('getVisibleOptions', () => {
   ])(
     'hides the groups with the lowest priority first, with $availableWidth available',
     ({ availableWidth, expected }) => {
-      expect(getVisible(availableWidth)).toEqual({ indexes: expected, triggerCollapsed: false });
+      expect(getVisible({ availableWidth })).toEqual({ indexes: expected, triggerCollapsed: false });
     }
   );
 
   test('shows the options of the same priority together, in their original order', () => {
     expect(
-      getVisibleOptions({
+      getVisible({
         priorities: [1, 0, 1, 0],
-        selectedIndex: -1,
         measurements: { optionWidths: [40, 40, 40, 40], extraWidth: 0, triggerWidth: 100 },
         availableWidth: 200,
-        collapsibleTrigger: false,
       }).indexes
     ).toEqual([0, 2]);
   });
 
   test('always shows the group of the selected option, dropping the other groups when they do not fit', () => {
-    expect(getVisible(200, 0).indexes).toEqual([0, 1]);
-    expect(getVisible(224, 0).indexes).toEqual([0, 1, 4]);
+    expect(getVisible({ availableWidth: 200, selectedIndex: 0 }).indexes).toEqual([0, 1]);
+    expect(getVisible({ availableWidth: 224, selectedIndex: 0 }).indexes).toEqual([0, 1, 4]);
   });
 
   test('shows only the selected option when its group does not fit', () => {
-    expect(getVisible(150, 0)).toEqual({ indexes: [0], triggerCollapsed: false });
-    expect(getVisible(150, 3)).toEqual({ indexes: [3], triggerCollapsed: false });
+    expect(getVisible({ availableWidth: 150, selectedIndex: 0 })).toEqual({ indexes: [0], triggerCollapsed: false });
+    expect(getVisible({ availableWidth: 150, selectedIndex: 3 })).toEqual({ indexes: [3], triggerCollapsed: false });
   });
 
   test('shows only the first option of the group with the highest priority when none is selected and the group does not fit', () => {
-    const groupMeasurements = { optionWidths: [40, 40, 40, 40], extraWidth: 4, triggerWidth: 100 };
     expect(
-      getVisibleOptions({
+      getVisible({
         priorities: [0, 1, 1, 0],
-        selectedIndex: -1,
-        measurements: groupMeasurements,
+        measurements: { optionWidths: [40, 40, 40, 40], extraWidth: 4, triggerWidth: 100 },
         availableWidth: 160,
-        collapsibleTrigger: false,
       })
     ).toEqual({ indexes: [1], triggerCollapsed: false });
   });
 
   test('collapses the trigger only when a single option does not fit', () => {
-    expect(getVisible(144, -1, true).triggerCollapsed).toBe(false);
-    expect(getVisible(142, -1, true)).toEqual({ indexes: [4], triggerCollapsed: true });
-    expect(getVisible(50, 0, true)).toEqual({ indexes: [0], triggerCollapsed: true });
+    expect(getVisible({ availableWidth: 144, collapsibleTrigger: true }).triggerCollapsed).toBe(false);
+    expect(getVisible({ availableWidth: 142, collapsibleTrigger: true })).toEqual({
+      indexes: [4],
+      triggerCollapsed: true,
+    });
+    expect(getVisible({ availableWidth: 50, selectedIndex: 0, collapsibleTrigger: true })).toEqual({
+      indexes: [0],
+      triggerCollapsed: true,
+    });
   });
 
   test('does not collapse a trigger that is not collapsible', () => {
-    expect(getVisible(50, 0, false)).toEqual({ indexes: [0], triggerCollapsed: false });
+    expect(getVisible({ availableWidth: 50, selectedIndex: 0, collapsibleTrigger: false })).toEqual({
+      indexes: [0],
+      triggerCollapsed: false,
+    });
   });
 });
