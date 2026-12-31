@@ -14,6 +14,7 @@ import ResetContextsForModal from '../internal/context/reset-contexts-for-modal'
 import { useTokenInlineContext } from '../internal/context/token-inline-context';
 import { fireNonCancelableEvent } from '../internal/events/index';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
+import { NestedOverlayContext, useNestedOverlay } from '../internal/hooks/use-nested-overlay';
 import { usePortalModeClasses } from '../internal/hooks/use-portal-mode-classes';
 import { KeyCode } from '../internal/keycode';
 import { NonCancelableEventHandler } from '../types/events';
@@ -133,6 +134,9 @@ function InternalPopover(
     [updateVisible, focusTrigger]
   );
 
+  const nestedOverlay = useNestedOverlay(visible);
+  const { hadOpenNestedOverlayOnMouseDown } = nestedOverlay;
+
   const clickFrameId = useRef<number | null>(null);
   useEffect(() => {
     if (!triggerRef.current) {
@@ -142,7 +146,8 @@ function InternalPopover(
 
     const onDocumentClick = () => {
       // Dismiss popover unless there was a click inside within the last animation frame.
-      if (clickFrameId.current === null) {
+      // When an overlay nested in the popover is open, the click only dismisses that overlay.
+      if (clickFrameId.current === null && !hadOpenNestedOverlayOnMouseDown()) {
         updateVisible(false);
       }
     };
@@ -152,7 +157,7 @@ function InternalPopover(
     return () => {
       document.removeEventListener('mousedown', onDocumentClick);
     };
-  }, [updateVisible]);
+  }, [updateVisible, hadOpenNestedOverlayOnMouseDown]);
 
   const popoverClasses = usePortalModeClasses(triggerRef, { resetVisualContext: true });
   const { isInlineToken } = useTokenInlineContext();
@@ -184,17 +189,19 @@ function InternalPopover(
         bodyClassName={styleClassNames?.container}
       >
         <LinkDefaultVariantContext.Provider value={{ defaultVariant: 'primary' }}>
-          <PopoverBody
-            dismissButton={dismissButton}
-            dismissAriaLabel={dismissAriaLabel}
-            header={header}
-            onDismiss={onDismiss}
-            dismissButtonClassName={styleClassNames?.dismissButton}
-            overflowVisible="both"
-            closeAnalyticsAction={__closeAnalyticsAction}
-          >
-            <ConditionalLiveRegion condition={!dismissButton}>{content}</ConditionalLiveRegion>
-          </PopoverBody>
+          <NestedOverlayContext.Provider value={nestedOverlay.contextValue}>
+            <PopoverBody
+              dismissButton={dismissButton}
+              dismissAriaLabel={dismissAriaLabel}
+              header={header}
+              onDismiss={onDismiss}
+              dismissButtonClassName={styleClassNames?.dismissButton}
+              overflowVisible="both"
+              closeAnalyticsAction={__closeAnalyticsAction}
+            >
+              <ConditionalLiveRegion condition={!dismissButton}>{content}</ConditionalLiveRegion>
+            </PopoverBody>
+          </NestedOverlayContext.Provider>
         </LinkDefaultVariantContext.Provider>
       </PopoverContainer>
     </div>

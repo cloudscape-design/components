@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 
 import { KeyCode } from '@cloudscape-design/test-utils-core/utils';
 
@@ -310,6 +310,73 @@ describe('sync token editing', () => {
         detail: { operation: 'and', tokens: [{ propertyKey: 'state', operator: '!=', value: ['0'] }] },
       })
     );
+  });
+
+  describe('outside click with open value multiselect', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    function clickOutside() {
+      // Let the popover's "click inside" marker from previous interactions expire.
+      act(() => {
+        jest.runOnlyPendingTimers();
+      });
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      // An outside click fires mousedown and then moves focus, which closes the open multiselect.
+      act(() => {
+        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        outside.focus();
+      });
+      outside.remove();
+    }
+
+    test('closes only the multiselect and keeps unapplied selection in the token editor', () => {
+      const { openEditor, findEditor, findEditorMultiselect, getTokensContent, onChange } = renderComponent({
+        query: { operation: 'and', tokens: [{ propertyKey: 'state', operator: '=', value: ['0'] }] },
+      });
+
+      openEditor();
+      findEditorMultiselect().openDropdown();
+      findEditorMultiselect().selectOptionByValue('1');
+
+      clickOutside();
+
+      expect(findEditor()).not.toBe(null);
+      expect(findEditorMultiselect().findDropdown().findOpenDropdown()).toBe(null);
+      expect(getTokensContent()).toEqual(['State = Stopped']);
+      expect(onChange).not.toHaveBeenCalled();
+
+      findEditor().findSubmitButton().click();
+
+      expect(getTokensContent()).toEqual(['State = Stopped, Stopping']);
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          detail: { operation: 'and', tokens: [{ propertyKey: 'state', operator: '=', value: ['0', '1'] }] },
+        })
+      );
+    });
+
+    test('closes the token editor on a subsequent outside click once the multiselect is closed', () => {
+      const { openEditor, findEditor, findEditorMultiselect, getTokensContent, onChange } = renderComponent({
+        query: { operation: 'and', tokens: [{ propertyKey: 'state', operator: '=', value: ['0'] }] },
+      });
+
+      openEditor();
+      findEditorMultiselect().openDropdown();
+      findEditorMultiselect().selectOptionByValue('1');
+
+      clickOutside();
+      clickOutside();
+
+      expect(findEditor()).toBe(null);
+      expect(getTokensContent()).toEqual(['State = Stopped']);
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 
   test('enum token options can be filtered', () => {
