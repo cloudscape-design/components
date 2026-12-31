@@ -11595,12 +11595,12 @@ It can be:
     If you are using the AppLayout component, set \`headerVariant="high-contrast"\` to apply the same treatment to the breadcrumbs and notifications slots.
 * \`divider\` - Adds a horizontal separator between the header and the content.",
       "inlineType": {
-        "name": ""default" | "divider" | "high-contrast"",
+        "name": ""default" | "high-contrast" | "divider"",
         "type": "union",
         "values": [
           "default",
-          "divider",
           "high-contrast",
+          "divider",
         ],
       },
       "name": "headerVariant",
