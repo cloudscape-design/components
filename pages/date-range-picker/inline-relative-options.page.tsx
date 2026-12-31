@@ -37,8 +37,9 @@ const timeZoneOptions = [
 ];
 
 export default function InlineRelativeOptionsPage() {
-  const { urlParams, setUrlParams } = useAppContext<'containerWidth' | 'timeZoneSelector'>();
+  const { urlParams, setUrlParams } = useAppContext<'containerWidth' | 'showContainerBorder' | 'timeZoneSelector'>();
   const containerWidth = Number(urlParams.containerWidth) || 800;
+  const showContainerBorder = urlParams.showContainerBorder === true;
   const timeZoneSelector = urlParams.timeZoneSelector === true;
   const { props, settings, setSettings } = useDateRangePickerSettings({ hasValue: false });
 
@@ -58,6 +59,12 @@ export default function InlineRelativeOptionsPage() {
             />
           </FormField>
           <Toggle
+            checked={showContainerBorder}
+            onChange={({ detail }) => setUrlParams({ showContainerBorder: detail.checked })}
+          >
+            Show container border
+          </Toggle>
+          <Toggle
             checked={timeZoneSelector}
             onChange={({ detail }) => setUrlParams({ timeZoneSelector: detail.checked })}
           >
@@ -72,7 +79,8 @@ export default function InlineRelativeOptionsPage() {
           position: 'relative',
           inlineSize: containerWidth,
           maxInlineSize: '100%',
-          border: '1px dashed #7d8998',
+          // A transparent border keeps the same width when the border is hidden.
+          border: `1px dashed ${showContainerBorder ? '#7d8998' : 'transparent'}`,
         }}
       >
         {timeZoneSelector ? (
