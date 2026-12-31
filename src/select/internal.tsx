@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import { useMergeRefs, useResizeObserver, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
@@ -19,6 +19,8 @@ import { prepareOptions } from '../internal/components/option/utils/prepare-opti
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
+import { findOption, optionValue } from '../internal/field-registry/utils';
 import { warnOnUnsupportedGroupedControlProps } from '../internal/grouped-control/dev-warnings';
 import checkControlled from '../internal/hooks/check-controlled';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
@@ -38,6 +40,7 @@ import styles from './styles.css.js';
 
 export interface InternalSelectProps extends SomeRequired<SelectProps, 'options'>, InternalBaseComponentProps {
   __inFilteringToken?: 'root' | 'nested';
+  __registerField?: boolean;
 }
 
 const InternalSelect = React.forwardRef(
@@ -72,6 +75,7 @@ const InternalSelect = React.forwardRef(
       expandToViewport,
       autoFocus,
       __inFilteringToken,
+      __registerField,
       __internalRootRef,
       renderOption,
       renderDropdownHeader,
@@ -138,6 +142,22 @@ const InternalSelect = React.forwardRef(
 
     const selfControlId = useUniqueId('trigger');
     const controlId = formFieldContext.controlId ?? selfControlId;
+
+    const fieldProps = useMemo(
+      () => ({ selectedOption, options, disabled, readOnly, statusType }),
+      [selectedOption, options, disabled, readOnly, statusType]
+    );
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'select', props: fieldProps, labels: [inlineLabelText, ariaLabel] },
+      next => {
+        const match = findOption(options, optionValue(next));
+        if (!match) {
+          throw valueNotAccepted();
+        }
+        fireNonCancelableEvent(onChange, { selectedOption: match });
+      }
+    );
 
     const selectedOptions = selectedOption ? [selectedOption] : [];
     const {

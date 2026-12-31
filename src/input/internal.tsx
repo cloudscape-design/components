@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { Ref, useRef } from 'react';
+import React, { Ref, useMemo, useRef } from 'react';
 import clsx from 'clsx';
 
 import { useMergeRefs, useUniqueId, warnOnce } from '@cloudscape-design/component-toolkit/internal';
@@ -17,6 +17,7 @@ import { getBaseProps } from '../internal/base-component';
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireKeyboardEvent, fireNonCancelableEvent } from '../internal/events';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
 import { warnOnUnsupportedGroupedControlProps } from '../internal/grouped-control/dev-warnings';
 import { getGroupedControlClassNames } from '../internal/grouped-control/grouped-control-styles';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
@@ -59,6 +60,7 @@ export interface InternalInputProps
   __onBlurWithDetail?: NonCancelableEventHandler<{ relatedTarget: Node | null }>;
 
   __inheritFormFieldProps?: boolean;
+  __registerField?: boolean;
   __injectAnalyticsComponentMetadata?: boolean;
   __skipNativeAttributesWarnings?: SkipWarnings;
   __fullWidth?: boolean;
@@ -101,6 +103,7 @@ function InternalInput(
     nativeInputAttributes,
     __internalRootRef,
     __inheritFormFieldProps,
+    __registerField,
     __injectAnalyticsComponentMetadata,
     __skipNativeAttributesWarnings,
     __fullWidth,
@@ -162,6 +165,18 @@ function InternalInput(
     warning: warning,
     readOnly,
   });
+
+  const fieldProps = useMemo(() => ({ value, disabled, readOnly }), [value, disabled, readOnly]);
+  useFieldRegistration(
+    !!__registerField && type !== 'password',
+    { type: 'input', props: fieldProps, invalid, labels: [inlineLabelText, ariaLabel] },
+    next => {
+      if (typeof next !== 'string') {
+        throw valueNotAccepted();
+      }
+      handleChange(next);
+    }
+  );
 
   const hasPrefix = !!prefix;
   const hasSuffix = !!suffix;

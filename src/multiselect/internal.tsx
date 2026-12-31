@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import { useResizeObserver, useUniqueId } from '@cloudscape-design/component-toolkit/internal';
@@ -14,6 +14,9 @@ import PlainList from '../internal/components/listbox/parts/plain-list';
 import ScreenreaderOnly from '../internal/components/screenreader-only';
 import { ResetGroupedControlContext, useGroupedControlContext } from '../internal/context/control-group-context';
 import { useFormFieldContext } from '../internal/context/form-field-context';
+import { fireNonCancelableEvent } from '../internal/events';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
+import { findOption, optionValue } from '../internal/field-registry/utils';
 import { warnOnUnsupportedGroupedControlProps } from '../internal/grouped-control/dev-warnings';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component/index.js';
 import { SomeRequired } from '../internal/types';
@@ -25,6 +28,7 @@ import VirtualList from '../select/parts/virtual-list';
 import { composeDropdownContent } from '../select/utils/dropdown-customization';
 import { TokenGroupProps } from '../token-group/interfaces';
 import InternalTokenGroup from '../token-group/internal';
+import { OptionDefinition } from '../types/option';
 import { MultiselectProps } from './interfaces';
 import { useMultiselect } from './use-multiselect';
 
@@ -34,7 +38,7 @@ type InternalMultiselectProps = SomeRequired<
   MultiselectProps,
   'options' | 'selectedOptions' | 'filteringType' | 'statusType' | 'keepOpen' | 'hideTokens'
 > &
-  InternalBaseComponentProps;
+  InternalBaseComponentProps & { __registerField?: boolean };
 
 type ExtendedToken = TokenGroupProps.Item & { _readOnly: boolean };
 
@@ -71,6 +75,7 @@ const InternalMultiselect = React.forwardRef(
       dropdownRole,
       dropdownAriaDescribedby,
       styleClassNames,
+      __registerField,
       ...restProps
     }: InternalMultiselectProps,
     externalRef: React.Ref<MultiselectProps.Ref>
@@ -148,6 +153,22 @@ const InternalMultiselect = React.forwardRef(
     );
 
     const triggerRef = useRef<HTMLButtonElement>(null);
+
+    const fieldProps = useMemo(
+      () => ({ selectedOptions, options, disabled, readOnly, statusType: restProps.statusType }),
+      [selectedOptions, options, disabled, readOnly, restProps.statusType]
+    );
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'multiselect', props: fieldProps, labels: [inlineLabelText, ariaLabel] },
+      next => {
+        const matches = Array.isArray(next) ? next.map(item => findOption(options, optionValue(item))) : [null];
+        if (matches.some(match => !match)) {
+          throw valueNotAccepted();
+        }
+        fireNonCancelableEvent(restProps.onChange, { selectedOptions: matches as OptionDefinition[] });
+      }
+    );
     const [triggerWidth, setTriggerWidth] = useState<number | null>(null);
     useResizeObserver(
       () => triggerRef.current,

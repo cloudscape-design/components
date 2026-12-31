@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import {
@@ -12,6 +12,7 @@ import { getBaseProps } from '../internal/base-component';
 import AbstractSwitch from '../internal/components/abstract-switch';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
 import useForwardFocus from '../internal/hooks/forward-focus';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import WithNativeAttributes from '../internal/utils/with-native-attributes';
@@ -23,6 +24,7 @@ import styles from './styles.css.js';
 
 interface InternalToggleProps extends ToggleProps, InternalBaseComponentProps {
   __injectAnalyticsComponentMetadata?: boolean;
+  __registerField?: boolean;
 }
 
 const InternalToggle = React.forwardRef<ToggleProps.Ref, InternalToggleProps>(
@@ -45,13 +47,27 @@ const InternalToggle = React.forwardRef<ToggleProps.Ref, InternalToggleProps>(
       style,
       styleClassNames,
       __injectAnalyticsComponentMetadata,
+      __registerField,
       ...rest
     },
     ref
   ) => {
     const { ariaDescribedby, ariaLabelledby } = useFormFieldContext(rest);
+
     const baseProps = getBaseProps(rest);
     const checkboxRef = useRef<HTMLInputElement>(null);
+
+    const fieldProps = useMemo(() => ({ checked, disabled, readOnly }), [checked, disabled, readOnly]);
+    useFieldRegistration(
+      !!__registerField,
+      { type: 'toggle', props: fieldProps, labels: [ariaLabel, children] },
+      next => {
+        if (typeof next !== 'boolean') {
+          throw valueNotAccepted();
+        }
+        fireNonCancelableEvent(onChange, { checked: next });
+      }
+    );
 
     // The handle's follow-through animation only plays once the state has changed since mount.
     const [initialChecked] = useState(!!checked);

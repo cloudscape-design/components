@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 'use client';
-import React, { Ref, useRef } from 'react';
+import React, { Ref, useMemo, useRef } from 'react';
 import clsx from 'clsx';
 
 import { getAnalyticsMetadataAttribute } from '@cloudscape-design/component-toolkit/internal/analytics-metadata';
@@ -10,6 +10,7 @@ import { convertAutoComplete } from '../input/utils';
 import { getBaseProps } from '../internal/base-component';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireKeyboardEvent, fireNonCancelableEvent } from '../internal/events';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
 import useForwardFocus from '../internal/hooks/forward-focus';
 import useBaseComponent from '../internal/hooks/use-base-component';
 import { applyDisplayName } from '../internal/utils/apply-display-name';
@@ -68,6 +69,14 @@ const Textarea = React.forwardRef(
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     useForwardFocus(ref, textareaRef);
+
+    const fieldProps = useMemo(() => ({ value, disabled, readOnly }), [value, disabled, readOnly]);
+    useFieldRegistration(true, { type: 'textarea', props: fieldProps, invalid, labels: [ariaLabel] }, next => {
+      if (typeof next !== 'string') {
+        throw valueNotAccepted();
+      }
+      fireNonCancelableEvent(onChange, { value: next });
+    });
 
     const attributes: React.TextareaHTMLAttributes<HTMLTextAreaElement> = {
       'aria-label': ariaLabel,

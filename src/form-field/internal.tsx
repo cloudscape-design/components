@@ -23,6 +23,7 @@ import ScreenreaderOnly from '../internal/components/screenreader-only';
 import { FormFieldContext, useFormFieldContext } from '../internal/context/form-field-context';
 import { InfoLinkLabelContext } from '../internal/context/info-link-label-context';
 import { LinkDefaultVariantContext } from '../internal/context/link-default-variant-context';
+import { FormFieldInfoContext } from '../internal/field-registry';
 import { useEffectOnUpdate } from '../internal/hooks/use-effect-on-update';
 import { useVisualRefresh } from '../internal/hooks/use-visual-mode';
 import { joinStrings } from '../internal/utils/strings';
@@ -275,7 +276,9 @@ export default function InternalFormField({
               ...contextValuesWithoutControlId,
             }}
           >
-            {children && <div className={styles.control}>{children}</div>}
+            <FormFieldInfoContext.Provider value={{ label, errorText }}>
+              {children && <div className={styles.control}>{children}</div>}
+            </FormFieldInfoContext.Provider>
           </FormFieldContext.Provider>
 
           {secondaryControl && (

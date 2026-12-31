@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-import React from 'react';
+import React, { useMemo } from 'react';
 import clsx from 'clsx';
 
 import { useUniqueId } from '@cloudscape-design/component-toolkit/internal';
@@ -10,6 +10,8 @@ import { getBaseProps } from '../internal/base-component';
 import RadioButton from '../internal/components/radio-button';
 import { useFormFieldContext } from '../internal/context/form-field-context';
 import { fireNonCancelableEvent } from '../internal/events';
+import { useFieldRegistration, valueNotAccepted } from '../internal/field-registry';
+import { findOption } from '../internal/field-registry/utils';
 import useRadioGroupForwardFocus from '../internal/hooks/forward-focus/radio-group';
 import { InternalBaseComponentProps } from '../internal/hooks/use-base-component';
 import { getStyleClassName } from '../internal/utils/style-slot';
@@ -20,7 +22,7 @@ import analyticsSelectors from './analytics-metadata/styles.css.js';
 import styles from './styles.css.js';
 import testUtilStyles from './test-classes/styles.css.js';
 
-type InternalRadioGroupProps = RadioGroupProps & InternalBaseComponentProps;
+type InternalRadioGroupProps = RadioGroupProps & InternalBaseComponentProps & { __registerField?: boolean };
 
 const InternalRadioGroup = React.forwardRef(
   (
@@ -37,15 +39,25 @@ const InternalRadioGroup = React.forwardRef(
       style,
       direction,
       styleClassNames,
+      __registerField,
       ...props
     }: InternalRadioGroupProps,
     ref: React.Ref<RadioGroupProps.Ref>
   ) => {
     const { ariaDescribedby, ariaLabelledby } = useFormFieldContext(props);
+
     const baseProps = getBaseProps(props);
     const generatedName = useUniqueId('awsui-radio-');
 
     const [radioButtonRef, radioButtonRefIndex] = useRadioGroupForwardFocus(ref, items, value);
+    const fieldProps = useMemo(() => ({ value, items, readOnly }), [value, items, readOnly]);
+    useFieldRegistration(!!__registerField, { type: 'radio', props: fieldProps, labels: [ariaLabel] }, next => {
+      const match = findOption(items, next);
+      if (!match) {
+        throw valueNotAccepted();
+      }
+      fireNonCancelableEvent(onChange, { value: match.value });
+    });
 
     return (
       <div
