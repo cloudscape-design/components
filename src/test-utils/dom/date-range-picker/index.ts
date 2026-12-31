@@ -56,8 +56,29 @@ export default class DateRangePickerWrapper extends ComponentWrapper {
     return wrapper.findComponent(`.${testutilStyles.dropdown}`, DrpDropdownWrapper);
   }
 
+  /**
+   * Opens the dropdown. It does nothing when the dropdown is already open.
+   *
+   * @param options
+   * * expandToViewport (boolean) - Use this when the component under test is rendered with an `expandToViewport` flag.
+   */
   @usesDom
-  openDropdown(): void {
+  openDropdown(options = { expandToViewport: false }): void {
+    const isOpen = () => {
+      if (!options.expandToViewport) {
+        return !!this.findDropdown();
+      }
+      // The dropdown is in a portal, which refers to the trigger wrapper of its component.
+      const root = this.getElement();
+      return Array.from(root.ownerDocument.querySelectorAll('[data-awsui-referrer-id]')).some(portal => {
+        const referrer = root.ownerDocument.getElementById(portal.getAttribute('data-awsui-referrer-id') ?? '');
+        return !!referrer && root.contains(referrer) && !!portal.querySelector(`.${testutilStyles.dropdown}`);
+      });
+    };
+    // Only the trigger next to inline relative options closes an open dropdown when clicked.
+    if (this.findInlineRelativeOptions().length > 0 && isOpen()) {
+      return;
+    }
     act(() => {
       this.findTrigger().click();
     });

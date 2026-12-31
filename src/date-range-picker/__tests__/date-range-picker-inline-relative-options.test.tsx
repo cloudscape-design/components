@@ -304,11 +304,49 @@ describe('Date range picker: inline relative options', () => {
     wrapper.findInlineRelativeOptions()[0].click();
     expect(document.activeElement).toBe(option);
   });
-  test('keeps the dropdown open when clicking the trigger while it is open', () => {
+  test('closes the dropdown when clicking the trigger while it is open', () => {
     const { wrapper } = renderDateRangePicker();
+    wrapper.findTrigger().click();
+    expect(wrapper.findDropdown()).not.toBeNull();
+    wrapper.findTrigger().click();
+    expect(wrapper.findDropdown()).toBeNull();
+  });
+  test('keeps the dropdown open when clicking the trigger while it is open and there are no inline options', () => {
+    const { wrapper } = renderDateRangePicker({ inlineRelativeOptions: [] });
     wrapper.findTrigger().click();
     wrapper.findTrigger().click();
     expect(wrapper.findDropdown()).not.toBeNull();
+  });
+  test('opens the dropdown with the test util only when it is closed', () => {
+    const { wrapper } = renderDateRangePicker();
+    wrapper.openDropdown();
+    expect(wrapper.findDropdown()).not.toBeNull();
+    wrapper.openDropdown();
+    expect(wrapper.findDropdown()).not.toBeNull();
+  });
+  test('opens the dropdown with the test util when there are no inline options', () => {
+    const { wrapper } = renderDateRangePicker({ inlineRelativeOptions: [] });
+    wrapper.openDropdown();
+    wrapper.openDropdown();
+    expect(wrapper.findDropdown()).not.toBeNull();
+  });
+  test('opens the dropdown with the test util when the dropdown of another component is open', () => {
+    const { container } = render(
+      <>
+        <DateRangePicker {...defaultProps} expandToViewport={true} />
+        <DateRangePicker {...defaultProps} expandToViewport={true} />
+      </>
+    );
+    const [first, second] = createWrapper(container).findAllDateRangePickers();
+    const isOpen = (wrapper: typeof second) =>
+      Array.from(document.querySelectorAll('[data-awsui-referrer-id]')).some(portal =>
+        wrapper.getElement().contains(document.getElementById(portal.getAttribute('data-awsui-referrer-id')!))
+      );
+    first.openDropdown({ expandToViewport: true });
+    second.openDropdown({ expandToViewport: true });
+    expect(isOpen(second)).toBe(true);
+    second.openDropdown({ expandToViewport: true });
+    expect(isOpen(second)).toBe(true);
   });
   test('shows the option matching the value as selected, and "Custom" in the trigger', () => {
     const { wrapper } = renderDateRangePicker({
