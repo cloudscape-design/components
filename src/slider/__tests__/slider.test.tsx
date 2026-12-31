@@ -51,6 +51,12 @@ describe('Slider value', () => {
     expect(wrapper.getInputValue()!).toBe('50');
   });
 
+  test.each([0.29, 0.6, 1])('Keeps value %s when it is a multiple of a decimal step', value => {
+    const wrapper = renderSlider({ min: 0, max: 1, step: 0.01, value });
+
+    expect(wrapper.getInputValue()!).toBe(String(value));
+  });
+
   test('Range clamps at 100% if value is greater than max', () => {
     const wrapper = renderSlider({ min: 0, max: 100, value: 150 });
     const rangeInlineSize = wrapper

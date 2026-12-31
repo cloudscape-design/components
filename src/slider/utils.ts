@@ -10,12 +10,9 @@ function countDecimals(value: number) {
     return 0;
   }
 
-  const str = Math.abs(value).toString();
-  // very small numbers, e.g. 1e-9
-  if (str.indexOf('-') !== -1) {
-    return parseInt(str.split('-')[1], 10) || 0;
-  }
-  return str.split('.')[1]?.length || 0;
+  // very small numbers have an exponent, e.g. 1.5e-7
+  const [mantissa, exponent = '0'] = Math.abs(value).toString().split('e-');
+  return (mantissa.split('.')[1]?.length ?? 0) + Number(exponent);
 }
 
 export const getStepArray = (step: number, [min, max]: [min: number, max: number]) => {
@@ -23,12 +20,12 @@ export const getStepArray = (step: number, [min, max]: [min: number, max: number
 
   // JS struggles with rounding errors when using decimals, so include a multiplier
   // to make step calculations integer-based
-  const multiplier = Math.pow(10, countDecimals(step));
+  const multiplier = Math.pow(10, Math.max(countDecimals(step), countDecimals(min)));
 
   let currentStep = min;
 
   while (currentStep < max) {
-    currentStep = (multiplier * currentStep + multiplier * step) / multiplier;
+    currentStep = Math.round(multiplier * currentStep + multiplier * step) / multiplier;
     if (currentStep <= max) {
       steps.push(currentStep);
     }
