@@ -25,6 +25,8 @@ describe('getStepArray', () => {
     expect(getStepArray(0.1, [0, 1])).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);
     expect(getStepArray(0.1, [-1, -0.5])).toEqual([-1, -0.9, -0.8, -0.7, -0.6, -0.5]);
     expect(getStepArray(0.000000001, [0, 5e-9])).toEqual([0, 1e-9, 2e-9, 3e-9, 4e-9, 5e-9]);
+    expect(getStepArray(1.5e-7, [0, 4.5e-7])).toEqual([0, 1.5e-7, 3e-7, 4.5e-7]);
+    expect(getStepArray(0.5, [0.25, 2])).toEqual([0.25, 0.75, 1.25, 1.75]);
   });
 });
 
