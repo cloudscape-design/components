@@ -4,7 +4,12 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 
-import { getFirstScrollableParent, getScrollableParents, scrollRectangleIntoView } from '../scrollable-containers';
+import {
+  getFirstScrollableParent,
+  getScrollableParents,
+  getViewportDimensions,
+  scrollRectangleIntoView,
+} from '../../../../lib/components/internal/utils/scrollable-containers';
 
 const originalScrollBy = window.scrollBy;
 
@@ -14,6 +19,28 @@ beforeEach(() => {
 });
 afterEach(() => {
   window.scrollBy = originalScrollBy;
+});
+
+test('uses the visual viewport dimensions when zoomed in', () => {
+  const original = Object.getOwnPropertyDescriptor(window, 'visualViewport');
+  Object.defineProperty(window, 'visualViewport', {
+    configurable: true,
+    value: { width: 320, height: 240, scale: 2 },
+  });
+  try {
+    expect(getViewportDimensions(document.body)).toEqual({
+      blockSize: 240,
+      inlineSize: 320,
+      insetBlockStart: 0,
+      insetInlineStart: 0,
+    });
+  } finally {
+    if (original) {
+      Object.defineProperty(window, 'visualViewport', original);
+    } else {
+      Reflect.deleteProperty(window, 'visualViewport');
+    }
+  }
 });
 
 describe('scrollRectangleIntoView', () => {
