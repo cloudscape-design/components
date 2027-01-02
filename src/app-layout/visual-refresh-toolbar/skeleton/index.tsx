@@ -46,7 +46,8 @@ export const SkeletonLayout = ({
   toolbarProps,
   skeletonSlotsAttributes,
 }: SkeletonLayoutProps) => {
-  const { content, contentHeader, contentType, maxContentWidth, navigationWidth } = appLayoutProps;
+  const { content, contentHeader, contentType, maxContentWidth, navigationWidth, navigationCollapsedWidth } =
+    appLayoutProps;
   const isMaxWidth = maxContentWidth === Number.MAX_VALUE || maxContentWidth === Number.MAX_SAFE_INTEGER;
   const contentTypeCustomWidths: Array<string | undefined> = ['dashboard', 'cards', 'table'];
   const mergedProps: SkeletonPartProps = {
@@ -82,6 +83,7 @@ export const SkeletonLayout = ({
           wrapperElAttributes?.style ?? {
             blockSize: `calc(100vh - ${appLayoutProps.placement.insetBlockStart + appLayoutProps.placement.insetBlockEnd}px)`,
             [customCssProps.navigationWidth]: `${navigationWidth}px`,
+            [customCssProps.navigationCollapsedWidth]: `${navigationCollapsedWidth}px`,
             [customCssProps.maxContentWidth]: isMaxWidth ? '100%' : maxContentWidth ? `${maxContentWidth}px` : '',
           }
         }

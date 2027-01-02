@@ -14,6 +14,7 @@ import {
 import AppLayoutToolbar from '../../../lib/components/app-layout-toolbar';
 import BreadcrumbGroup from '../../../lib/components/breadcrumb-group';
 import { getFunnelKeySelector } from '../../../lib/components/internal/analytics/selectors';
+import customCssProps from '../../../lib/components/internal/generated/custom-css-properties';
 import { getIconHTML } from '../../icon/__tests__/utils';
 import { describeEachAppLayout, renderComponent } from './utils';
 
@@ -149,6 +150,27 @@ describeEachAppLayout({ themes: ['refresh-toolbar'] }, () => {
       expect(wrapper.findByClassName(skeletonStyles['panel-hidden'])).toBeTruthy();
     });
 
+    it.each([false, true])(
+      'reserves space for the collapsed navigation when navigationTriggerHide=%s',
+      navigationTriggerHide => {
+        const { wrapper } = renderComponent(
+          <AppLayoutToolbar
+            navigation="test nav"
+            navigationTriggerHide={navigationTriggerHide}
+            navigationCloseBehavior="collapse"
+            navigationCollapsedWidth={80}
+            navigationOpen={false}
+            onNavigationChange={() => {}}
+            breadcrumbs="dummy"
+          />
+        );
+        expect(wrapper.findByClassName(skeletonStyles['navigation-collapsed'])).toBeTruthy();
+        expect(wrapper.findByClassName(navStyles['is-navigation-collapsed'])).toBeTruthy();
+        expect(wrapper.findByClassName(skeletonStyles['panel-hidden'])).toBeFalsy();
+        expect(wrapper.getElement().style.getPropertyValue(customCssProps.navigationCollapsedWidth)).toBe('80px');
+      }
+    );
+
     it('reserves space for the open navigation in a secondary layout', () => {
       const { wrapper } = renderComponent(
         <AppLayout
@@ -237,9 +259,8 @@ describe('ToolbarSkeleton', () => {
   });
 });
 
-// The navigation branches of the skeleton depend on `toolbarProps.navigationCollapsible`, which the
-// full app layout does not provide while the widget is still loading (the skeleton is shown before
-// the state that computes it exists). These render the skeleton part directly to cover those branches.
+// The full app layout does not provide `toolbarProps.navigationCollapsible` while the widget is still loading.
+// These render the skeleton part directly to cover the case where it is set.
 describe('BeforeMainSlotSkeleton navigation', () => {
   const appLayoutProps = { navigation: <div>nav content</div> } as any;
 
