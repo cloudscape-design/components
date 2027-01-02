@@ -163,6 +163,11 @@
     @include desktop-only {
       inline-size: var(#{custom-props.$navigationCollapsedWidth}, awsui.$size-side-navigation-collapsed-width);
     }
+
+    // There is no rail on mobile. Without this, the skeleton navigation would cover the page until the widget loads.
+    @include mobile-only {
+      display: none;
+    }
   }
 }
 

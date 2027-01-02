@@ -22,6 +22,9 @@ export const BeforeMainSlotSkeleton = React.forwardRef<HTMLElement, SkeletonPart
     const hasNavigation =
       !!toolbarProps?.hasNavigation || (!!appLayoutProps.navigation && !appLayoutProps.navigationHide);
     const navigationOpen = !!(toolbarProps?.navigationOpen ?? appLayoutProps.navigationOpen);
+    const navigationCollapsible =
+      toolbarProps?.navigationCollapsible ?? appLayoutProps.navigationCloseBehavior === 'collapse';
+    const navigationCollapsed = navigationCollapsible && !navigationOpen;
     return (
       <>
         {!!toolbarProps && (
@@ -37,8 +40,8 @@ export const BeforeMainSlotSkeleton = React.forwardRef<HTMLElement, SkeletonPart
           <div
             className={clsx(
               styles.navigation,
-              !navigationOpen && !toolbarProps?.navigationCollapsible && styles['panel-hidden'],
-              !navigationOpen && toolbarProps?.navigationCollapsible && styles['navigation-collapsed'],
+              !navigationOpen && !navigationCollapsed && styles['panel-hidden'],
+              navigationCollapsed && styles['navigation-collapsed'],
               !!toolbarProps?.activeDrawerId && styles['unfocusable-mobile']
             )}
           >
@@ -46,7 +49,7 @@ export const BeforeMainSlotSkeleton = React.forwardRef<HTMLElement, SkeletonPart
               className={clsx(
                 navStyles['navigation-container'],
                 navigationOpen && navStyles['is-navigation-open'],
-                !navigationOpen && toolbarProps?.navigationCollapsible && navStyles['is-navigation-collapsed']
+                navigationCollapsed && navStyles['is-navigation-collapsed']
               )}
             >
               <nav className={navStyles.navigation}>
